@@ -77,6 +77,7 @@ fn cfg() -> Config {
         arquivo_sistema: "BANCOS".into(),
         sistema_no_ano: String::new(),
         pasta_sistema: String::new(),
+        outra_pasta_sistema: String::new(),
         sisplan: false,
         pasta_txt: "IMPORTAÇÃO".into(),
         colunas,
@@ -1997,6 +1998,46 @@ fn sisplan_com_csv_na_pasta_o_pdf_nem_e_aberto() {
     let a = achar_arquivos(&c, &b, "07/2026");
     assert!(a.sistema.unwrap().ends_with("itau.csv"));
     assert!(a.avisos.is_empty(), "{:?}", a.avisos);
+    std::fs::remove_dir_all(dir).ok();
+}
+
+#[test]
+fn sisplan_acha_o_mes_na_pasta_da_outra_empresa() {
+    let dir = std::env::temp_dir().join(format!("sisplan_outra_{}", std::process::id()));
+    let outra = dir.join("OUTRA").join("2026").join("EXTRATOS-SISTEMA");
+    let mes = dir.join("EMPRESA").join("2026").join("07-2026");
+    std::fs::create_dir_all(&outra).unwrap();
+    std::fs::create_dir_all(&mes).unwrap();
+    // a descrição da conta vem inteira no CSV e cortada no PDF, de onde saiu o cadastro
+    let csv = csv_sisplan().replace("EMPRESA MODELO", "EMPRESA MODELO MICROEMP");
+    std::fs::write(outra.join("a 06.csv"), csv.replace("/07/2026", "/06/2026")).unwrap();
+    std::fs::write(outra.join("b 07.csv"), &csv).unwrap();
+    let mut c = cfg_sisplan();
+    c.sisplan = true;
+    c.pasta = dir.join("EMPRESA").display().to_string();
+    c.pasta_sistema = ".".into();
+    c.outra_pasta_sistema = dir
+        .join("OUTRA")
+        .join("{aaaa}")
+        .join("EXTRATOS-SISTEMA")
+        .display()
+        .to_string();
+    let mut b = banco(false);
+    b.sem_extrato = true;
+    b.sistema = "12345-6 - ITAU - EMPRESA MODELO".into();
+    let achado = |comp: &str| achar_arquivos(&c, &b, comp).sistema;
+    let a = achado("07/2026").unwrap();
+    assert!(a.ends_with("b 07.csv"), "{a}");
+    assert!(sisplan::importar(&a, Some(&b)).is_ok());
+    assert!(achado("06/2026").unwrap().ends_with("a 06.csv"));
+    assert_eq!(achado("08/2026"), None);
+    // sem o relatório lá, vale o da pasta do mês
+    std::fs::remove_file(outra.join("b 07.csv")).unwrap();
+    std::fs::write(mes.join("itau.csv"), &csv).unwrap();
+    assert!(achado("07/2026").unwrap().ends_with("itau.csv"));
+    // outra conta que só começa igual não serve
+    b.sistema = "12345-6 - ITAU - EMPRESA MOD".into();
+    assert!(sisplan::importar(&mes.join("itau.csv").display().to_string(), Some(&b)).is_err());
     std::fs::remove_dir_all(dir).ok();
 }
 
