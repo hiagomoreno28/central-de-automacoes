@@ -1,4 +1,4 @@
-//! Visual da Central nativa: as cores, fontes e peças do `ESTILO.md` (as mesmas do `visual.py`) no egui.
+//! Visual da Central nativa: as cores (`tema`), fontes e peças do `ESTILO.md` no egui.
 //! O egui desenha tudo na placa de vídeo, então cantos arredondados, sombra e transparência são de verdade;
 //! as "Limites do Tk" do `ESTILO.md` não valem aqui.
 
@@ -10,88 +10,12 @@ use std::sync::Arc;
 
 mod icones;
 mod pecas;
+mod tema;
 pub use icones::{icone, ICONES};
 pub use pecas::{
-    bloco_elevado, botao, cabecalho, chip, iniciais, medir, pilula, selo, Botao, Estilo,
+    bloco_elevado, botao, cabecalho, chip, dica, iniciais, medir, pilula, selo, Botao, Estilo,
 };
-
-// Visual do redesenho (04/12/2026, canvas "Versão livre" aprovado pelo escritório): fundo creme claro, cartões
-// brancos, trilho escuro com acento lima e cores de situação e de departamento. Os nomes continuam os do
-// ESTILO.md, para as automações mudarem junto.
-// Camadas, de trás para frente: CANVAS -> PRINCIPAL -> PAINEL -> ELEVADO; campos em AFUNDADO
-pub const CANVAS: Color32 = Color32::from_rgb(0xE9, 0xE8, 0xE2);
-pub const PRINCIPAL: Color32 = Color32::from_rgb(0xF3, 0xF2, 0xEE);
-pub const PAINEL: Color32 = Color32::from_rgb(0xEC, 0xEA, 0xE3);
-pub const ELEVADO: Color32 = Color32::from_rgb(0xFF, 0xFF, 0xFF);
-pub const AFUNDADO: Color32 = Color32::from_rgb(0xF7, 0xF6, 0xF2);
-pub const SOBRE: Color32 = Color32::from_rgb(0xF0, 0xEF, 0xEA);
-pub const TRILHO: Color32 = Color32::from_rgb(0x16, 0x17, 0x1B);
-pub const TRILHO_ATIVO: Color32 = Color32::from_rgb(0x2A, 0x2C, 0x33);
-pub const TRILHO_TINTA: Color32 = Color32::from_rgb(0xFF, 0xFF, 0xFF);
-/// texto do trilho escuro que não é o item atual
-pub const TRILHO_APAGADO: Color32 = Color32::from_rgb(0xC9, 0xCA, 0xD0);
-/// rótulos de seção e linhas no trilho escuro
-pub const TRILHO_SUTIL: Color32 = Color32::from_rgb(0x6E, 0x70, 0x7A);
-pub const TRILHO_LINHA: Color32 = Color32::from_rgb(0x2A, 0x2C, 0x33);
-pub const TINTA: Color32 = Color32::from_rgb(0x16, 0x17, 0x1B);
-pub const APAGADO: Color32 = Color32::from_rgb(0x5B, 0x5D, 0x66);
-pub const SUTIL: Color32 = Color32::from_rgb(0x7A, 0x7C, 0x85);
-pub const INATIVO: Color32 = Color32::from_rgb(0xA3, 0xA5, 0xAD);
-pub const LINHA: Color32 = Color32::from_rgb(0xE3, 0xE1, 0xDA);
-pub const LINHA_CAMPO: Color32 = Color32::from_rgb(0xD6, 0xD4, 0xCC);
-pub const CONTAGEM: Color32 = Color32::from_rgb(0xEC, 0xEA, 0xE3);
-pub const POSITIVO: Color32 = Color32::from_rgb(0x14, 0x63, 0x3C);
-pub const POSITIVO_FUNDO: Color32 = Color32::from_rgb(0xDD, 0xF5, 0xE8);
-pub const ERRO: Color32 = Color32::from_rgb(0xB3, 0x26, 0x1E);
-pub const OK: Color32 = POSITIVO;
-/// brilho interno de 1 px no topo do "vidro"
-pub const BRILHO: Color32 = Color32::from_rgb(0xFF, 0xFF, 0xFF);
-/// sombra curta dos cartões
-pub const SOMBRA: Color32 = Color32::from_rgb(0xE2, 0xE0, 0xD8);
-/// hover dos itens do painel lateral
-pub const SOBRE_PAINEL: Color32 = Color32::from_rgb(0x22, 0x24, 0x2A);
-
-/// Acento do trilho escuro (marca, progresso, "hoje").
-pub const ACENTO: Color32 = Color32::from_rgb(0xD4, 0xF2, 0x5A);
-/// Azul de ação e de "aguardando" (links, seleção, previsão).
-pub const AZUL: Color32 = Color32::from_rgb(0x3B, 0x5B, 0xFD);
-pub const AZUL_FUNDO: Color32 = Color32::from_rgb(0xDC, 0xE3, 0xFF);
-pub const AZUL_TINTA: Color32 = Color32::from_rgb(0x22, 0x38, 0xB8);
-/// Situações: feita, perto do prazo, com erro.
-pub const VERDE: Color32 = Color32::from_rgb(0x1F, 0x9D, 0x63);
-pub const AMBAR: Color32 = Color32::from_rgb(0xE0, 0xA1, 0x00);
-pub const AMBAR_FUNDO: Color32 = Color32::from_rgb(0xFF, 0xF1, 0xC7);
-pub const AMBAR_TINTA: Color32 = Color32::from_rgb(0x7A, 0x56, 0x00);
-pub const VERMELHO: Color32 = Color32::from_rgb(0xD6, 0x45, 0x35);
-pub const VERMELHO_FUNDO: Color32 = Color32::from_rgb(0xFD, 0xE3, 0xDF);
-pub const VERMELHO_TINTA: Color32 = Color32::from_rgb(0x9E, 0x2B, 0x1F);
-
-/// Cor de cada departamento (texto/forte, fundo do selo, texto do selo): Folha verde-azulado, Balancete
-/// índigo, Fiscal laranja, Impostos rosa.
-pub fn cor_depto(nome: &str) -> (Color32, Color32, Color32) {
-    match nome {
-        "Folha" => (
-            Color32::from_rgb(0x0F, 0x76, 0x6E),
-            Color32::from_rgb(0xD5, 0xF2, 0xEE),
-            Color32::from_rgb(0x0B, 0x5A, 0x54),
-        ),
-        "Balancete" => (
-            Color32::from_rgb(0x43, 0x38, 0xCA),
-            Color32::from_rgb(0xE2, 0xE1, 0xFB),
-            Color32::from_rgb(0x37, 0x30, 0xA3),
-        ),
-        "Fiscal" => (
-            Color32::from_rgb(0xC2, 0x62, 0x0A),
-            Color32::from_rgb(0xFC, 0xE9, 0xD2),
-            Color32::from_rgb(0x8A, 0x43, 0x05),
-        ),
-        _ => (
-            Color32::from_rgb(0xBE, 0x18, 0x5D),
-            Color32::from_rgb(0xFC, 0xE1, 0xEC),
-            Color32::from_rgb(0x9D, 0x17, 0x4D),
-        ),
-    }
-}
+pub use tema::{acompanhar, cor_depto, tema, Tema, CLARO, ESCURO};
 
 /// Geist 500 ("Geist Medium" no Python): nomes nos cartões, itens do painel, botões.
 pub const MEDIO: &str = "Geist Medium";
@@ -112,7 +36,7 @@ pub fn fonte(nome: &str) -> FontId {
     }
 }
 
-/// Fontes de `fontes/` dentro do .exe (não precisa instalar nada no Windows), tema claro e cores do design.
+/// Fontes de `fontes/` dentro do .exe (não precisa instalar nada no Windows), e as cores dos dois temas.
 pub fn aplicar(ctx: &egui::Context) {
     let mut fontes = FontDefinitions::default();
     let embutidas: [(&str, &'static [u8]); 3] = [
@@ -149,39 +73,61 @@ pub fn aplicar(ctx: &egui::Context) {
     );
     ctx.set_fonts(fontes);
 
-    ctx.set_theme(egui::Theme::Light); // tema escuro do design ainda não existe
-    ctx.all_styles_mut(|s| {
+    // claro, escuro ou o do Windows: quem escolhe é a pessoa, no menu, e o egui guarda a escolha
+    estilo(ctx, egui::Theme::Light, &CLARO);
+    estilo(ctx, egui::Theme::Dark, &ESCURO);
+    acompanhar(ctx);
+}
+
+/// As cores e medidas dos campos, menus e janelas do próprio egui em um dos temas.
+fn estilo(ctx: &egui::Context, qual: egui::Theme, t: &Tema) {
+    ctx.style_mut_of(qual, |s| {
         s.text_styles.insert(TextStyle::Heading, fonte("titulo"));
         s.text_styles.insert(TextStyle::Body, fonte("corpo"));
         s.text_styles.insert(TextStyle::Button, fonte("corpo_m"));
         s.text_styles.insert(TextStyle::Small, fonte("legenda"));
+        s.interaction.tooltip_delay = 0.5;
+        s.spacing.scroll.dormant_handle_opacity = 0.35;
+        s.spacing.scroll.active_handle_opacity = 0.45;
+        s.spacing.scroll.interact_handle_opacity = 0.7;
         let v = &mut s.visuals;
-        v.override_text_color = Some(TINTA);
-        v.panel_fill = PRINCIPAL;
-        v.window_fill = ELEVADO;
-        v.extreme_bg_color = AFUNDADO; // campos de texto
-        v.faint_bg_color = PAINEL;
-        v.selection.bg_fill = CONTAGEM;
-        v.selection.stroke = Stroke::new(1.0, TINTA);
+        v.override_text_color = Some(t.tinta);
+        v.weak_text_color = Some(t.sutil); // dicas dentro dos campos
+        v.panel_fill = t.principal;
+        v.window_fill = t.elevado;
+        v.window_stroke = Stroke::new(1.0, t.linha);
+        v.window_corner_radius = CornerRadius::same(16);
+        v.menu_corner_radius = CornerRadius::same(10);
+        v.extreme_bg_color = t.afundado; // campos de texto
+        v.faint_bg_color = t.painel;
+        v.hyperlink_color = t.acento;
+        v.selection.bg_fill = t.marcado;
+        v.selection.stroke = Stroke::new(1.0, t.tinta);
         for w in [
             &mut v.widgets.inactive,
             &mut v.widgets.hovered,
             &mut v.widgets.active,
+            &mut v.widgets.open,
         ] {
             w.corner_radius = CornerRadius::same(10);
-            w.bg_stroke = Stroke::new(1.0, LINHA_CAMPO);
+            w.bg_stroke = Stroke::new(1.0, t.linha_campo);
+            w.fg_stroke = Stroke::new(1.5, t.tinta);
         }
-        v.widgets.inactive.weak_bg_fill = ELEVADO;
-        v.widgets.hovered.weak_bg_fill = SOBRE;
-        v.widgets.active.weak_bg_fill = CONTAGEM;
+        v.widgets.noninteractive.bg_stroke = Stroke::new(1.0, t.linha);
+        v.widgets.inactive.bg_fill = t.contagem;
+        v.widgets.inactive.weak_bg_fill = t.elevado;
+        v.widgets.hovered.weak_bg_fill = t.sobre;
+        v.widgets.active.weak_bg_fill = t.contagem;
+        v.widgets.open.weak_bg_fill = t.sobre;
     });
 }
 
-/// Cartão elevado (`Bloco(..., elevado=True)` do Python): `ELEVADO`, raio 14, 16 por dentro e sombra curta.
+/// Cartão elevado (`Bloco(..., elevado=True)` do Python): fundo `elevado`, contorno fino, raio 16 e sombra curta.
 pub fn cartao<R>(ui: &mut Ui, conteudo: impl FnOnce(&mut Ui) -> R) -> R {
     Frame::NONE
-        .fill(ELEVADO)
-        .corner_radius(18)
+        .fill(tema().elevado)
+        .stroke(Stroke::new(1.0, tema().linha))
+        .corner_radius(16)
         .inner_margin(Margin::same(18))
         .shadow(Shadow {
             offset: [0, 2],
@@ -207,12 +153,16 @@ pub fn secao<R>(
         ui.set_min_width(ui.available_width());
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 10.0;
-            ui.label(egui::RichText::new(titulo).font(fonte("nav")).color(TINTA));
+            ui.label(
+                egui::RichText::new(titulo)
+                    .font(fonte("nav"))
+                    .color(tema().tinta),
+            );
             if !nota.is_empty() {
                 ui.label(
                     egui::RichText::new(nota)
                         .font(fonte("legenda"))
-                        .color(APAGADO),
+                        .color(tema().apagado),
                 );
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {

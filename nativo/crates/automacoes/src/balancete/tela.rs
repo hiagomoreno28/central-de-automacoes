@@ -10,23 +10,22 @@ use super::{
 };
 use crate::comum::tela::{
     abas, cabecalho, campo, campo_rotulado, combo, divisor, entrada, modal, nota, registro, rotulo,
-    secao, tabela, LinhaTabela, COR_ATENCAO as ATENCAO, COR_ERRO as ERRO, COR_INFO as INFO,
-    COR_OK as POSITIVO,
+    secao, tabela, LinhaTabela,
 };
 use crate::Automacao;
 use eframe::egui::{self, vec2, Align, Color32, Layout, RichText, ScrollArea, TextEdit, Ui};
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use visual::{fonte, Botao, Estilo, APAGADO, TINTA};
+use visual::{fonte, tema, Botao, Estilo};
 
 fn cor(tag: &str) -> Color32 {
     match tag {
-        "ERRO" => ERRO,
-        "ATENÇÃO" => ATENCAO,
-        "INFO" => INFO,
-        "ok" => POSITIVO,
-        _ => TINTA,
+        "ERRO" => tema().vermelho_tinta,
+        "ATENÇÃO" => tema().ambar_tinta,
+        "INFO" => tema().info_tinta,
+        "ok" => tema().positivo,
+        _ => tema().tinta,
     }
 }
 
@@ -506,7 +505,7 @@ impl Revisao {
                         ui.label(
                             RichText::new(resumo(&self.aps))
                                 .font(fonte("corpo_m"))
-                                .color(TINTA),
+                                .color(tema().tinta),
                         );
                     }
                     Aba::Bancos if self.origem_extratos.is_empty() => {
@@ -594,7 +593,7 @@ impl Revisao {
                 let linhas = linhas_contas(bal, &self.regras);
                 let ls: Vec<LinhaTabela> = linhas
                     .iter()
-                    .map(|(t, v)| (TINTA, t == "sint", &v[..]))
+                    .map(|(t, v)| (tema().tinta, t == "sint", &v[..]))
                     .collect();
                 tabela(
                     ui,
@@ -664,10 +663,14 @@ impl Revisao {
                     ui.label(
                         RichText::new("Saldo do extrato")
                             .font(fonte("nav"))
-                            .color(TINTA),
+                            .color(tema().tinta),
                     );
                     ui.add_space(8.0);
-                    ui.label(RichText::new(&pergunta).font(fonte("corpo")).color(TINTA));
+                    ui.label(
+                        RichText::new(&pergunta)
+                            .font(fonte("corpo"))
+                            .color(tema().tinta),
+                    );
                     ui.add_space(8.0);
                     let r = campo(ui, &mut valor, 200.0, true);
                     r.request_focus();
@@ -716,7 +719,7 @@ impl Revisao {
                                      Cruzamento com o mesmo \"id\" troca o geral; \"desligar\": [ids] tira um cruzamento geral.",
                                 )
                                 .font(fonte("legenda"))
-                                .color(APAGADO),
+                                .color(tema().apagado),
                             );
                         }
                         ui.horizontal(|ui| {

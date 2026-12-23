@@ -2,7 +2,7 @@
 //! "Cada tarefa, mês a mês" (as tarefas da empresa nas últimas seis competências, coloridas pela situação;
 //! clicar numa casa abre a tarefa no Mês) e, ao lado, o que está aberto no mês e os dados rápidos.
 
-use super::mes::{cartao, cores_situacao, ddmm, selo, texto, MESES};
+use super::mes::{cartao, cores_situacao, ddmm, icone_situacao, selo, texto, MESES};
 use super::{cabecalho, plural};
 use crate::{Central, Tela};
 use chrono::Local;
@@ -15,10 +15,7 @@ use nucleo::fechamento::{self, Depto, Situacao, Tarefa, Tipo};
 use serde_json::{Map, Value};
 use std::path::Path;
 use std::time::{Duration, Instant};
-use visual::{
-    cor_depto, fonte, medir, Botao, APAGADO, AZUL, ELEVADO, ERRO, LINHA, PAINEL, SOBRE, SUTIL,
-    TINTA, TRILHO, TRILHO_APAGADO, TRILHO_SUTIL, TRILHO_TINTA,
-};
+use visual::{fonte, medir, tema, Botao};
 
 /// competências mostradas na grade (a do Mês e as anteriores)
 const MESES_GRADE: i32 = 6;
@@ -180,19 +177,37 @@ impl Central {
                 let p = ui.painter();
                 let on = i == atual;
                 if on {
-                    p.rect_filled(r, 16.0, TRILHO);
+                    p.rect_filled(r, 16.0, tema().marcado);
+                    p.rect_stroke(
+                        r,
+                        16.0,
+                        Stroke::new(1.0, tema().linha_campo),
+                        StrokeKind::Inside,
+                    );
                 } else {
-                    p.rect_filled(r, 16.0, if resp.hovered() { SOBRE } else { ELEVADO });
+                    p.rect_filled(
+                        r,
+                        16.0,
+                        if resp.hovered() {
+                            tema().sobre
+                        } else {
+                            tema().elevado
+                        },
+                    );
                 }
                 p.text(
                     pos2(r.left() + 14.0, r.center().y),
                     Align2::LEFT_CENTER,
                     &txt,
                     f,
-                    if on { TRILHO_TINTA } else { TINTA },
+                    if on { tema().tinta } else { tema().apagado },
                 );
                 if erro {
-                    p.circle_filled(pos2(r.right() - 14.0, r.center().y), 4.0, visual::VERMELHO);
+                    p.circle_filled(
+                        pos2(r.right() - 14.0, r.center().y),
+                        4.0,
+                        visual::tema().vermelho,
+                    );
                 }
                 if resp.on_hover_cursor(CursorIcon::PointingHand).clicked() && !on {
                     clicada = Some(i);
@@ -246,7 +261,7 @@ impl Central {
             aviso(
                 ui,
                 "Pasta da empresa não encontrada: as automações abrem sem ela.",
-                ERRO,
+                tema().vermelho_tinta,
             );
         }
         let faltam: Vec<&str> = e
@@ -259,14 +274,14 @@ impl Central {
             aviso(
                 ui,
                 &format!("Não estão no catálogo: {}", faltam.join(", ")),
-                ERRO,
+                tema().vermelho_tinta,
             );
         }
         if !e.automacoes.iter().any(|a| self.cat.contains_key(a)) {
             aviso(
                 ui,
                 "Nenhuma automação ligada para esta empresa (\"automacoes\" no empresa.json do cadastro).",
-                APAGADO,
+                tema().apagado,
             );
         }
     }
@@ -310,7 +325,7 @@ impl Central {
             Align2::LEFT_TOP,
             "Cada tarefa, mês a mês",
             fonte("nav"),
-            TINTA,
+            tema().tinta,
         );
         let col_nome = (d.width() * 0.34).clamp(170.0, 260.0);
         let col_abrir = 84.0;
@@ -328,19 +343,18 @@ impl Central {
                 } else {
                     fonte("legenda")
                 },
-                if atual { TINTA } else { SUTIL },
+                if atual { tema().tinta } else { tema().sutil },
             );
         }
         y += 26.0;
         for (dep, tarefa) in &linhas {
             if let Some(dep) = dep {
-                let (forte, _, _) = cor_depto(dep.nome());
                 p.text(
                     pos2(d.left(), y + alt_depto / 2.0 + 2.0),
                     Align2::LEFT_CENTER,
                     dep.nome(),
                     fonte("legenda_m"),
-                    forte,
+                    tema().tinta,
                 );
                 p.line_segment(
                     [
@@ -352,7 +366,7 @@ impl Central {
                         ),
                         pos2(d.right(), y + alt_depto / 2.0 + 2.0),
                     ],
-                    Stroke::new(1.0, LINHA),
+                    Stroke::new(1.0, tema().linha),
                 );
                 y += alt_depto;
                 continue;
@@ -363,7 +377,7 @@ impl Central {
                 pos2(d.left(), y + 8.0),
                 &t.nome,
                 fonte("corpo"),
-                TINTA,
+                tema().tinta,
                 col_nome - 12.0,
                 1,
             );
@@ -373,7 +387,7 @@ impl Central {
                     vec2(w_mes - 6.0, alt_linha - 8.0),
                 );
                 let Some(tm) = tarefas.iter().find(|x| x.chave == t.chave) else {
-                    p.rect_stroke(cel, 7.0, Stroke::new(1.0, LINHA), StrokeKind::Inside);
+                    p.rect_stroke(cel, 7.0, Stroke::new(1.0, tema().linha), StrokeKind::Inside);
                     continue;
                 };
                 let (fundo, tinta, forte) = cores_situacao(tm.situacao);
@@ -385,46 +399,27 @@ impl Central {
                     )
                     .on_hover_cursor(CursorIcon::PointingHand)
                     .on_hover_text(format!("{} · {}", mes_curto(comp), tm.situacao.nome()));
-                let cor = match tm.situacao {
-                    Situacao::AFazer => PAINEL,
-                    Situacao::Feita => forte,
-                    _ => fundo,
-                };
-                p.rect_filled(cel, 7.0, cor);
+                p.rect_filled(cel, 7.0, fundo);
                 if resp.hovered() {
-                    p.rect_stroke(cel, 7.0, Stroke::new(2.0, AZUL), StrokeKind::Inside);
+                    p.rect_stroke(cel, 7.0, Stroke::new(1.5, tema().tinta), StrokeKind::Inside);
                 }
-                let marca = match tm.situacao {
-                    Situacao::Feita => String::new(),
-                    Situacao::Erro => "!".to_string(),
-                    Situacao::Aguardando => "...".to_string(),
-                    Situacao::Andamento if tm.tipo == Tipo::Checklist => {
-                        let n = tm.itens.iter().filter(|(_, m)| *m).count();
-                        format!("{n}/{}", tm.itens.len())
-                    }
-                    Situacao::Andamento => "•".to_string(),
-                    Situacao::AFazer => String::new(),
-                };
-                if !marca.is_empty() {
+                // checklist em andamento mostra os passos; as outras situações, o ícone delas (a fazer fica vazia)
+                if tm.situacao == Situacao::Andamento && tm.tipo == Tipo::Checklist {
+                    let n = tm.itens.iter().filter(|(_, m)| *m).count();
                     p.text(
                         cel.center(),
                         Align2::CENTER_CENTER,
-                        marca,
+                        format!("{n}/{}", tm.itens.len()),
                         fonte("legenda_m"),
-                        if tm.situacao == Situacao::Feita {
-                            TRILHO_TINTA
-                        } else {
-                            tinta
-                        },
+                        tinta,
                     );
-                }
-                if tm.situacao == Situacao::Feita {
+                } else if tm.situacao != Situacao::AFazer {
                     visual::icone(
                         &p,
-                        "check",
+                        icone_situacao(tm.situacao),
                         cel.center() - vec2(8.0, 8.0),
                         16.0,
-                        TRILHO_TINTA,
+                        forte,
                     );
                 }
                 if resp.clicked() {
@@ -443,15 +438,15 @@ impl Central {
                     .interact(b, ui.scope_id().with(("abrir", &t.chave)), Sense::click())
                     .on_hover_cursor(CursorIcon::PointingHand);
                 if resp.hovered() {
-                    p.rect_filled(b, 8.0, SOBRE);
+                    p.rect_filled(b, 8.0, tema().sobre);
                 }
-                p.rect_stroke(b, 8.0, Stroke::new(1.0, LINHA), StrokeKind::Inside);
+                p.rect_stroke(b, 8.0, Stroke::new(1.0, tema().linha), StrokeKind::Inside);
                 p.text(
                     b.center(),
                     Align2::CENTER_CENTER,
                     format!("{txt} ↗"),
                     fonte("legenda_m"),
-                    TINTA,
+                    tema().tinta,
                 );
                 if resp.clicked() {
                     *abrir = Some(aut.clone());
@@ -463,25 +458,16 @@ impl Central {
         let mut x = d.left();
         let ly = y + 16.0;
         for s in Situacao::TODAS {
-            let (fundo, _, forte) = cores_situacao(s);
-            let c = match s {
-                Situacao::AFazer => PAINEL,
-                Situacao::Feita => forte,
-                _ => fundo,
-            };
-            p.rect_filled(
-                Rect::from_min_size(pos2(x, ly - 6.0), vec2(12.0, 12.0)),
-                3.0,
-                c,
-            );
-            x += 16.0;
+            let (_, _, forte) = cores_situacao(s);
+            visual::icone(&p, icone_situacao(s), pos2(x, ly - 7.0), 14.0, forte);
+            x += 18.0;
             let wt = medir(ui, s.nome(), fonte("contagem"), f32::INFINITY).x;
             p.text(
                 pos2(x, ly),
                 Align2::LEFT_CENTER,
                 s.nome().to_lowercase(),
                 fonte("contagem"),
-                APAGADO,
+                tema().apagado,
             );
             x += wt + 14.0;
         }
@@ -490,7 +476,7 @@ impl Central {
             Align2::RIGHT_CENTER,
             "clique numa casa para abrir a tarefa no Mês",
             fonte("contagem"),
-            SUTIL,
+            tema().sutil,
         );
         alto
     }
@@ -529,14 +515,14 @@ impl Central {
             Align2::LEFT_TOP,
             "Em aberto neste mês",
             fonte("nav"),
-            TINTA,
+            tema().tinta,
         );
         p.text(
             pos2(d.right(), d.top() + 2.0),
             Align2::RIGHT_TOP,
             abertas.len().to_string(),
             fonte("legenda_m"),
-            SUTIL,
+            tema().sutil,
         );
         let mut y = d.top() + 32.0;
         if abertas.is_empty() {
@@ -545,7 +531,7 @@ impl Central {
                 Align2::LEFT_CENTER,
                 "Tudo feito.",
                 fonte("corpo"),
-                visual::POSITIVO,
+                visual::tema().positivo,
             );
         }
         for t in abertas.iter().take(mostrar) {
@@ -558,7 +544,7 @@ impl Central {
                 )
                 .on_hover_cursor(CursorIcon::PointingHand);
             if resp.hovered() {
-                p.rect_filled(linha, 10.0, SOBRE);
+                p.rect_filled(linha, 10.0, tema().sobre);
             }
             let (fundo, tinta, _) = cores_situacao(t.situacao);
             let ws = selo(
@@ -578,7 +564,7 @@ impl Central {
                 pos2(d.left(), y + 4.0),
                 &t.nome,
                 fonte("corpo_m"),
-                TINTA,
+                tema().tinta,
                 d.width() - ws - 8.0,
                 1,
             );
@@ -598,7 +584,7 @@ impl Central {
                 pos2(d.left(), y + 24.0),
                 &detalhe,
                 fonte("legenda"),
-                APAGADO,
+                tema().apagado,
                 d.width(),
                 1,
             );
@@ -613,11 +599,11 @@ impl Central {
                 Align2::LEFT_CENTER,
                 format!("+ {} no Mês", abertas.len() - mostrar),
                 fonte("legenda"),
-                APAGADO,
+                tema().apagado,
             );
         }
 
-        // dados rápidos, no cartão escuro
+        // dados rápidos, no cartão de baixo
         ui.add_space(18.0);
         let pasta = if e.pasta.is_empty() {
             "[sem pasta no cadastro]".to_string()
@@ -649,14 +635,13 @@ impl Central {
             .collect();
         let alto2 = 18.0 + 22.0 + 6.0 + alturas.iter().map(|h| h + 26.0).sum::<f32>() + 14.0;
         let (r2, _) = ui.allocate_exact_size(vec2(w, alto2), Sense::hover());
-        p.rect_filled(r2, 18.0, TRILHO);
-        let d2 = r2.shrink(18.0);
+        let d2 = cartao(ui, r2);
         p.text(
             d2.min,
             Align2::LEFT_TOP,
             "Dados rápidos",
             fonte("nav"),
-            TRILHO_TINTA,
+            tema().tinta,
         );
         let mut y = d2.top() + 30.0;
         for ((k, v), h) in itens.iter().zip(alturas) {
@@ -665,14 +650,14 @@ impl Central {
                 Align2::LEFT_TOP,
                 *k,
                 fonte("contagem"),
-                TRILHO_SUTIL,
+                tema().sutil,
             );
             texto(
                 ui,
                 pos2(d2.left(), y + 16.0),
                 v,
                 fonte("legenda"),
-                TRILHO_APAGADO,
+                tema().apagado,
                 d2.width(),
                 4,
             );

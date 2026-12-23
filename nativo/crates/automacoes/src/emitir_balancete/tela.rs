@@ -17,7 +17,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::Arc;
 use std::time::Instant;
-use visual::{fonte, Botao, TINTA};
+use visual::{fonte, tema, Botao};
 
 /// O que a tarefa em segundo plano manda para a tela.
 enum Recado {
@@ -272,7 +272,7 @@ impl EmitirBalancete {
                     &mut self.simular,
                     RichText::new("Simular (não envia teclas)")
                         .font(fonte("corpo"))
-                        .color(TINTA),
+                        .color(tema().tinta),
                 );
             },
         );

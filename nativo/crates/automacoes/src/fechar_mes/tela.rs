@@ -13,7 +13,7 @@ use eframe::egui::{self, Align, Key, Layout, RichText, ScrollArea, Ui};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{channel, Receiver};
 use std::sync::Arc;
-use visual::{fonte, Botao, Estilo, APAGADO, TINTA};
+use visual::{fonte, tema, Botao, Estilo};
 
 pub const NOME: &str = "Fechar o mês em lote";
 
@@ -233,7 +233,7 @@ impl FecharMes {
             ui.label(
                 RichText::new(format!("Competência {}", self.comp_feita))
                     .font(fonte("corpo_m"))
-                    .color(TINTA),
+                    .color(tema().tinta),
             );
             ui.add_space(6.0);
             for (n, nv, um, varios) in [
@@ -293,11 +293,11 @@ impl FecharMes {
                     cartao(ui, |ui| {
                         ui.set_min_width(ui.available_width());
                         ui.horizontal(|ui| {
-                            ui.label(RichText::new(e).font(fonte("corpo_m")).color(TINTA));
+                            ui.label(RichText::new(e).font(fonte("corpo_m")).color(tema().tinta));
                             ui.label(
                                 RichText::new(resumo_empresa(&da))
                                     .font(fonte("legenda"))
-                                    .color(APAGADO),
+                                    .color(tema().apagado),
                             );
                         });
                         if mostrar.is_empty() {
@@ -321,7 +321,7 @@ impl FecharMes {
                                     ui.label(
                                         RichText::new(&r.alvo.nome)
                                             .font(fonte("corpo_m"))
-                                            .color(TINTA),
+                                            .color(tema().tinta),
                                     );
                                 });
                                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -350,7 +350,7 @@ impl FecharMes {
                                             egui::Label::new(
                                                 RichText::new(&r.resumo)
                                                     .font(fonte("corpo"))
-                                                    .color(TINTA),
+                                                    .color(tema().tinta),
                                             )
                                             .truncate(),
                                         )
@@ -370,7 +370,7 @@ impl FecharMes {
                                                 egui::Label::new(
                                                     RichText::new(&a.texto)
                                                         .font(fonte("corpo"))
-                                                        .color(TINTA),
+                                                        .color(tema().tinta),
                                                 )
                                                 .wrap(),
                                             );

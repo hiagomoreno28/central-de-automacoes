@@ -14,14 +14,13 @@ use super::{
 use crate::comum::comp_valida;
 use crate::comum::tela::{
     abas, cabecalho, campo, campo_rotulado, combo, divisor, entrada, modal, nota, rotulo,
-    selo_lendo, tabela, LinhaTabela, SegundoPlano, COR_ATENCAO as ARRASTA, COR_ERRO as ERRO,
-    COR_INFO as GRUPO, COR_OK as POSITIVO,
+    selo_lendo, tabela, LinhaTabela, SegundoPlano,
 };
 use crate::Automacao;
 use eframe::egui::{self, vec2, Align, Color32, Layout, RichText, Ui};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
-use visual::{fonte, Botao, Estilo, INATIVO, TINTA};
+use visual::{fonte, tema, Botao, Estilo};
 
 mod conciliar;
 mod em_lote;
@@ -43,11 +42,11 @@ enum Vista {
 
 fn cor(c: Cor) -> Color32 {
     match c {
-        Cor::Erro => ERRO,
-        Cor::Arrasta => ARRASTA,
-        Cor::Ok => POSITIVO,
-        Cor::Par => INATIVO,
-        Cor::Grupo => GRUPO,
+        Cor::Erro => tema().vermelho_tinta,
+        Cor::Arrasta => tema().ambar_tinta,
+        Cor::Ok => tema().positivo,
+        Cor::Par => tema().inativo,
+        Cor::Grupo => tema().info_tinta,
     }
 }
 
@@ -559,7 +558,7 @@ impl Conciliacao {
                 ui.label(
                     RichText::new(&self.resumo)
                         .font(fonte("corpo_m"))
-                        .color(TINTA),
+                        .color(tema().tinta),
                 );
             });
         });

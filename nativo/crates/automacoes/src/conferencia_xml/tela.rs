@@ -13,13 +13,12 @@
 use super::*;
 use crate::comum::tela::{
     abas, aviso, cabecalho, campo, campo_rotulado, divisor, entrada, linha_arquivo, modal, nota,
-    registro, secao, selo_lendo, selo_tom, tabela, LinhaTabela, SegundoPlano, Tom, COR_ATENCAO,
-    COR_ERRO, COR_OK,
+    registro, secao, selo_lendo, selo_tom, tabela, LinhaTabela, SegundoPlano, Tom,
 };
 use crate::Automacao;
 use eframe::egui::{self, Align, Color32, Key, Layout, RichText, Ui};
 use std::path::PathBuf;
-use visual::{fonte, Botao, Estilo, APAGADO, TINTA};
+use visual::{fonte, tema, Botao, Estilo};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Aba {
@@ -54,17 +53,17 @@ pub struct ConferenciaXml {
 
 fn cor_nivel(n: Nivel) -> Color32 {
     match n {
-        Nivel::Erro => COR_ERRO,
-        Nivel::Atencao => COR_ATENCAO,
+        Nivel::Erro => tema().vermelho_tinta,
+        Nivel::Atencao => tema().ambar_tinta,
     }
 }
 
 fn cor_conf(c: Conf) -> Color32 {
     match c {
-        Conf::Ok => TINTA,
-        Conf::CanceladaOk | Conf::ForaDoMes | Conf::SemRelatorio => APAGADO,
-        Conf::CanceladaSoNoDominio => COR_ATENCAO,
-        _ => COR_ERRO,
+        Conf::Ok => tema().tinta,
+        Conf::CanceladaOk | Conf::ForaDoMes | Conf::SemRelatorio => tema().apagado,
+        Conf::CanceladaSoNoDominio => tema().ambar_tinta,
+        _ => tema().vermelho_tinta,
     }
 }
 
@@ -421,7 +420,7 @@ impl ConferenciaXml {
                 ui.label(
                     RichText::new("Procurar")
                         .font(fonte("corpo"))
-                        .color(APAGADO),
+                        .color(tema().apagado),
                 );
                 if campo(ui, &mut self.filtro, 160.0, false).changed() {
                     self.marcada = None;
@@ -516,7 +515,7 @@ impl ConferenciaXml {
         }
         if let Some(t) = texto {
             ui.add_space(6.0);
-            ui.label(RichText::new(t).font(fonte("corpo")).color(TINTA));
+            ui.label(RichText::new(t).font(fonte("corpo")).color(tema().tinta));
         } else {
             ui.add_space(4.0);
             nota(ui, "Clique num apontamento para ver o detalhe.");
@@ -573,8 +572,8 @@ impl ConferenciaXml {
             .map(|k| {
                 let c = match res.lanc_nota[k] {
                     Some(i) => cor_conf(res.notas[i].conf),
-                    None if res.lancamentos[k].cancelada => APAGADO,
-                    None => COR_ATENCAO,
+                    None if res.lancamentos[k].cancelada => tema().apagado,
+                    None => tema().ambar_tinta,
                 };
                 (c, linha_lanc(k, res))
             })
@@ -614,9 +613,9 @@ impl ConferenciaXml {
         let mut linhas: Vec<(Color32, [String; 3])> = Vec::new();
         for (r, como, n) in &lido.leitura_relatorios {
             let c = if como.starts_with("ERRO") || *n == 0 {
-                COR_ERRO
+                tema().vermelho_tinta
             } else {
-                COR_OK
+                tema().positivo
             };
             linhas.push((
                 c,
@@ -630,7 +629,7 @@ impl ConferenciaXml {
         let fora = self.res().map(|r| r.outro_cnpj.clone()).unwrap_or_default();
         for i in lido.ignorados.iter().chain(&fora) {
             linhas.push((
-                APAGADO,
+                tema().apagado,
                 [i.arquivo.clone(), "XML de fora".into(), i.motivo.clone()],
             ));
         }
