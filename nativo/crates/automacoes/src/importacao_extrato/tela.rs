@@ -28,6 +28,7 @@ use eframe::egui::{
 use visual::{fonte, tema, Botao, Estilo};
 
 pub(super) mod bancos;
+pub(super) mod dia;
 
 /// Os três passos (pedido do escritório, 07/12/2026): os arquivos com OK, as contrapartidas e a conciliação com o TXT.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -138,6 +139,12 @@ pub struct ImportacaoExtrato {
     so_problemas: bool,
     /// ordem da aba Dias (coluna, crescente); `None` = por data, como vem
     ordem_dias: Ordem,
+    so_diferenca: bool,
+    /// o dia aberto na aba Dias (duplo clique)
+    dia: Option<dia::Aberto>,
+    /// observações do banco no mês, pelo id do lançamento; `obs_mudou` = falta gravar
+    obs: BTreeMap<String, String>,
+    obs_mudou: bool,
     marcada: Option<usize>,
     editando: Option<Editando>,
     digitada: String,
@@ -192,6 +199,10 @@ impl ImportacaoExtrato {
             passo: Passo::Arquivos,
             so_problemas: true,
             ordem_dias: None,
+            so_diferenca: false,
+            dia: None,
+            obs: BTreeMap::new(),
+            obs_mudou: false,
             marcada: None,
             editando: None,
             digitada: String::new(),
@@ -277,6 +288,9 @@ impl ImportacaoExtrato {
         self.res = None;
         self.marcada = None;
         self.editando = None;
+        self.dia = None;
+        self.obs.clear();
+        self.obs_mudou = false;
         let (Some(cfg), Some(banco)) = (self.cfg.clone(), self.banco_atual()) else {
             if self.cfg.as_ref().is_some_and(|c| c.bancos.is_empty()) {
                 self.escrever("ERRO: a empresa não tem bancos no cadastro (bancos.json).");
@@ -378,6 +392,7 @@ impl ImportacaoExtrato {
             },
         }
         self.nao_lancar = decisoes(&self.hist, &cfg.empresa, &comp, &banco.id);
+        self.obs = observacoes(&self.hist, &cfg.empresa, &comp, &banco.id);
         self.processar();
         self.guardar_lido();
         self.aba = match &self.res {
@@ -483,24 +498,29 @@ impl ImportacaoExtrato {
         }
     }
 
-    fn alternar_nao_lancar(&mut self, id: &str) {
-        let Some(cfg) = self.cfg.clone() else { return };
-        let Some(banco) = self.banco_atual() else {
+    /// Muda o histórico deste banco no mês e grava. Lê o arquivo de novo antes: outra empresa aberta em outra aba
+    /// grava no mesmo arquivo, e a cópia desta tela apagaria o que ela gravou. `mudar(hist, empresa, comp, banco)`.
+    fn mudar_historico(&mut self, mudar: impl FnOnce(&mut Value, &str, &str, &str)) {
+        let (Some(cfg), Some(banco)) = (self.cfg.as_ref(), self.banco_atual()) else {
             return;
         };
+        let gravou = crate::comum::carregar_historico(&self.arq_hist).and_then(|mut h| {
+            mudar(&mut h, &cfg.empresa, self.comp.trim(), &banco.id);
+            let r = gravar_historico(&self.arq_hist, &h).map_err(|e| e.to_string());
+            self.hist = h;
+            r
+        });
+        if let Err(e) = gravou {
+            self.aviso = Some(format!("Não consegui gravar o histórico:\n{e}"));
+        }
+    }
+
+    fn alternar_nao_lancar(&mut self, id: &str) {
         if !self.nao_lancar.remove(id) {
             self.nao_lancar.insert(id.to_string());
         }
-        guardar_decisoes(
-            &mut self.hist,
-            &cfg.empresa,
-            self.comp.trim(),
-            &banco.id,
-            &self.nao_lancar,
-        );
-        if let Err(e) = gravar_historico(&self.arq_hist, &self.hist) {
-            self.aviso = Some(format!("Não consegui gravar o histórico:\n{e}"));
-        }
+        let ids = self.nao_lancar.clone();
+        self.mudar_historico(|h, e, c, b| guardar_decisoes(h, e, c, b, &ids));
         self.processar();
     }
 
@@ -546,28 +566,11 @@ impl ImportacaoExtrato {
     }
 
     fn gravar(&mut self, txts: &[Txt], pasta: &str) {
-        let (Some(cfg), Some(banco), Some(r)) =
-            (self.cfg.clone(), self.banco_atual(), self.res.clone())
-        else {
-            return;
-        };
+        let Some(r) = self.res.clone() else { return };
         match gravar_txt(pasta, txts) {
             Ok(feitos) => {
                 let agora = chrono::Local::now().format("%d/%m/%Y %H:%M").to_string();
-                registrar(
-                    &mut self.hist,
-                    &cfg.empresa,
-                    self.comp.trim(),
-                    &banco.id,
-                    &feitos,
-                    &r,
-                    &agora,
-                );
-                if let Err(e) = gravar_historico(&self.arq_hist, &self.hist) {
-                    self.aviso = Some(format!(
-                        "TXT gravado, mas não consegui gravar o histórico:\n{e}"
-                    ));
-                }
+                self.mudar_historico(|h, e, c, b| registrar(h, e, c, b, &feitos, &r, &agora));
                 for (f, t) in feitos.iter().zip(txts) {
                     self.escrever(&format!(
                         "TXT GERADO: {f} ({} linhas, {})",
@@ -690,7 +693,9 @@ impl ImportacaoExtrato {
                 self.lado_credito = !self.lado_credito;
             }
         }
+        self.gravar_obs_ja();
         self.passo = p;
+        self.dia = None;
         self.marcada = None;
         self.editando = None;
         self.aba = match p {
@@ -830,19 +835,32 @@ impl ImportacaoExtrato {
             (Aba::Dias, "Dias".to_string()),
             (Aba::Registro, "Registro".to_string()),
         ];
+        let resumo = self.resumo();
+        // na janela estreita o resumo vai para baixo: ao lado, cobria as abas
+        let largo = ui.available_width() >= 960.0;
         ui.horizontal(|ui| {
             if abas(ui, &itens, &mut self.aba) {
                 self.marcada = None;
                 self.editando = None;
             }
-            let resumo = self.resumo();
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.spacing_mut().item_spacing.x = 6.0;
-                for (t, tom) in resumo.iter().rev() {
+            if largo {
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    ui.spacing_mut().item_spacing.x = 6.0;
+                    for (t, tom) in resumo.iter().rev() {
+                        selo_tom(ui, t, *tom);
+                    }
+                });
+            }
+        });
+        if !largo {
+            ui.add_space(6.0);
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
+                for (t, tom) in &resumo {
                     selo_tom(ui, t, *tom);
                 }
             });
-        });
+        }
     }
 
     /// Pendências agrupadas por histórico + nome; o que só o extrato tem e não tem regra, pelo texto do extrato
@@ -1732,57 +1750,6 @@ impl ImportacaoExtrato {
         }
     }
 
-    fn dias(&mut self, ui: &mut Ui, altura: f32) {
-        let Some(r) = &self.res else { return };
-        if self.ofx.is_none() {
-            aviso(ui, "Sem OFX.", Tom::Atencao);
-            return;
-        }
-        let mut dias: Vec<&Dia> = r.dias.iter().collect();
-        ordenar_dias(&mut dias, self.ordem_dias);
-        let linhas: Vec<(Color32, [String; 4])> = dias
-            .iter()
-            .map(|d| {
-                let dif = d.diferenca();
-                (
-                    if dif.abs() > 0.004 {
-                        tema().vermelho_tinta
-                    } else {
-                        tema().tinta
-                    },
-                    [
-                        data_br(d.data),
-                        dinheiro(d.ofx),
-                        dinheiro(d.sistema),
-                        dinheiro(dif),
-                    ],
-                )
-            })
-            .collect();
-        let vis: Vec<(Color32, bool, &[String])> = linhas
-            .iter()
-            .map(|(c, l)| (*c, false, l.as_slice()))
-            .collect();
-        nota(ui, "Movimento de cada dia: OFX x o que vai para o Domínio (sistema + gerados pelo OFX). Data trocada entre o sistema e o banco aparece nos dois dias. Clique no título da coluna para ordenar.");
-        ui.add_space(4.0);
-        let id = self.id_tabela("dias da importação");
-        tabela_ordenavel(
-            ui,
-            &id,
-            &[
-                ("Data", 100.0, false),
-                ("OFX", 130.0, true),
-                ("Sistema + OFX", 130.0, true),
-                ("Diferença", 120.0, true),
-            ],
-            &vis,
-            None,
-            (altura - 30.0).max(80.0),
-            &[0, 1, 2, 3],
-            &mut self.ordem_dias,
-        );
-    }
-
     /// Painel para trocar a conta da linha marcada (grava no cadastro).
     fn editor(&mut self, ui: &mut Ui) {
         let Some(ed) = self.editando.clone() else {
@@ -1806,13 +1773,25 @@ impl ImportacaoExtrato {
                     .color(tema().tinta),
                 );
                 ui.add_space(6.0);
+                // 330 = a conta, o botão e os vãos: numa coluna estreita os textos encolhem
+                let textos = (ui.available_width() - 330.0).max(220.0);
                 ui.horizontal_top(|ui| {
                     ui.spacing_mut().item_spacing.x = 12.0;
                     campo_rotulado(ui, "Texto do extrato (contém)", |ui| {
-                        campo(ui, &mut self.digitado_texto, 300.0, false);
+                        campo(
+                            ui,
+                            &mut self.digitado_texto,
+                            (textos * 0.54).min(300.0),
+                            false,
+                        );
                     });
                     campo_rotulado(ui, "Histórico no TXT", |ui| {
-                        campo(ui, &mut self.digitado_hist, 260.0, false);
+                        campo(
+                            ui,
+                            &mut self.digitado_hist,
+                            (textos * 0.46).min(260.0),
+                            false,
+                        );
                     });
                     campo_rotulado(ui, "Conta", |ui| {
                         let r = campo(ui, &mut self.digitada, 100.0, false);
@@ -1835,18 +1814,25 @@ impl ImportacaoExtrato {
         } else {
             cartao(ui, |ui| {
                 ui.set_min_width(ui.available_width());
+                let quem = if ed.nome.is_empty() {
+                    ed.historico.clone()
+                } else {
+                    format!("{} | {}", ed.historico, ed.nome)
+                };
+                let quem = RichText::new(quem)
+                    .font(fonte("corpo_m"))
+                    .color(tema().tinta);
+                // na coluna estreita (o dia aberto), o nome fica em cima da conta
+                let largo = ui.available_width() >= 900.0;
+                if !largo {
+                    ui.add(egui::Label::new(quem.clone()).truncate());
+                }
                 ui.horizontal(|ui| {
+                    ui.set_min_height(34.0);
                     ui.spacing_mut().item_spacing.x = 8.0;
-                    let quem = if ed.nome.is_empty() {
-                        ed.historico.clone()
-                    } else {
-                        format!("{} | {}", ed.historico, ed.nome)
-                    };
-                    ui.label(
-                        RichText::new(quem)
-                            .font(fonte("corpo_m"))
-                            .color(tema().tinta),
-                    );
+                    if largo {
+                        ui.label(quem);
+                    }
                     rotulo(ui, "Conta");
                     let r = campo(ui, &mut self.digitada, 110.0, false);
                     if r.has_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
@@ -1947,7 +1933,7 @@ impl Automacao for ImportacaoExtrato {
                 match self.aba {
                     Aba::Pendencias | Aba::Conciliacao => self.conciliacao(ui, alto),
                     Aba::Lancamentos => self.lancamentos(ui, alto),
-                    Aba::Dias => self.dias(ui, alto),
+                    Aba::Dias => self.dias(ui),
                     Aba::Registro => secao(
                         ui,
                         "Registro",
@@ -1961,7 +1947,15 @@ impl Automacao for ImportacaoExtrato {
                 }
             }
         }
+        self.gravar_obs(ui.ctx());
         self.janelas(ui.ctx());
+    }
+}
+
+/// Fechar a aba com o cursor ainda na observação não pode perder o texto.
+impl Drop for ImportacaoExtrato {
+    fn drop(&mut self) {
+        self.gravar_obs_ja();
     }
 }
 

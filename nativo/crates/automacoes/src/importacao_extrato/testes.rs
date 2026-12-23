@@ -2266,3 +2266,82 @@ fn situacao_de_cada_banco() {
     }
     assert_eq!(ver(&todas, &b, &l), Situacao::Pronto);
 }
+
+/// As linhas do dia aberto somam o que a aba Dias mostra, com cada caso da conciliação.
+#[test]
+fn conciliacao_do_dia_soma_o_dia() {
+    use super::tela::dia::itens_do_dia;
+    let c = cfg();
+    let linha = |interno: &str, dia: u32, valor: f64, hist: &str| LinhaSistema {
+        interno: interno.into(),
+        data: Some(d(dia)),
+        credito: valor.max(0.0),
+        debito: (-valor).max(0.0),
+        historico: norm(hist),
+        ..Default::default()
+    };
+    let juros = "3.3.04.0007 - JUROS E IOF";
+    let imp = Importado {
+        linhas: vec![
+            linha("1", 1, -10.0, juros),
+            linha("2", 1, -10.0, juros), // repetido
+            linha("3", 2, -50.0, juros), // no banco em 3/9
+            linha("4", 4, -30.0, juros), // com o 5, um só no banco
+            linha("5", 4, -20.0, juros),
+            linha("6", 5, -7.0, "9.9.99.9999 - TARIFA"), // IGNORAR
+        ],
+        ..Default::default()
+    };
+    let o = ofx(&[
+        (1, -10.0, "IOF", "a"),
+        (3, -50.0, "IOF", "b"),
+        (4, -50.0, "IOF", "c"),
+        (5, 8.0, "REND PAGO", "e"),
+    ]);
+    let ver = |fora: &[&str]| {
+        let fora: HashSet<String> = fora.iter().map(|s| s.to_string()).collect();
+        let r = processar(&c, &banco(false), &imp, Some(&o), &fora, "09/2026");
+        for dia in &r.dias {
+            let v = itens_do_dia(&r, &o, dia.data);
+            let soma = |f: fn(&super::tela::dia::ItemDia) -> Option<f64>| {
+                arred(v.iter().filter_map(f).sum::<f64>())
+            };
+            assert_eq!(soma(|i| i.banco), dia.ofx, "{}", dia.data);
+            assert_eq!(soma(|i| i.dominio), dia.sistema, "{}", dia.data);
+            if dia.diferenca() != 0.0 {
+                assert!(v.iter().any(|i| i.difere), "{}", dia.data);
+            }
+        }
+        r
+    };
+    let r = ver(&[]);
+    let v = itens_do_dia(&r, &o, d(1));
+    assert_eq!(v.len(), 2);
+    assert_eq!((v[0].banco, v[0].dominio), (Some(-10.0), Some(-10.0)));
+    assert!(v[1].aviso.contains("repetido"), "{}", v[1].aviso);
+    assert!(itens_do_dia(&r, &o, d(2))[0].aviso.contains("03/09"));
+    assert!(itens_do_dia(&r, &o, d(3))[0].aviso.contains("02/09"));
+    // tirar o repetido fecha o dia; tirar o que só o OFX tem abre
+    let id = v[1].id.clone();
+    let r = ver(&[&id, "O:e"]);
+    let dif = |n: u32| {
+        let x = r.dias.iter().find(|x| x.data == d(n)).unwrap();
+        x.diferenca()
+    };
+    assert_eq!((dif(1), dif(5)), (0.0, -8.0));
+    let v = itens_do_dia(&r, &o, d(1));
+    assert_eq!((v[1].dominio, v[1].fora), (None, Some(-10.0)));
+}
+
+#[test]
+fn observacoes_no_historico() {
+    let ids: HashSet<String> = ["S:1".to_string()].into();
+    let obs: BTreeMap<String, String> = [("S:2".into(), "banco no dia seguinte".into())].into();
+    let mut h = json!({});
+    guardar_decisoes(&mut h, "Gabardine", "09/2026", "itau", &ids);
+    guardar_observacoes(&mut h, "Gabardine", "09/2026", "itau", &obs);
+    assert_eq!(observacoes(&h, "Gabardine", "09/2026", "itau"), obs);
+    assert_eq!(decisoes(&h, "Gabardine", "09/2026", "itau"), ids);
+    assert!(observacoes(&h, "Gabardine", "10/2026", "itau").is_empty());
+    assert!(h.get("Gabardine").is_none());
+}
