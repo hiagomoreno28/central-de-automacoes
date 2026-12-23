@@ -18,13 +18,16 @@
 use super::*;
 use crate::comum::tela::{
     abas, aviso, cabecalho, campo, campo_rotulado, cartao, divisor, entrada, linha_arquivo, modal,
-    nota, registro, rotulo, secao, selo_tom, sombra, tabela, tabela_ordenavel, Ordem, Tom,
+    nota, registro, registro_quebrado, rotulo, secao, selo_tom, sombra, tabela, tabela_ordenavel,
+    Ordem, Tom,
 };
 use crate::Automacao;
 use eframe::egui::{
     self, vec2, Align, Color32, Frame, Key, Layout, Margin, RichText, Sense, Stroke, Ui,
 };
 use visual::{fonte, tema, Botao, Estilo};
+
+pub(super) mod bancos;
 
 /// Os três passos (pedido do escritório, 07/12/2026): os arquivos com OK, as contrapartidas e a conciliação com o TXT.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -120,6 +123,8 @@ pub struct ImportacaoExtrato {
     cfg: Option<Config>,
     comp: String,
     banco: usize,
+    /// a lista de bancos do passo 1: busca, filtro e a situação de cada um
+    lista: bancos::Lista,
     /// arquivos escolhidos à mão (valem até trocar de banco ou de mês)
     escolhido_sistema: Option<String>,
     escolhido_ofx: Option<String>,
@@ -175,6 +180,7 @@ impl ImportacaoExtrato {
             cfg: None,
             comp: crate::conciliacao::competencia_padrao(hoje),
             banco: 0,
+            lista: bancos::Lista::default(),
             escolhido_sistema: None,
             escolhido_ofx: None,
             imp: None,
@@ -373,6 +379,7 @@ impl ImportacaoExtrato {
         }
         self.nao_lancar = decisoes(&self.hist, &cfg.empresa, &comp, &banco.id);
         self.processar();
+        self.guardar_lido();
         self.aba = match &self.res {
             Some(r) if r.contagem().2 > 0 => Aba::Pendencias,
             Some(_) => Aba::Conciliacao,
@@ -602,10 +609,19 @@ impl ImportacaoExtrato {
         } else {
             self.res.is_some()
         };
+        // no passo 1 o botão diz o que falta: as contrapartidas ou, com todas, a conferência
+        let sem_conta = !self.grupos_pendentes().is_empty();
+        let pend = self.res.as_ref().map_or(0, |r| r.contagem().2);
+        let resolver = format!(
+            "Resolver {pend} pendente{}",
+            if pend == 1 { "" } else { "s" }
+        );
         let (mut principal, mut outro) = (false, false);
         cabecalho(ui, "Importação de Extrato", &sub, |ui| {
             let (t, o) = match self.passo {
-                Passo::Arquivos => ("OK", "Recarregar"),
+                Passo::Arquivos if pend > 0 => (resolver.as_str(), "Recarregar"),
+                Passo::Arquivos if sem_conta => ("Ver contrapartidas", "Recarregar"),
+                Passo::Arquivos => ("Conferir e gerar", "Recarregar"),
                 Passo::Contrapartidas => ("Avançar", "Voltar"),
                 Passo::Conciliacao => ("Gerar TXT", "Voltar"),
                 Passo::Cadastro => ("Gravar", "Voltar"),
@@ -618,10 +634,15 @@ impl ImportacaoExtrato {
         match self.passo {
             Passo::Arquivos => {
                 if principal {
-                    self.ir(Passo::Contrapartidas);
+                    self.ir(if sem_conta {
+                        Passo::Contrapartidas
+                    } else {
+                        Passo::Conciliacao
+                    });
                 }
                 if outro {
                     self.ler_cadastro();
+                    self.lista.esquecer();
                     self.carregar();
                 }
             }
@@ -659,6 +680,16 @@ impl ImportacaoExtrato {
             }
             self.ler_contas_cadastradas();
         }
+        if p == Passo::Arquivos {
+            self.contar_todos();
+        }
+        if p == Passo::Contrapartidas {
+            // abre no lado que tem o que cadastrar
+            let g = self.grupos_pendentes();
+            if !g.is_empty() && g.iter().all(|x| x.entrada != self.lado_credito) {
+                self.lado_credito = !self.lado_credito;
+            }
+        }
         self.passo = p;
         self.marcada = None;
         self.editando = None;
@@ -688,92 +719,6 @@ impl ImportacaoExtrato {
         let mut p = self.passo;
         if abas(ui, &itens, &mut p) {
             self.ir(p);
-        }
-    }
-
-    /// Cartão de entrada: competência, os bancos (o escolhido com a borda escura) e os dois arquivos.
-    fn entrada_ui(&mut self, ui: &mut Ui) {
-        entrada(ui, |ui| {
-            ui.horizontal_top(|ui| {
-                ui.spacing_mut().item_spacing.x = 24.0;
-                campo_rotulado(ui, "Competência (MM/AAAA)", |ui| {
-                    let r = campo(ui, &mut self.comp, 90.0, false);
-                    if r.lost_focus() || (r.has_focus() && ui.input(|i| i.key_pressed(Key::Enter)))
-                    {
-                        self.escolhido_sistema = None;
-                        self.escolhido_ofx = None;
-                        self.carregar();
-                    }
-                });
-                if self.cfg.is_some() {
-                    campo_rotulado(ui, "Banco", |ui| self.bancos(ui));
-                }
-            });
-            if self.cfg.is_some() {
-                divisor(ui);
-                self.arquivos(ui);
-            }
-        });
-    }
-
-    /// Um bloco por banco; o escolhido em branco com a borda escura.
-    fn bancos(&mut self, ui: &mut Ui) {
-        let Some(cfg) = self.cfg.clone() else { return };
-        let mut novo = None;
-        ui.horizontal_wrapped(|ui| {
-            ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
-            for (i, b) in cfg.bancos.iter().enumerate() {
-                let sel = i == self.banco;
-                let resp = Frame::NONE
-                    .fill(if sel { tema().elevado } else { tema().painel })
-                    .stroke(Stroke::new(
-                        if sel { 2.0 } else { 1.0 },
-                        if sel { tema().tinta } else { tema().painel },
-                    ))
-                    .corner_radius(12)
-                    .inner_margin(Margin::symmetric(14, 10))
-                    .show(ui, |ui| {
-                        ui.set_min_width(170.0);
-                        ui.vertical(|ui| {
-                            ui.spacing_mut().item_spacing.y = 4.0;
-                            ui.label(
-                                RichText::new(&b.banco)
-                                    .font(fonte("corpo_m"))
-                                    .color(tema().tinta),
-                            );
-                            let data = if b.desconto {
-                                "desconto de duplicatas"
-                            } else if b.compensacao {
-                                "data de compensação"
-                            } else {
-                                "data de lançamento"
-                            };
-                            let conta = if b.contabil.is_empty() {
-                                "sem conta contábil".to_string()
-                            } else {
-                                format!("conta {}", b.contabil)
-                            };
-                            ui.label(
-                                RichText::new(format!("{conta} · {data}"))
-                                    .font(fonte("legenda"))
-                                    .color(tema().apagado),
-                            );
-                            if b.conta_ofx.is_empty() && !b.desconto {
-                                selo_tom(ui, "falta a conta do OFX", Tom::Atencao);
-                            }
-                        });
-                    })
-                    .response
-                    .interact(Sense::click())
-                    .on_hover_cursor(egui::CursorIcon::PointingHand);
-                if resp.clicked() && !sel {
-                    novo = Some(i);
-                }
-            }
-        });
-        if let Some(i) = novo {
-            self.banco = i;
-            self.trocou_banco();
         }
     }
 
@@ -808,14 +753,23 @@ impl ImportacaoExtrato {
             },
         );
         let o = self.ofx.as_ref().map(|o| caminho::nome(&o.arquivo));
+        let sem_extrato = self.banco_atual().is_some_and(|b| b.sem_extrato);
         linha_arquivo(
             ui,
             "OFX do banco",
             150.0,
             o.as_deref(),
             "encontrado",
-            "não encontrado",
-            Tom::Atencao,
+            if sem_extrato {
+                "esta conta não tem extrato"
+            } else {
+                "não encontrado"
+            },
+            if sem_extrato {
+                Tom::Neutro
+            } else {
+                Tom::Atencao
+            },
             |ui| {
                 if ui.add(Botao::new("Escolher...")).clicked() {
                     if let Some(p) = escolher(
@@ -855,6 +809,8 @@ impl ImportacaoExtrato {
                 format!("OFX: {} dias, {n} com diferença", r.dias.len()),
                 if n > 0 { Tom::Atencao } else { Tom::Ok },
             )
+        } else if self.banco_atual().is_some_and(|b| b.sem_extrato) {
+            ("conta sem extrato para conferir".into(), Tom::Neutro)
         } else {
             ("sem OFX: sem conferência".into(), Tom::Atencao)
         });
@@ -1950,36 +1906,13 @@ impl ImportacaoExtrato {
 
 impl Automacao for ImportacaoExtrato {
     fn ui(&mut self, ui: &mut Ui) {
+        self.conferir_bancos(ui.ctx());
         self.topo(ui);
         ui.add_space(12.0);
         self.passos(ui);
         ui.add_space(12.0);
         match self.passo {
-            Passo::Arquivos => {
-                self.entrada_ui(ui);
-                ui.add_space(12.0);
-                let resumo = self.resumo();
-                if self.res.is_some() {
-                    ui.horizontal(|ui| {
-                        ui.spacing_mut().item_spacing.x = 6.0;
-                        for (t, tom) in &resumo {
-                            selo_tom(ui, t, *tom);
-                        }
-                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                            nota(ui, "Confira os arquivos e clique em OK.");
-                        });
-                    });
-                    ui.add_space(8.0);
-                }
-                let alto = (ui.available_height() - 70.0).max(100.0);
-                secao(
-                    ui,
-                    "Registro",
-                    "",
-                    |_| {},
-                    |ui| registro(ui, "registro da importação", &self.registro, alto),
-                );
-            }
+            Passo::Arquivos => self.passo_arquivos(ui),
             Passo::Contrapartidas => {
                 let resumo = self.resumo();
                 ui.horizontal(|ui| {

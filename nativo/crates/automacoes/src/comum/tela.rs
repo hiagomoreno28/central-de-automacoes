@@ -228,6 +228,15 @@ pub fn sombra() -> Shadow {
 
 /// O registro: texto em fonte mono, sem quebrar as linhas (as do TXT são compridas), sempre no fim.
 pub fn registro(ui: &mut Ui, id: &str, texto: &str, altura: f32) {
+    registro_ui(ui, id, texto, altura, false);
+}
+
+/// [`registro`] quebrando as linhas compridas: o de frases (avisos, caminhos), que não cabem na largura.
+pub fn registro_quebrado(ui: &mut Ui, id: &str, texto: &str, altura: f32) {
+    registro_ui(ui, id, texto, altura, true);
+}
+
+fn registro_ui(ui: &mut Ui, id: &str, texto: &str, altura: f32, quebra: bool) {
     Frame::NONE
         .fill(tema().afundado)
         .stroke(Stroke::new(1.0, tema().linha_campo))
@@ -235,20 +244,18 @@ pub fn registro(ui: &mut Ui, id: &str, texto: &str, altura: f32) {
         .inner_margin(Margin::same(10))
         .show(ui, |ui| {
             ui.set_min_size(vec2(ui.available_width(), altura));
-            ScrollArea::both()
+            ScrollArea::new([!quebra, true])
                 .id_salt(id)
                 .max_height(altura)
                 .auto_shrink([false, false])
                 .stick_to_bottom(true)
                 .show(ui, |ui| {
-                    ui.add(
-                        egui::Label::new(
-                            RichText::new(texto)
-                                .font(fonte("texto"))
-                                .color(tema().tinta),
-                        )
-                        .extend(),
+                    let l = egui::Label::new(
+                        RichText::new(texto)
+                            .font(fonte("texto"))
+                            .color(tema().tinta),
                     );
+                    ui.add(if quebra { l.wrap() } else { l.extend() });
                 });
         });
 }
