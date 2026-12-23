@@ -1,0 +1,10 @@
+{
+ "efd_contribuicoes": {
+  "desligar": ["pis_credito"],
+  "lancamentos": [
+   {"id": "pis_apurada", "historico": "PERFIL {empresa} {filial} {cnpj} {mm}/{aaaa}"},
+   {"id": "extra", "valor": "pis_saldo", "debito": "999", "credito": "{pis_recolher}", "historico": "EXTRA {codigo}"}
+  ]
+ },
+ "revisao_balancete": {"referencia": ["codigo", "nome"], "desligar": ["icms_compra"]}
+}

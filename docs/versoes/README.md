@@ -1,0 +1,30 @@
+# Versões da Central de Automações
+
+Cada pasta `vX.Y/` tem um `NOTAS.md` com o que mudou naquela versão, os PRs que a formam, como foi testada e o que ficou pendente.
+
+| Versão | Data | PRs | Resumo |
+|---|---|---|---|
+| [v5.18](v5.18/NOTAS.md) | 23/12/2026 | este | Importação de Extrato pelos relatórios do Sisplan em PDF (bancos e cartões) |
+| [v5.17](v5.17/NOTAS.md) | 23/12/2026 | este | Dados das empresas fora do repositório: cadastro e históricos na pasta de dados do computador, exemplos fictícios nos testes e documentos |
+
+As notas das versões anteriores à v5.17 não estão neste repositório, que começou em 23/12/2026.
+
+## Como numerar
+
+- **Primeiro número** (`v2.0` → `v3.0`): quando muda a forma de trabalhar ou onde ficam os dados (por exemplo, a migração para o `cadastro/`).
+- **Segundo número** (`v2.0` → `v2.1`): melhorias, correções e mudanças visuais que não mudam o jeito de usar.
+- Uma versão pode juntar vários PRs, quando fazem parte da mesma entrega.
+
+## Onde a versão aparece
+
+- **Na Central:** a `version` do `nativo/Cargo.toml` (`VERSAO` em `crates/central/src/main.rs`), no título da janela e no menu lateral.
+- **No GitHub:** uma tag `vX.Y` e uma Release com o texto do `NOTAS.md` (aba *Releases* do repositório). Quem cria é o workflow `.github/workflows/versoes.yml`, sozinho, quando uma pasta nova de `docs/versoes/` chega na `main`. A tag vai no commit da linha `**Commit:**` do `NOTAS.md` ou, sem ela, no commit do merge.
+
+## Versão nova
+
+1. Criar a pasta `vX.Y/` com o `NOTAS.md` (data, PRs, o que mudou, testes, pendências).
+2. Acrescentar a linha na tabela acima (a mais nova primeiro).
+3. Mudar a `version` do `nativo/Cargo.toml` (e o `Cargo.lock`, com `cargo build`) e rodar `gerar_nativo.ps1`.
+   Se a versão é uma expansão (empresa, perfil ou automação nova), atualizar também o `EXPANSAO.md`.
+4. Fazer tudo no PR da mudança. No merge, o workflow cria a tag e a Release.
+   Se precisar rodar de novo: aba *Actions* → *Versões* → *Run workflow*.

@@ -1,0 +1,51 @@
+MUNICÍPIO DE SÃO JOSÉ DO RIO PRETO NFS-e
+2997109
+SECRETARIA DA FAZENDA
+Código de Verificação
+NOTA FISCAL DE SERVIÇO ELETRÔNICA - NFS-e 57AAAAAAV
+Emissão da NFS-e
+02/08/2026 03:57:28
+RPS Série RPS Tipo RPS NFS-e Substituída
+4132776 A1 1
+Prestador de Serviço
+CPF/CNPJ: 45.333.111/0001-58 Inscrição 100000
+Nome/Razão Social: UNISAN SAO JOSE DO RIO PRETO COOPERATIVA DE TRABALHO TEXTIL
+Endereço Avenida Joao Ramalho Número: 1000
+Complemento: Bairro: Centro
+CEP: 15015-000 Município: SAO JOSE DO RIO PRETO UF: SP País: Brasil
+E-mail: contato@example.com Telefone: (17)3000-0010
+Tomador de Serviço
+CPF/CNPJ: 60.111.222/0001-03 Inscrição Municipal: NIF:
+Nome/Razão Social: TECMOBIL BR IND COM MOV LTDA REC JUD
+Endereço: AV MANOEL DE PINHEIRO Número: 1000
+Complemento: Bairro: PQ INDUSTRIAL
+CEP: 15990-000 Município: FLORESTA GRANDE UF: SP País: Brasil
+E-mail: contato@example.com Telefone: (17)3000-0000
+Atividade Econômica
+4.23 / 04.23.01.000 - Outros Planos De Saúde Que Se Cumpram Através De Serviços De Terceiros Contratados, Credenciados, Cooperados
+Discriminação do Serviço
+NOTA FISCAL DE MENSALIDADE PRE-ESTABELECIDO PERIODO: 2026/08 CONTRATO UNISAN: 92214 ATO COOPERATIVO
+PRINCIPAL: R$ 241,36 ATO COOPERATIVO
+AUXILIAR: R$ 426,51 ATO NAO COOPERATIVO: R$ 0,00 NOTA FISCAL DE MENSALIDADE PRE-ESTABELECIDO PERIODO: 2026/08
+CONTRATO UNISAN: 92214 ATO COOPERATIVO PRINCIPAL: R$ 241,36 ATO COOPERATIVO
+AUXILIAR: R$ 426,51 ATO NAO COOPERATIVO: R$ 0,00 OPS - Reajuste - Mudanca de faixa-etaria Vl.: 58,74 OPS - Preco pre-estabelecido Vl.:
+17.243,85 OPS - Co-participacao Vl.: 667,87
+Tributos Federais (R$) Valor Aproximado dos Tributos
+PIS Tipo PIS COFINS Tipo COFINS INSS IR CSLL Federal Estadual Municipal Fonte Simples
+0,00 Apuração Própria 0,00 Apuração Própria 0,00 0.00% 0.00% 0.00%
+Identificação Prestação de Serviços Detalhamento de Valores (R$)
+Código da Obra Valor do Serviço 17.970,46
+Código A.R.T. Desconto Incondicionado 0,00
+Exigibilidade ISSQN 1-Exigível Desconto Condicionado 0,00
+Regime Especial de Tributação 0-Nenhum Retenções Federais 0,00
+Simples Nacional ( ) Sim (X) Não PIS/COFINS - Apuração Própria 0,00
+Nomenclatura Brasileira de Serviços 109101000 Outras Retenções
+Indicador de Operação 100301 Deduções Previstas em Lei
+Situação Tributária 820 Base de Cálculo
+Classificação Tributária 820001 Alíquota
+Competência 08/2026 ISSQN
+Município Prestação SAO JOSE DO RIO PRETO - SP IBS 17,55
+Munícipio Incidência SAO JOSE DO RIO PRETO - SP CBS 157,94
+ISSQN a Reter ( ) Sim (X) Não Contribuições Sociais - Retidas 0,00
+Valor Líquido 17.970,46
+Outras Informações

@@ -1,0 +1,149 @@
+{
+ "efd_contribuicoes": {
+  "nome": "EFD Contribuições",
+  "curto": "EFD Contrib.",
+  "area": "Fiscal",
+  "descricao": "TXT da apuração de PIS/COFINS a partir do recibo da EFD-Contribuições.",
+  "pasta": "Efd Contribuições",
+  "exe": "Automacao EFD Contribuicoes.exe",
+  "script": "automacao_efd_contribuicoes.py",
+  "historico": "efd_historico.json",
+  "motor": "rust"
+ },
+ "efd_icms": {
+  "nome": "EFD ICMS",
+  "area": "Fiscal",
+  "descricao": "TXT da apuração do ICMS (E110) por estabelecimento.",
+  "pasta": "Efd Icms",
+  "exe": "Automacao EFD ICMS.exe",
+  "script": "automacao_efd_icms.py",
+  "historico": "efd_icms_historico.json",
+  "motor": "rust"
+ },
+ "estoque": {
+  "nome": "Estoque",
+  "area": "Contábil",
+  "descricao": "TXT do estoque inicial e final com os valores digitados.",
+  "pasta": "Estoque",
+  "exe": "Automacao Estoque.exe",
+  "script": "automacao_estoque.py",
+  "historico": "estoque_historico.json",
+  "motor": "rust"
+ },
+ "rj": {
+  "nome": "Recuperação Judicial",
+  "curto": "RJ",
+  "area": "Contábil",
+  "descricao": "TXT dos pagamentos da RJ (planilha PRJ) e do deságio.",
+  "pasta": "Recuperação Judicial",
+  "exe": "Automacao RJ.exe",
+  "script": "automacao_rj.py",
+  "historico": "rj_historico.json",
+  "motor": "rust"
+ },
+ "importacao_extrato": {
+  "nome": "Importação de Extrato",
+  "curto": "Extratos",
+  "area": "Contábil",
+  "descricao": "TXT dos pagamentos e recebimentos do banco (Lançamentos BANCOS da empresa), conferido com o OFX.",
+  "pasta": "Importação de Extrato",
+  "exe": "",
+  "script": "",
+  "historico": "importacao_extrato_historico.json",
+  "motor": "rust"
+ },
+ "folha": {
+  "nome": "Relatórios da Folha",
+  "curto": "Folha",
+  "area": "Folha",
+  "descricao": "Tira os relatórios da folha no Domínio e salva em PDF.",
+  "pasta": "Folha",
+  "exe": "Automacao Folha.exe",
+  "script": "automacao_dominio_folha.py",
+  "motor": "rust"
+ },
+ "conferencia_folha": {
+  "nome": "Conferência da Folha",
+  "curto": "Conf. Folha",
+  "area": "Revisão",
+  "descricao": "Confere a integração da folha no balancete com os relatórios.",
+  "pasta": "Revisão/Folha",
+  "exe": "Conferencia Folha.exe",
+  "script": "conferencia_folha.py",
+  "motor": "rust"
+ },
+ "revisao_balancete": {
+  "nome": "Revisão do Balancete",
+  "curto": "Balancete",
+  "area": "Revisão",
+  "descricao": "Aponta o que conferir em fornecedores, bancos, despesas e cruzamentos.",
+  "pasta": "Revisão/Balancete",
+  "exe": "Revisao Balancete.exe",
+  "script": "revisao_balancete.py",
+  "motor": "rust"
+ },
+ "conciliacao_bancaria": {
+  "nome": "Conciliação Bancária",
+  "curto": "Concil. bancária",
+  "area": "Revisão",
+  "descricao": "Compara o saldo de cada dia do razão do banco com o extrato e aponta o dia da divergência.",
+  "pasta": "Revisão/conciliação bancaria",
+  "exe": "",
+  "script": "conciliacao_bancaria.py",
+  "motor": "rust"
+ },
+ "conciliacao_fornecedores": {
+  "nome": "Conciliação de Fornecedores",
+  "curto": "Fornecedores",
+  "area": "Revisão",
+  "descricao": "Confere o razão dos fornecedores e adiantamentos: saldo devedor, pagamento em duplicidade e nota antiga em aberto.",
+  "pasta": "Revisão/Fornecedores",
+  "exe": "",
+  "script": "",
+  "historico": "conciliacao_fornecedores_historico.json",
+  "motor": "rust"
+ },
+ "conciliacao_cartoes": {
+  "nome": "Vendas em Cartão × Banco",
+  "curto": "Cartões",
+  "area": "Revisão",
+  "descricao": "Confere, bandeira por bandeira e dia a dia, se o líquido das vendas em cartão caiu no banco e aponta as contas de cartão paradas no razão.",
+  "pasta": "Revisão/Cartões",
+  "exe": "",
+  "script": "",
+  "historico": "conciliacao_cartoes_historico.json",
+  "motor": "rust"
+ },
+ "servicos_tomados": {
+  "nome": "Serviços Tomados",
+  "curto": "Serv. Tomados",
+  "area": "Revisão",
+  "descricao": "Confere as notas de serviço (PDF) da pasta do mês com a relação de serviços tomados do Domínio.",
+  "pasta": "Revisão/Serviços Tomados",
+  "exe": "",
+  "script": "conferencia_servicos.py",
+  "motor": "rust"
+ },
+ "revisao_fiscal": {
+  "nome": "Revisão Fiscal × Balancete",
+  "curto": "Fiscal × Bal.",
+  "area": "Revisão",
+  "descricao": "Confere a apuração das EFDs (ICMS e Contribuições) com as contas do balancete e se o imposto do mês anterior foi pago.",
+  "pasta": "Revisão/Fiscal",
+  "exe": "",
+  "script": "",
+  "historico": "revisao_fiscal_historico.json",
+  "motor": "rust"
+ },
+ "conferencia_xml": {
+  "nome": "XML × Escrituração",
+  "curto": "XML × Escrit.",
+  "area": "Revisão",
+  "descricao": "Confere os XMLs de NF-e e NFC-e do mês com as notas escrituradas no Domínio: nota não escriturada, cancelada escriturada e valor diferente.",
+  "pasta": "Revisão/XML",
+  "exe": "",
+  "script": "",
+  "historico": "conferencia_xml_historico.json",
+  "motor": "rust"
+ }
+}

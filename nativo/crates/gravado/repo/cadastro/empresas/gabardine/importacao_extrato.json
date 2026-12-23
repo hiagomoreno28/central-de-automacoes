@@ -1,0 +1,710 @@
+{
+ "_obs": "Contas do Lançamentos BANCOS: histórico + nome -> conta do Domínio, uma só por empresa, valendo para todos os bancos (o banco escolhido na tela dá a outra conta). '*' no nome vale para o histórico inteiro; '*' no histórico vale para o nome em qualquer histórico. Conta IGNORAR tira do TXT e da conferência com o OFX; JA LANCADO fica fora do TXT mas conta na conferência. Vindas das planilhas Gera TXT de 09/2026 (no conflito vale a do Santander, Geral 03/12/2026).",
+ "codigo_sistema": "3",
+ "ofx": {
+  "regras": [
+   {
+    "id": "tit_desc_pg_maior",
+    "texto": [
+     "TIT DESC PG MAIOR"
+    ],
+    "chave": "TIT DESC PG MAIOR",
+    "_obs": "título descontado pago a maior: 1712 ADIANTAMENTO DE CLIENTES DIVERSOS (Geral, 03/12/2026)"
+   },
+   {
+    "id": "tarifa_cobranca",
+    "texto": [
+     "TAR/CUSTAS COBRANCA"
+    ],
+    "chave": "TARIFAS COBRANCA BANCARIA"
+   }
+  ]
+ },
+ "contas": [
+  {
+   "historico": "1.1.01.0001 - HISTORICO 001",
+   "nome": "",
+   "conta": "5"
+  },
+  {
+   "historico": "1.1.02.0003 - HISTORICO 002",
+   "nome": "",
+   "conta": "507001"
+  },
+  {
+   "historico": "1.1.02.0010 - HISTORICO 003",
+   "nome": "",
+   "conta": "507001"
+  },
+  {
+   "historico": "1.1.02.0015 - HISTORICO 004",
+   "nome": "FORNECEDOR 001",
+   "conta": "563042"
+  },
+  {
+   "historico": "1.1.02.0015 - HISTORICO 004",
+   "nome": "FORNECEDOR 002",
+   "conta": "522812"
+  },
+  {
+   "historico": "1.1.02.0015 - HISTORICO 004",
+   "nome": "FORNECEDOR 003",
+   "conta": "556663"
+  },
+  {
+   "historico": "1.1.02.0015 - HISTORICO 004",
+   "nome": "FORNECEDOR 004",
+   "conta": "502498"
+  },
+  {
+   "historico": "1.1.02.0018 - HISTORICO 005",
+   "nome": "FORNECEDOR 005",
+   "conta": "502178"
+  },
+  {
+   "historico": "1.2.01.0006 - HISTORICO 006",
+   "nome": "FORNECEDOR 006",
+   "conta": "507001"
+  },
+  {
+   "historico": "1.2.04.0002 - HISTORICO 007",
+   "nome": "FORNECEDOR 007",
+   "conta": "288"
+  },
+  {
+   "historico": "1.2.04.0002 - HISTORICO 007",
+   "nome": "FORNECEDOR 008",
+   "conta": "536105"
+  },
+  {
+   "historico": "2.1.01.0002 - HISTORICO 008",
+   "nome": "FORNECEDOR 009",
+   "conta": "569643"
+  },
+  {
+   "historico": "2.1.01.0002 - HISTORICO 008",
+   "nome": "FORNECEDOR 010",
+   "conta": "489926"
+  },
+  {
+   "historico": "2.1.01.0002 - HISTORICO 008",
+   "nome": "FORNECEDOR 011",
+   "conta": "496318"
+  },
+  {
+   "historico": "2.1.01.0002 - HISTORICO 008",
+   "nome": "FORNECEDOR 012",
+   "conta": "527975"
+  },
+  {
+   "historico": "2.1.01.0002 - HISTORICO 008",
+   "nome": "FORNECEDOR 013",
+   "conta": "498659"
+  },
+  {
+   "historico": "2.1.01.0002 - HISTORICO 008",
+   "nome": "FORNECEDOR 014",
+   "conta": "496882"
+  },
+  {
+   "historico": "2.1.01.0002 - HISTORICO 008",
+   "nome": "FORNECEDOR 015",
+   "conta": "507663"
+  },
+  {
+   "historico": "2.1.01.0002 - HISTORICO 008",
+   "nome": "FORNECEDOR 016",
+   "conta": "521283"
+  },
+  {
+   "historico": "2.1.01.0002 - HISTORICO 008",
+   "nome": "FORNECEDOR 017",
+   "conta": "541362"
+  },
+  {
+   "historico": "2.1.01.0002 - HISTORICO 008",
+   "nome": "FORNECEDOR 018",
+   "conta": "564986"
+  },
+  {
+   "historico": "2.1.01.0002 - HISTORICO 008",
+   "nome": "FORNECEDOR 019",
+   "conta": "497497"
+  },
+  {
+   "historico": "2.1.01.0002 - HISTORICO 008",
+   "nome": "FORNECEDOR 020",
+   "conta": "521585"
+  },
+  {
+   "historico": "2.1.01.0002 - HISTORICO 008",
+   "nome": "FORNECEDOR 021",
+   "conta": "541534"
+  },
+  {
+   "historico": "2.1.01.0002 - HISTORICO 008",
+   "nome": "FORNECEDOR 022",
+   "conta": "527839"
+  },
+  {
+   "historico": "2.1.01.0002 - HISTORICO 008",
+   "nome": "FORNECEDOR 023",
+   "conta": "536027"
+  },
+  {
+   "historico": "2.1.01.0002 - HISTORICO 008",
+   "nome": "FORNECEDOR 024",
+   "conta": "498253"
+  },
+  {
+   "historico": "2.1.01.0002 - HISTORICO 008",
+   "nome": "FORNECEDOR 025",
+   "conta": "498360"
+  },
+  {
+   "historico": "2.1.01.0002 - HISTORICO 008",
+   "nome": "FORNECEDOR 026",
+   "conta": "496323"
+  },
+  {
+   "historico": "2.1.01.0002 - HISTORICO 008",
+   "nome": "FORNECEDOR 027",
+   "conta": "491936"
+  },
+  {
+   "historico": "2.1.01.0002 - HISTORICO 008",
+   "nome": "FORNECEDOR 028",
+   "conta": "498728"
+  },
+  {
+   "historico": "2.1.01.0002 - HISTORICO 008",
+   "nome": "FORNECEDOR 029",
+   "conta": "575342"
+  },
+  {
+   "historico": "2.1.06.0028 - HISTORICO 009",
+   "nome": "FORNECEDOR 030",
+   "conta": "5067"
+  },
+  {
+   "historico": "2.1.06.0040 - HISTORICO 010",
+   "nome": "",
+   "conta": "507001"
+  },
+  {
+   "historico": "2.1.06.0052 - HISTORICO 011",
+   "nome": "FORNECEDOR 006",
+   "conta": "4698"
+  },
+  {
+   "historico": "2.1.06.0053 - HISTORICO 012",
+   "nome": "FORNECEDOR 006",
+   "conta": "4700"
+  },
+  {
+   "historico": "2.1.07.0003 - HISTORICO 013",
+   "nome": "FORNECEDOR 028",
+   "conta": "498728"
+  },
+  {
+   "historico": "2.2.02.0004 - HISTORICO 014",
+   "nome": "FORNECEDOR 031",
+   "conta": "507001"
+  },
+  {
+   "historico": "2.2.02.0005 - HISTORICO 015",
+   "nome": "FORNECEDOR 031",
+   "conta": "507001"
+  },
+  {
+   "historico": "2.2.04.0004 - HISTORICO 016",
+   "nome": "FORNECEDOR 032",
+   "conta": "7098"
+  },
+  {
+   "historico": "3.1.02.0003 - HISTORICO 017",
+   "nome": "FORNECEDOR 033",
+   "conta": "1662"
+  },
+  {
+   "historico": "3.1.02.0004 - HISTORICO 018",
+   "nome": "FORNECEDOR 034",
+   "conta": "545448"
+  },
+  {
+   "historico": "3.1.02.0006 - HISTORICO 019",
+   "nome": "FORNECEDOR 035",
+   "conta": "489539"
+  },
+  {
+   "historico": "3.1.02.0009 - HISTORICO 020",
+   "nome": "FORNECEDOR 036",
+   "conta": "3106"
+  },
+  {
+   "historico": "3.1.02.0012 - HISTORICO 021",
+   "nome": "FORNECEDOR 036",
+   "conta": "3106"
+  },
+  {
+   "historico": "3.1.02.0014 - HISTORICO 022",
+   "nome": "FORNECEDOR 037",
+   "conta": "5702"
+  },
+  {
+   "historico": "3.1.02.0014 - HISTORICO 022",
+   "nome": "FORNECEDOR 038",
+   "conta": "5702"
+  },
+  {
+   "historico": "3.1.02.0014 - HISTORICO 022",
+   "nome": "FORNECEDOR 039",
+   "conta": "5702"
+  },
+  {
+   "historico": "3.1.02.0015 - HISTORICO 023",
+   "nome": "FORNECEDOR 040",
+   "conta": "2837"
+  },
+  {
+   "historico": "3.1.02.0016 - HISTORICO 024",
+   "nome": "FORNECEDOR 041",
+   "conta": "3131"
+  },
+  {
+   "historico": "3.1.02.0017 - HISTORICO 025",
+   "nome": "FORNECEDOR 042",
+   "conta": "510479"
+  },
+  {
+   "historico": "3.1.03.0001 - HISTORICO 026",
+   "nome": "FORNECEDOR 043",
+   "conta": "495362"
+  },
+  {
+   "historico": "3.1.03.0001 - HISTORICO 026",
+   "nome": "FORNECEDOR 044",
+   "conta": "497897"
+  },
+  {
+   "historico": "3.1.03.0001 - HISTORICO 026",
+   "nome": "FORNECEDOR 045",
+   "conta": "495021"
+  },
+  {
+   "historico": "3.1.03.0002 - HISTORICO 027",
+   "nome": "FORNECEDOR 046",
+   "conta": "511202"
+  },
+  {
+   "historico": "3.1.03.0003 - HISTORICO 028",
+   "nome": "FORNECEDOR 047",
+   "conta": "502172"
+  },
+  {
+   "historico": "3.1.03.0003 - HISTORICO 028",
+   "nome": "FORNECEDOR 048",
+   "conta": "557325"
+  },
+  {
+   "historico": "3.1.03.0003 - HISTORICO 028",
+   "nome": "FORNECEDOR 049",
+   "conta": "544429"
+  },
+  {
+   "historico": "3.1.03.0003 - HISTORICO 028",
+   "nome": "FORNECEDOR 050",
+   "conta": "511315"
+  },
+  {
+   "historico": "3.1.03.0005 - HISTORICO 029",
+   "nome": "FORNECEDOR 015",
+   "conta": "507663"
+  },
+  {
+   "historico": "3.1.03.0005 - HISTORICO 029",
+   "nome": "FORNECEDOR 051",
+   "conta": "552469"
+  },
+  {
+   "historico": "3.1.03.0007 - HISTORICO 030",
+   "nome": "FORNECEDOR 052",
+   "conta": "519499"
+  },
+  {
+   "historico": "3.1.03.0007 - HISTORICO 030",
+   "nome": "FORNECEDOR 053",
+   "conta": "517202"
+  },
+  {
+   "historico": "3.1.03.0011 - HISTORICO 031",
+   "nome": "FORNECEDOR 054",
+   "conta": "492248"
+  },
+  {
+   "historico": "3.1.03.0011 - HISTORICO 031",
+   "nome": "FORNECEDOR 055",
+   "conta": "542100"
+  },
+  {
+   "historico": "3.1.03.0012 - HISTORICO 032",
+   "nome": "FORNECEDOR 046",
+   "conta": "511202"
+  },
+  {
+   "historico": "3.1.03.0012 - HISTORICO 032",
+   "nome": "FORNECEDOR 049",
+   "conta": "544429"
+  },
+  {
+   "historico": "3.1.03.0017 - HISTORICO 033",
+   "nome": "FORNECEDOR 056",
+   "conta": "558417"
+  },
+  {
+   "historico": "3.1.03.0019 - HISTORICO 034",
+   "nome": "FORNECEDOR 057",
+   "conta": "535633"
+  },
+  {
+   "historico": "3.1.03.0023 - HISTORICO 035",
+   "nome": "FORNECEDOR 058",
+   "conta": "514261"
+  },
+  {
+   "historico": "3.1.03.0023 - HISTORICO 035",
+   "nome": "FORNECEDOR 057",
+   "conta": "535633"
+  },
+  {
+   "historico": "3.1.03.0023 - HISTORICO 035",
+   "nome": "FORNECEDOR 059",
+   "conta": "516666"
+  },
+  {
+   "historico": "3.1.03.0023 - HISTORICO 035",
+   "nome": "FORNECEDOR 060",
+   "conta": "524259"
+  },
+  {
+   "historico": "3.1.03.0023 - HISTORICO 035",
+   "nome": "FORNECEDOR 046",
+   "conta": "511202"
+  },
+  {
+   "historico": "3.1.03.0023 - HISTORICO 035",
+   "nome": "FORNECEDOR 061",
+   "conta": "509315"
+  },
+  {
+   "historico": "3.1.03.0023 - HISTORICO 035",
+   "nome": "FORNECEDOR 062",
+   "conta": "494571"
+  },
+  {
+   "historico": "3.1.03.0023 - HISTORICO 035",
+   "nome": "FORNECEDOR 063",
+   "conta": "499972"
+  },
+  {
+   "historico": "3.1.03.0023 - HISTORICO 035",
+   "nome": "FORNECEDOR 064",
+   "conta": "515469"
+  },
+  {
+   "historico": "3.1.03.0023 - HISTORICO 035",
+   "nome": "FORNECEDOR 065",
+   "conta": "499695"
+  },
+  {
+   "historico": "3.1.03.0023 - HISTORICO 035",
+   "nome": "FORNECEDOR 066",
+   "conta": "494540"
+  },
+  {
+   "historico": "3.1.03.0025 - HISTORICO 036",
+   "nome": "FORNECEDOR 067",
+   "conta": "531340"
+  },
+  {
+   "historico": "3.1.03.0027 - HISTORICO 037",
+   "nome": "FORNECEDOR 013",
+   "conta": "498659"
+  },
+  {
+   "historico": "3.1.03.0034 - HISTORICO 038",
+   "nome": "FORNECEDOR 068",
+   "conta": "529576"
+  },
+  {
+   "historico": "3.1.03.0034 - HISTORICO 038",
+   "nome": "FORNECEDOR 069",
+   "conta": "541065"
+  },
+  {
+   "historico": "3.1.03.0034 - HISTORICO 038",
+   "nome": "FORNECEDOR 070",
+   "conta": "540195"
+  },
+  {
+   "historico": "3.1.03.0035 - HISTORICO 039",
+   "nome": "FORNECEDOR 071",
+   "conta": "489554"
+  },
+  {
+   "historico": "3.1.03.0036 - HISTORICO 040",
+   "nome": "FORNECEDOR 072",
+   "conta": "4476"
+  },
+  {
+   "historico": "3.2.02.0007 - HISTORICO 041",
+   "nome": "FORNECEDOR 073",
+   "conta": "4479"
+  },
+  {
+   "historico": "3.2.02.0007 - HISTORICO 041",
+   "nome": "FORNECEDOR 074",
+   "conta": "500975"
+  },
+  {
+   "historico": "3.2.02.0012 - HISTORICO 042",
+   "nome": "FORNECEDOR 075",
+   "conta": "490570"
+  },
+  {
+   "historico": "3.2.02.0018 - HISTORICO 043",
+   "nome": "FORNECEDOR 076",
+   "conta": "530079"
+  },
+  {
+   "historico": "3.2.02.0018 - HISTORICO 043",
+   "nome": "FORNECEDOR 077",
+   "conta": "509174"
+  },
+  {
+   "historico": "3.2.02.0026 - HISTORICO 044",
+   "nome": "FORNECEDOR 002",
+   "conta": "522812"
+  },
+  {
+   "historico": "3.3.02.0007 - HISTORICO 045",
+   "nome": "",
+   "conta": "3131"
+  },
+  {
+   "historico": "3.3.03.0008 - HISTORICO 046",
+   "nome": "FORNECEDOR 073",
+   "conta": "4479"
+  },
+  {
+   "historico": "3.3.03.0014 - HISTORICO 047",
+   "nome": "FORNECEDOR 078",
+   "conta": "549607"
+  },
+  {
+   "historico": "3.3.03.0018 - HISTORICO 048",
+   "nome": "FORNECEDOR 079",
+   "conta": "572591"
+  },
+  {
+   "historico": "3.3.03.0021 - HISTORICO 049",
+   "nome": "FORNECEDOR 080",
+   "conta": "507001"
+  },
+  {
+   "historico": "3.3.03.0023 - HISTORICO 050",
+   "nome": "FORNECEDOR 081",
+   "conta": "514162"
+  },
+  {
+   "historico": "3.3.03.0023 - HISTORICO 050",
+   "nome": "FORNECEDOR 078",
+   "conta": "549607"
+  },
+  {
+   "historico": "3.3.03.0025 - HISTORICO 051",
+   "nome": "FORNECEDOR 082",
+   "conta": "507001"
+  },
+  {
+   "historico": "3.3.03.0025 - HISTORICO 051",
+   "nome": "FORNECEDOR 083",
+   "conta": "529985"
+  },
+  {
+   "historico": "3.3.03.0027 - HISTORICO 052",
+   "nome": "FORNECEDOR 084",
+   "conta": "5039"
+  },
+  {
+   "historico": "3.3.03.0031 - HISTORICO 053",
+   "nome": "FORNECEDOR 085",
+   "conta": "499550"
+  },
+  {
+   "historico": "3.3.03.0031 - HISTORICO 053",
+   "nome": "FORNECEDOR 086",
+   "conta": "501449"
+  },
+  {
+   "historico": "3.3.03.0033 - HISTORICO 054",
+   "nome": "FORNECEDOR 087",
+   "conta": "4478"
+  },
+  {
+   "historico": "3.3.03.0036 - HISTORICO 055",
+   "nome": "FORNECEDOR 088",
+   "conta": "491952"
+  },
+  {
+   "historico": "3.3.03.0036 - HISTORICO 055",
+   "nome": "FORNECEDOR 089",
+   "conta": "508234"
+  },
+  {
+   "historico": "3.3.03.0040 - HISTORICO 056",
+   "nome": "FORNECEDOR 031",
+   "conta": "1546"
+  },
+  {
+   "historico": "3.3.03.0044 - HISTORICO 057",
+   "nome": "FORNECEDOR 089",
+   "conta": "508234"
+  },
+  {
+   "historico": "3.3.04.0003 - HISTORICO 058",
+   "nome": "FORNECEDOR 002",
+   "conta": "522812"
+  },
+  {
+   "historico": "3.3.04.0005 - HISTORICO 059",
+   "nome": "",
+   "conta": "508746"
+  },
+  {
+   "historico": "3.3.04.0006 - HISTORICO 060",
+   "nome": "",
+   "conta": "4701"
+  },
+  {
+   "historico": "3.3.04.0006 - HISTORICO 060",
+   "nome": "FORNECEDOR 019",
+   "conta": "4701"
+  },
+  {
+   "historico": "3.3.04.0007 - HISTORICO 061",
+   "nome": "",
+   "conta": "4698"
+  },
+  {
+   "historico": "3.3.04.0011 - HISTORICO 062",
+   "nome": "FORNECEDOR 031",
+   "conta": "507001"
+  },
+  {
+   "historico": "3.3.04.0012 - HISTORICO 063",
+   "nome": "",
+   "conta": "4700"
+  },
+  {
+   "historico": "3.3.04.0012 - HISTORICO 063",
+   "nome": "FORNECEDOR 030",
+   "conta": "5067"
+  },
+  {
+   "historico": "3.3.04.0012 - HISTORICO 063",
+   "nome": "FORNECEDOR 006",
+   "conta": "4700"
+  },
+  {
+   "historico": "3.3.04.0013 - HISTORICO 064",
+   "nome": "",
+   "conta": "4698"
+  },
+  {
+   "historico": "3.3.04.0014 - HISTORICO 065",
+   "nome": "",
+   "conta": "4698"
+  },
+  {
+   "historico": "3.3.04.0021 - HISTORICO 066",
+   "nome": "",
+   "conta": "3131"
+  },
+  {
+   "historico": "3.3.05.0001 - HISTORICO 067",
+   "nome": "FORNECEDOR 054",
+   "conta": "492248"
+  },
+  {
+   "historico": "4.1.04.0002 - HISTORICO 068",
+   "nome": "",
+   "conta": "2860"
+  },
+  {
+   "historico": "4.1.04.0002 - HISTORICO 068",
+   "nome": "FORNECEDOR 001",
+   "conta": "563042"
+  },
+  {
+   "historico": "4.1.04.0002 - HISTORICO 068",
+   "nome": "FORNECEDOR 005",
+   "conta": "2860"
+  },
+  {
+   "historico": "HISTORICO 069",
+   "nome": "",
+   "conta": "1712"
+  },
+  {
+   "historico": "HISTORICO 070",
+   "nome": "",
+   "conta": "4701"
+  },
+  {
+   "historico": "HISTORICO 071",
+   "nome": "",
+   "conta": "2859"
+  },
+  {
+   "historico": "HISTORICO 072",
+   "nome": "",
+   "conta": "4698"
+  },
+  {
+   "historico": "HISTORICO 073",
+   "nome": "",
+   "conta": "1712"
+  },
+  {
+   "historico": "HISTORICO 074",
+   "nome": "FORNECEDOR 090",
+   "conta": "525495"
+  },
+  {
+   "historico": "HISTORICO 074",
+   "nome": "FORNECEDOR 091",
+   "conta": "507001"
+  },
+  {
+   "historico": "HISTORICO 074",
+   "nome": "FORNECEDOR 092",
+   "conta": "525495"
+  },
+  {
+   "historico": "HISTORICO 074",
+   "nome": "FORNECEDOR 093",
+   "conta": "JA LANCADO"
+  },
+  {
+   "historico": "HISTORICO 074",
+   "nome": "FORNECEDOR 094",
+   "conta": "15"
+  },
+  {
+   "historico": "HISTORICO 074",
+   "nome": "FORNECEDOR 095",
+   "conta": "507001"
+  }
+ ]
+}

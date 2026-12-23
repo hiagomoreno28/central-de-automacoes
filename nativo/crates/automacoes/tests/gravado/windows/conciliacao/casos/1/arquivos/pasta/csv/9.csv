@@ -1,0 +1,21 @@
+﻿OFX;sicoob_sem_ant.xls
+Razão;razao_varias.xls;11020 - BANCO DO BRASIL 1234-5
+
+Data;Saldo extrato;Saldo razão;Diferença;Mov. extrato;Mov. razão;Divergência nova;Saldo do banco mudou sem lançamento
+Saldo anterior;4.800,00;1.000,00;-3.800,00;0,00;0,00;-3.800,00;
+01/09/2026;6.964,10;1.050,00;-5.914,10;1.964,10;50,00;-2.114,10;200,00
+02/09/2026;5.264,10;950,00;-4.314,10;-1.500,00;-100,00;1.600,00;-200,00
+03/09/2026;6.064,10;950,00;-5.114,10;800,00;0,00;-800,00;
+04/09/2026;6.064,10;950,00;-5.114,10;0,00;0,00;;
+
+Lançamentos sem par nos dias com divergência nova
+Data;Lado;Valor;Doc.;Histórico;Mesmo valor do outro lado em;Histórico conhecido
+01/09/2026;Extrato;2.000,00;Pix;PIX RECEB.OUTRA IF | CLIENTE UM;;
+01/09/2026;Extrato;-35,90;4455.0;TARIFA PACOTE;;
+01/09/2026;Razão;50,00;6;ENTRADA;;
+02/09/2026;Extrato;-1.500,00;123;DÉB.TIT.COMPE | ARCOS S/A;;
+02/09/2026;Razão;-100,00;5;PAGTO;;
+03/09/2026;Extrato;800,00;12.5;DEP.CHEQUE BLOQ;;
+
+Pagamentos de várias NFs juntas (um lançamento do extrato = soma de vários do razão)
+Data;Valor no extrato;Histórico do extrato;Valor no razão;Lote;Histórico do razão

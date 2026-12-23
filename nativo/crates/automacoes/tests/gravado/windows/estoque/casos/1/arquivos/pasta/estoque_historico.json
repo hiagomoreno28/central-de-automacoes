@@ -1,0 +1,24 @@
+{
+ "Tecmobil - Matéria-prima": {
+  "06/2026": {
+   "estoque_inicial": 1.0,
+   "estoque_final": 1265338.47
+  },
+  "07/2026": {
+   "estoque_inicial": 1265338.47,
+   "estoque_final": 1098264.91,
+   "digitado": true,
+   "txt": "saida_teste\\Tec\\x\\2026\\07-2026\\IMPORTAÇÃO\\812 - Estoque - 202607.txt",
+   "gerado_em": "26/10/2026 10:00"
+  }
+ },
+ "Tecmobil - Produto Acabado": {
+  "07/2026": {
+   "estoque_inicial": null,
+   "estoque_final": 3.0,
+   "digitado": true,
+   "txt": "saida_teste\\Tec\\x\\2026\\07-2026\\IMPORTAÇÃO\\812 - Estoque - 202607.txt",
+   "gerado_em": "26/10/2026 10:00"
+  }
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "_obs": "Plano da Tecmobil (balancete 07/2026): 1 ativo, 2 passivo e PL, 4 receitas, 5 custos e despesas (não existe o grupo 3). Estoque em duas contas (matéria-prima e produto acabado) e depreciação em três despesas, por isso esses cruzamentos têm fórmula própria. Todos os cruzamentos bateram em 07/2026.",
+ "resultado": [
+  "4",
+  "5"
+ ],
+ "natureza": {
+  "1": "D",
+  "2": "C",
+  "4": "C",
+  "5": "D"
+ },
+ "grupos": {
+  "Bancos e caixa": [
+   "1.1.01"
+  ],
+  "Adiant. fornecedores": [
+   "1.1.04.12"
+  ],
+  "Fornecedores": [
+   "2.1.03"
+  ],
+  "Fornecedores RJ": [
+   "2.2.04"
+  ],
+  "Deduções de vendas": [
+   "4.1.03"
+  ],
+  "Custos": [
+   "5.3"
+  ],
+  "Despesas": [
+   "5.7"
+  ]
+ },
+ "cruzamentos": [
+  {
+   "id": "estoque_final",
+   "nome": "Estoque final x estoque do ativo",
+   "a": "[5.3.01.01.00018].credito + [5.3.09].credito",
+   "b": "[{estoque_ativo}].saldo_atual",
+   "obs": "Estoque final de matéria-prima + produto acabado."
+  },
+  {
+   "id": "estoque_inicial",
+   "nome": "Estoque inicial x estoque anterior",
+   "a": "[5.3.01.01.00003].debito + [5.3.08].debito",
+   "b": "[{estoque_ativo}].saldo_anterior",
+   "obs": "Estoque inicial de matéria-prima + produto acabado."
+  },
+  {
+   "id": "depreciacao",
+   "nome": "Depreciação x depreciação acumulada",
+   "a": "[5.3.03.11].debito + [5.7.03.09.00001].debito + [5.7.01.15.00004].debito",
+   "b": "[{depreciacao_acumulada}].credito",
+   "obs": "Depreciação da produção + administrativa + veículos (em despesas com vendas)."
+  },
+  {
+   "id": "amortizacao",
+   "nome": "Amortização x amortização acumulada",
+   "a": "[5.7.03.09.00002].debito",
+   "b": "[1.2.06.02].credito"
+  },
+  {
+   "id": "pis_credito",
+   "nome": "Crédito de PIS x PIS a recuperar",
+   "a": "[{pis_sobre_compras}].credito",
+   "b": "[{pis_recuperar}].debito"
+  },
+  {
+   "id": "cofins_credito",
+   "nome": "Crédito de COFINS x COFINS a recuperar",
+   "a": "[{cofins_sobre_compras}].credito",
+   "b": "[{cofins_recuperar}].debito"
+  }
+ ],
+ "desligar": [
+  "juros_rj"
+ ],
+ "_obs_rj": "RJ da Tecmobil fora por enquanto (Geral, 23/10/2026): cruzamento dos juros da RJ desligado; a automação RJ não está ligada."
+}

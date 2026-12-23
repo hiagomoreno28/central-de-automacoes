@@ -1,0 +1,12 @@
+{
+ "_obs": "Cd Produtos: resultado com zeramento trimestral (balancetes de 2023). Todos os cruzamentos bateram em 08/2026.",
+ "apuracao": "trimestral",
+ "cruzamentos": [
+  {
+   "id": "receita_rj_desagio",
+   "nome": "Receita RJ x deságios",
+   "a": "[3.1.2.01.00004].credito",
+   "b": "[2.2.3.01.00358].debito + [2.2.3.03.00008].debito + [2.2.3.04.00004].debito"
+  }
+ ]
+}

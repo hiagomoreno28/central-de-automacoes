@@ -1,0 +1,19 @@
+﻿Arquivo;Situação;Modelo;Prestador;CNPJ prestador;Número;Emissão;Valor serviço;ISS;ISS retido;Retenções federais;Valor Domínio;Observação
+campinas.pdf;NÃO CONFERIDA;NFS-e Campinas;BOREAL ASSESSORIA EMPRESARIAL LTDA.;54.222.888/0001-36;17347;;2.690,00;134,50;Não;40,35;;sem a relação do Domínio
+DELTINAS 592.pdf;NÃO CONFERIDA;;;;;;;;;;;PDF sem texto (imagem escaneada): conferir manualmente
+feira_de_santana.pdf;NÃO CONFERIDA;NFS-e Feira de Santana (WebISS);F J S DE FRAGAS LTDA;40.222.999/0001-38;2026000000015;06/07/2026;194,67;3,89;Não;2,92;;sem a relação do Domínio
+foto 8888.jpeg;NÃO CONFERIDA;;;;;;;;;;;arquivo .jpeg: não é PDF, conferir manualmente
+ginfes.pdf;NÃO CONFERIDA;NFS-e Ginfes (Votuporanga, Rio Preto);FLORA SERVICOS DIGITAIS LTDA;53.222.555/0001-44;497338;05/06/2026;13,90;0,28;Não;0,00;;sem a relação do Domínio
+LEIAME;NÃO CONFERIDA;;;;;;;;;;;arquivo sem extensão: não é PDF, conferir manualmente
+nacional_v1.pdf;NÃO CONFERIDA;DANFSe nacional v1.0;KOBALTSERVICOSDEMANUTENCAOLTDA;11.222.777/0001-17;347;26/06/2026;588,00;;Não;0,00;;sem a relação do Domínio
+Nacional_v2 copia.pdf;NÃO CONFERIDA;DANFSe nacional v2.0;GNDIGITALSITESESISTEMASWEBSOCIEDADEUNIPESSOALLTDA;07.222.444/0001-10;837;24/08/2026;741,60;;Não;0,00;;sem a relação do Domínio
+nacional_v2.pdf;NÃO CONFERIDA;DANFSe nacional v2.0;GNDIGITALSITESESISTEMASWEBSOCIEDADEUNIPESSOALLTDA;07.222.444/0001-10;837;24/08/2026;741,60;;Não;0,00;;sem a relação do Domínio
+nacional_v2_espacado.pdf;NÃO CONFERIDA;DANFSe nacional v2.0;HK INSTALACAO, SEGURANCA E MONITORAMENTO LTDA;14.222.666/0001-07;545;18/08/2026;395,00;9,48;Sim;0,00;;sem a relação do Domínio
+nota.XML;NÃO CONFERIDA;;;;;;;;;;;arquivo .xml: não é PDF, conferir manualmente
+rio_preto.pdf;NÃO CONFERIDA;NFS-e São José do Rio Preto;UNISAN SAO JOSE DO RIO PRETO COOPERATIVA DE TRABALHO TEXTIL;45.333.111/0001-58;2997109;02/08/2026;17.970,46;;Não;0,00;;sem a relação do Domínio
+sao_paulo.pdf;NÃO CONFERIDA;NFS-e São Paulo;KWT ENERGY GESTAO EMPRESARIAL LTDA;35.222.111/0001-27;4396;03/08/2026;4.157,80;207,89;Não;255,71;;sem a relação do Domínio
+sem modelo.pdf;NÃO CONFERIDA;Genérico;;;42;05/08/2026;150,00;;Não;0,00;;"estrutura sem modelo próprio: lida pelo modelo genérico, confira os valores; CNPJ do prestador não encontrado"
+so tomador.pdf;NÃO CONFERIDA;Genérico;;;;;;;Não;0,00;;"estrutura sem modelo próprio: lida pelo modelo genérico, confira os valores; valor do serviço não encontrado; CNPJ do prestador não encontrado; número da nota não encontrado"
+votuporanga.pdf;NÃO CONFERIDA;NFS-e Votuporanga (SBSG);Malva & Malva Ltda;04.222.333/0001-16;5453;10/07/2026;6.127,40;122,55;Sim;0,00;;sem a relação do Domínio
+mtr.pdf;IGNORADO;;;;;;;;;;;MTR (não é nota)
+perrone 77.pdf;IGNORADO;;;;;;;;;;;nota de outro tomador (11.222.333/0001-81)

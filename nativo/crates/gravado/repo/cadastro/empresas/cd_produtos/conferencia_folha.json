@@ -1,0 +1,57 @@
+{
+ "_obs": "Cd Produtos: observações da validação com o balancete consolidado 09/2026 (MATRIZ + AGROLAR).",
+ "conferencias": [
+  {
+   "id": "prolabore_credito",
+   "obs": "confirmado 08 e 09/2026"
+  },
+  {
+   "id": "prolabore_debito",
+   "obs": "descontos; + saldo anterior quando o pagamento já foi lançado (confirmado 08 e 09/2026)"
+  },
+  {
+   "id": "salarios_liquido",
+   "obs": "líquido da folha (confirmado 09/2026)"
+  },
+  {
+   "id": "salarios_credito",
+   "obs": "proventos sem rescisões; 09/2026 sobrou 1.000,00 nos dois lados (eventos que são provento e desconto)"
+  },
+  {
+   "id": "ferias_liquido",
+   "obs": "líquido das férias que começam no mês (confirmado 09/2026)"
+  },
+  {
+   "id": "ferias_credito",
+   "obs": "férias do mês + IRRF mensal (competência do pagamento) – bateu 09/2026"
+  },
+  {
+   "id": "ferias_debito",
+   "obs": "descontos das férias do mês + IRRF mensal (pagamento) – bateu 09/2026"
+  },
+  {
+   "id": "rescisoes_credito",
+   "obs": "confirmado 09/2026"
+  },
+  {
+   "id": "rescisoes_debito",
+   "obs": "confirmado 09/2026"
+  },
+  {
+   "id": "fgts_credito",
+   "obs": "FGTS do mês + rescisório; 09/2026 o balancete tem 2.000,00 a mais (origem não está nos relatórios)"
+  },
+  {
+   "id": "fgts_debito",
+   "obs": "ATENÇÃO: rubrica 9754 (estorno empréstimo férias) cai no FGTS – conferir a integração"
+  },
+  {
+   "id": "inss_credito",
+   "obs": "Total INSS menos a rubrica 238 Dif. salário-família (confirmado 09/2026)"
+  },
+  {
+   "id": "inss_debito",
+   "obs": "deduções salário-família + maternidade (confirmado 09/2026)"
+  }
+ ]
+}

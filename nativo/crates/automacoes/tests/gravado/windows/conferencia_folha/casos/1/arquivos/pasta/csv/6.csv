@@ -1,0 +1,21 @@
+﻿
+Relação da Folha por Empregado;09-2026/FOLHA/MATRIZ/Relação da Folha por Empregado.pdf;09-2026/FOLHA/AGROLAR/Relação da Folha por Empregado.pdf
+Relação de Férias Calculadas;09-2026/FOLHA/MATRIZ/Relação de Férias Calculadas.pdf;09-2026/FOLHA/AGROLAR/Relação de Férias Calculadas.pdf
+Relação de Rescisões Calculadas;09-2026/FOLHA/MATRIZ/Relação de Rescisões Calculadas.pdf
+Resumo da Folha;09-2026/FOLHA/MATRIZ/Resumo Mensal MATRIZ.pdf;09-2026/FOLHA/AGROLAR/Resumo Mensal AGROLAR.pdf
+
+Conta;Classificação;Lado;Balancete;Relatórios;Diferença;Status;Fórmula;Obs.
+PRO-LABORE A PAGAR;;Crédito;;8.000,00;;CONTA NÃO ENCONTRADA;pl_bruto;confirmado 08 e 09/2026
+PRO-LABORE A PAGAR;;Débito;;1.000,00;;CONTA NÃO ENCONTRADA;pl_inss + pl_irrf;"descontos; + saldo anterior quando o pagamento já foi lançado (confirmado 08 e 09/2026)"
+SALARIOS A PAGAR;;Créd − Déb;;7.570,15;;CONTA NÃO ENCONTRADA;emp_liquido;líquido da folha (confirmado 09/2026)
+SALARIOS A PAGAR;;Crédito;;115,15;;CONTA NÃO ENCONTRADA;emp_salario + emp_outros_prov + emp_sal_familia - res_proventos;"proventos sem rescisões; 09/2026 sobrou 1.000,00 nos dois lados (eventos que são provento e desconto)"
+SALARIOS A PAGAR;;Débito;;-7.455,00;;CONTA NÃO ENCONTRADA;emp_inss + emp_irrf + emp_outros_desc - res_proventos;descontos sem rescisões (+ saldo anterior se o pagamento já foi lançado)
+FERIAS A PAGAR;;Créd − Déb;;8.670,00;;CONTA NÃO ENCONTRADA;ferm_liquido;líquido das férias que começam no mês (confirmado 09/2026)
+FERIAS A PAGAR;;Crédito;;9.586,24;;CONTA NÃO ENCONTRADA;ferm_total_prov + rs_irrf_mensal_pag;férias do mês + IRRF mensal (competência do pagamento) – bateu 09/2026
+FERIAS A PAGAR;;Débito;;916,24;;CONTA NÃO ENCONTRADA;ferm_inss + ferm_irrf + ferm_outros_desc + rs_irrf_mensal_pag;descontos das férias do mês + IRRF mensal (pagamento) – bateu 09/2026
+RESCISAO A PAGAR;;Crédito;;10.100,35;;CONTA NÃO ENCONTRADA;res_proventos;confirmado 09/2026
+RESCISAO A PAGAR;;Débito;;1.800,10;;CONTA NÃO ENCONTRADA;res_descontos;confirmado 09/2026
+FGTS A PAGAR;;Crédito;;6.700,00;;CONTA NÃO ENCONTRADA;rs_fgts + rs_fgts_resc;"FGTS do mês + rescisório; 09/2026 o balancete tem 2.000,00 a mais (origem não está nos relatórios)"
+FGTS A PAGAR;;Débito;;30,97;;CONTA NÃO ENCONTRADA;rs_estorno_emp_ferias;ATENÇÃO: rubrica 9754 (estorno empréstimo férias) cai no FGTS – conferir a integração
+INSS A RECOLHER;;Crédito;;14.252,37;;CONTA NÃO ENCONTRADA;rs_total_inss - rs_dif_sal_familia;Total INSS menos a rubrica 238 Dif. salário-família (confirmado 09/2026)
+INSS A RECOLHER;;Débito;;4.898,18;;CONTA NÃO ENCONTRADA;rs_sal_familia + rs_sal_maternidade;deduções salário-família + maternidade (confirmado 09/2026)

@@ -1,0 +1,20 @@
+{
+ "id": "nova_empresa_teste_ltda",
+ "nome": "Nova Empresa Teste LTDA",
+ "codigo_dominio": "123",
+ "pasta": "C:/Clientes/Nova",
+ "automacoes": [
+  "estoque"
+ ],
+ "nomes": {},
+ "estabelecimentos": [
+  {
+   "id": "matriz",
+   "nome": "MATRIZ",
+   "matriz": true,
+   "cnpj": "1",
+   "filial": ""
+  }
+ ],
+ "marcadores": []
+}

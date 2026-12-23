@@ -1,0 +1,429 @@
+{
+ "_obs": "Regras gerais da Conferência da Folha. relatorios/valores = leitura dos relatórios do Domínio (layout igual para todas). Conferências citam papéis ({salarios_pagar}); a conta vem do contas.json da empresa ou, se não tiver, de contas_padrao (nome da conta no plano padrão do Domínio).",
+ "referencia": [
+  "nome",
+  "classificacao",
+  "codigo"
+ ],
+ "contas_padrao": {
+  "prolabore_pagar": "PRO-LABORE A PAGAR",
+  "salarios_pagar": "SALARIOS A PAGAR",
+  "ferias_pagar": "FERIAS A PAGAR",
+  "rescisoes_pagar": "RESCISAO A PAGAR",
+  "fgts_pagar": "FGTS A PAGAR",
+  "inss_recolher": "INSS A RECOLHER"
+ },
+ "relatorios": {
+  "Relação da Folha por Empregado": [
+   "folha por empregado",
+   "relacao da folha"
+  ],
+  "Relação de Férias Calculadas": [
+   "ferias"
+  ],
+  "Relação de Rescisões Calculadas": [
+   "rescis"
+  ],
+  "Resumo da Folha": [
+   "resumo"
+  ]
+ },
+ "valores": {
+  "emp_salario": {
+   "relatorio": "Relação da Folha por Empregado",
+   "rotulo": "Empregados:",
+   "coluna": 1,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "emp_outros_prov": {
+   "relatorio": "Relação da Folha por Empregado",
+   "rotulo": "Empregados:",
+   "coluna": 2,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "emp_sal_familia": {
+   "relatorio": "Relação da Folha por Empregado",
+   "rotulo": "Empregados:",
+   "coluna": 3,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "emp_inss": {
+   "relatorio": "Relação da Folha por Empregado",
+   "rotulo": "Empregados:",
+   "coluna": 4,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "emp_irrf": {
+   "relatorio": "Relação da Folha por Empregado",
+   "rotulo": "Empregados:",
+   "coluna": 5,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "emp_outros_desc": {
+   "relatorio": "Relação da Folha por Empregado",
+   "rotulo": "Empregados:",
+   "coluna": 6,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "emp_liquido": {
+   "relatorio": "Relação da Folha por Empregado",
+   "rotulo": "Empregados:",
+   "coluna": 7,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "emp_fgts": {
+   "relatorio": "Relação da Folha por Empregado",
+   "rotulo": "Empregados:",
+   "coluna": 8,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "pl_bruto": {
+   "relatorio": "Relação da Folha por Empregado",
+   "rotulo": "Contribuintes:",
+   "coluna": 2,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "pl_inss": {
+   "relatorio": "Relação da Folha por Empregado",
+   "rotulo": "Contribuintes:",
+   "coluna": 4,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "pl_irrf": {
+   "relatorio": "Relação da Folha por Empregado",
+   "rotulo": "Contribuintes:",
+   "coluna": 5,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "pl_liquido": {
+   "relatorio": "Relação da Folha por Empregado",
+   "rotulo": "Contribuintes:",
+   "coluna": 7,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "fer_valor": {
+   "relatorio": "Relação de Férias Calculadas",
+   "rotulo": "Total da empresa:",
+   "coluna": 1,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "fer_abono": {
+   "relatorio": "Relação de Férias Calculadas",
+   "rotulo": "Total da empresa:",
+   "coluna": 2,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "fer_terco": {
+   "relatorio": "Relação de Férias Calculadas",
+   "rotulo": "Total da empresa:",
+   "coluna": 3,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "fer_total_prov": {
+   "relatorio": "Relação de Férias Calculadas",
+   "rotulo": "Total da empresa:",
+   "coluna": 6,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "fer_inss": {
+   "relatorio": "Relação de Férias Calculadas",
+   "rotulo": "Total da empresa:",
+   "coluna": 1,
+   "linha": 1,
+   "ocorrencia": "ultima"
+  },
+  "fer_irrf": {
+   "relatorio": "Relação de Férias Calculadas",
+   "rotulo": "Total da empresa:",
+   "coluna": 2,
+   "linha": 1,
+   "ocorrencia": "ultima"
+  },
+  "fer_outros_desc": {
+   "relatorio": "Relação de Férias Calculadas",
+   "rotulo": "Total da empresa:",
+   "coluna": 3,
+   "linha": 1,
+   "ocorrencia": "ultima"
+  },
+  "fer_liquido": {
+   "relatorio": "Relação de Férias Calculadas",
+   "rotulo": "Total da empresa:",
+   "coluna": 4,
+   "linha": 1,
+   "ocorrencia": "ultima"
+  },
+  "ferm_valor": {
+   "relatorio": "Relação de Férias Calculadas",
+   "data_no_mes": 2,
+   "coluna": 1,
+   "linha": 0
+  },
+  "ferm_terco": {
+   "relatorio": "Relação de Férias Calculadas",
+   "data_no_mes": 2,
+   "coluna": 3,
+   "linha": 0
+  },
+  "ferm_total_prov": {
+   "relatorio": "Relação de Férias Calculadas",
+   "data_no_mes": 2,
+   "coluna": 6,
+   "linha": 0
+  },
+  "ferm_inss": {
+   "relatorio": "Relação de Férias Calculadas",
+   "data_no_mes": 2,
+   "coluna": 1,
+   "linha": 1
+  },
+  "ferm_irrf": {
+   "relatorio": "Relação de Férias Calculadas",
+   "data_no_mes": 2,
+   "coluna": 2,
+   "linha": 1
+  },
+  "ferm_outros_desc": {
+   "relatorio": "Relação de Férias Calculadas",
+   "data_no_mes": 2,
+   "coluna": 3,
+   "linha": 1
+  },
+  "ferm_liquido": {
+   "relatorio": "Relação de Férias Calculadas",
+   "data_no_mes": 2,
+   "coluna": 4,
+   "linha": 1
+  },
+  "res_saldo_fgts": {
+   "relatorio": "Relação de Rescisões Calculadas",
+   "rotulo": "Total da empresa:",
+   "coluna": 1,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "res_proventos": {
+   "relatorio": "Relação de Rescisões Calculadas",
+   "rotulo": "Total da empresa:",
+   "coluna": 3,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "res_descontos": {
+   "relatorio": "Relação de Rescisões Calculadas",
+   "rotulo": "Total da empresa:",
+   "coluna": 4,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "res_liquido": {
+   "relatorio": "Relação de Rescisões Calculadas",
+   "rotulo": "Total da empresa:",
+   "coluna": 5,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "res_fgts": {
+   "relatorio": "Relação de Rescisões Calculadas",
+   "rotulo": "Total da empresa:",
+   "coluna": 6,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "rs_total_inss": {
+   "relatorio": "Resumo da Folha",
+   "rotulo": "Total INSS:",
+   "coluna": 1,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "rs_segurados": {
+   "relatorio": "Resumo da Folha",
+   "rotulo": "Segurados:",
+   "coluna": 1,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "rs_sal_familia": {
+   "relatorio": "Resumo da Folha",
+   "rotulo": "(-) Salário Família:",
+   "coluna": 1,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "rs_sal_maternidade": {
+   "relatorio": "Resumo da Folha",
+   "rotulo": "(-) Salário Maternidade:",
+   "coluna": 1,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "rs_fgts": {
+   "relatorio": "Resumo da Folha",
+   "rotulo": "Valor do FGTS:",
+   "coluna": 1,
+   "linha": 0,
+   "ocorrencia": "primeira"
+  },
+  "rs_fgts_resc": {
+   "relatorio": "Resumo da Folha",
+   "rotulo": "Valor FGTS Rescisório:",
+   "coluna": 1,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "rs_irrf_mensal_pag": {
+   "relatorio": "Resumo da Folha",
+   "rotulo": "Valor IRRF Mensal:",
+   "coluna": 2,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "rs_irrf_total_pag": {
+   "relatorio": "Resumo da Folha",
+   "rotulo": "Valor Total do IRRF:",
+   "coluna": 2,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "rs_liquido": {
+   "relatorio": "Resumo da Folha",
+   "rotulo": "Líquido Geral:",
+   "coluna": 1,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "rs_dif_sal_familia": {
+   "relatorio": "Resumo da Folha",
+   "rotulo": "DIF SALARIO FAMILIA",
+   "coluna": -1,
+   "linha": 0,
+   "ocorrencia": "ultima",
+   "padrao": 0
+  },
+  "rs_estorno_emp_ferias": {
+   "relatorio": "Resumo da Folha",
+   "rotulo": "ESTORNO DESC PROV EMPRESTIMO TRAB FERIAS",
+   "coluna": -1,
+   "linha": 0,
+   "ocorrencia": "ultima",
+   "padrao": 0
+  }
+ },
+ "conferencias": [
+  {
+   "id": "prolabore_credito",
+   "conta": "{prolabore_pagar}",
+   "lado": "credito",
+   "formula": "pl_bruto",
+   "obs": "bruto do pró-labore"
+  },
+  {
+   "id": "prolabore_debito",
+   "conta": "{prolabore_pagar}",
+   "lado": "debito",
+   "formula": "pl_inss + pl_irrf | pl_inss + pl_irrf + saldo_anterior",
+   "obs": "descontos; + saldo anterior quando o pagamento já foi lançado"
+  },
+  {
+   "id": "salarios_liquido",
+   "conta": "{salarios_pagar}",
+   "lado": "c-d",
+   "formula": "emp_liquido",
+   "obs": "líquido da folha"
+  },
+  {
+   "id": "salarios_credito",
+   "conta": "{salarios_pagar}",
+   "lado": "credito",
+   "formula": "emp_salario + emp_outros_prov + emp_sal_familia - res_proventos",
+   "obs": "proventos sem rescisões (a Relação da Folha também traz as rescisões)"
+  },
+  {
+   "id": "salarios_debito",
+   "conta": "{salarios_pagar}",
+   "lado": "debito",
+   "formula": "emp_inss + emp_irrf + emp_outros_desc - res_proventos | emp_inss + emp_irrf + emp_outros_desc - res_proventos + saldo_anterior",
+   "obs": "descontos sem rescisões (+ saldo anterior se o pagamento já foi lançado)"
+  },
+  {
+   "id": "ferias_liquido",
+   "conta": "{ferias_pagar}",
+   "lado": "c-d",
+   "formula": "ferm_liquido",
+   "obs": "líquido das férias que começam no mês"
+  },
+  {
+   "id": "ferias_credito",
+   "conta": "{ferias_pagar}",
+   "lado": "credito",
+   "formula": "ferm_total_prov + rs_irrf_mensal_pag",
+   "obs": "férias do mês + IRRF mensal (competência do pagamento)"
+  },
+  {
+   "id": "ferias_debito",
+   "conta": "{ferias_pagar}",
+   "lado": "debito",
+   "formula": "ferm_inss + ferm_irrf + ferm_outros_desc + rs_irrf_mensal_pag | ferm_inss + ferm_irrf + ferm_outros_desc + rs_irrf_mensal_pag + saldo_anterior",
+   "obs": "descontos das férias do mês + IRRF mensal (pagamento)"
+  },
+  {
+   "id": "rescisoes_credito",
+   "conta": "{rescisoes_pagar}",
+   "lado": "credito",
+   "formula": "res_proventos",
+   "obs": "proventos das rescisões"
+  },
+  {
+   "id": "rescisoes_debito",
+   "conta": "{rescisoes_pagar}",
+   "lado": "debito",
+   "formula": "res_descontos | res_descontos + saldo_anterior",
+   "obs": "descontos das rescisões"
+  },
+  {
+   "id": "fgts_credito",
+   "conta": "{fgts_pagar}",
+   "lado": "credito",
+   "formula": "rs_fgts + rs_fgts_resc",
+   "obs": "FGTS do mês + rescisório"
+  },
+  {
+   "id": "fgts_debito",
+   "conta": "{fgts_pagar}",
+   "lado": "debito",
+   "formula": "rs_estorno_emp_ferias | rs_estorno_emp_ferias + saldo_anterior",
+   "obs": "débitos do FGTS no mês (+ saldo anterior se o pagamento já foi lançado)"
+  },
+  {
+   "id": "inss_credito",
+   "conta": "{inss_recolher}",
+   "lado": "credito",
+   "formula": "rs_total_inss - rs_dif_sal_familia",
+   "obs": "Total INSS menos a rubrica Dif. salário-família"
+  },
+  {
+   "id": "inss_debito",
+   "conta": "{inss_recolher}",
+   "lado": "debito",
+   "formula": "rs_sal_familia + rs_sal_maternidade",
+   "obs": "deduções salário-família + maternidade"
+  }
+ ]
+}

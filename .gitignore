@@ -1,0 +1,45 @@
+# Python (restos da versão antiga nos PCs)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Segredos
+.env
+*.env
+
+# Central
+central.log
+central.json.tmp
+central_historico.json
+central_historico.json.tmp
+
+# Central nativa (Rust)
+nativo/target/
+nativo/pdfium/
+
+# Emitir balancete: receita e calibração de cada computador
+Emitir Balancete/receita.json
+Emitir Balancete/calibracao.json
+Emitir Balancete/alvos/
+fechamento/[0-9]*.json
+
+# Dados das empresas: ficam só no computador, em %LOCALAPPDATA%\Central de Automacoes\dados (dados_locais.ps1).
+# Estas linhas valem para as pastas antigas e para quem roda a Central de dentro do repositório (cargo run).
+/cadastro/empresas/*
+!/cadastro/empresas/_modelo/
+/central.json
+/fechamento/
+/*/*_historico.json
+/*/*/*_historico.json
+/*/*_historico.json.tmp
+/*/*/*_historico.json.tmp
+/Folha/empresas.json
+/Folha/calibracao.json
+/Folha/alvos/*
+!/Folha/alvos/icone_pdf.png
+/Efd Contribuições/efd_empresas.json
+/Efd Icms/efd_icms_empresas.json
+/nfse-nacional/
+*.pfx
+*.p12

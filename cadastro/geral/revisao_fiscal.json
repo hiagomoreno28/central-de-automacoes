@@ -1,0 +1,45 @@
+{
+ "_obs": "Revisão Fiscal × Balancete (só na Central nativa). 1) Os lançamentos que os TXT da EFD ICMS e da EFD Contribuições levariam ao Domínio (regras e contas dessas automações) são comparados com o débito e o crédito de cada conta no balancete do mês: nada lançado = TXT não importado; o dobro = importado duas vezes. 2) \"liquidacao\": o saldo credor do mês anterior de cada papel tem de ser pago no mês (débitos da conta, tirando a compensação da própria apuração); saldo sem pagamento, que só cresce, vira ATENÇÃO. Papel sem conta no contas.json = INFO 'não configurado'. \"balancete\": trechos do nome do PDF do balancete na pasta do mês (o mais recente vale). \"referencia\": como a conta do papel é achada no balancete. \"quando\": só para empresas com o marcador.",
+ "tolerancia": 0.01,
+ "balancete": [
+  "BALANCETE"
+ ],
+ "referencia": [
+  "classificacao",
+  "codigo",
+  "nome"
+ ],
+ "liquidacao": [
+  {
+   "id": "icms",
+   "papel": "{icms_recolher}",
+   "nome": "ICMS a recolher"
+  },
+  {
+   "id": "ipi",
+   "papel": "{ipi_recolher}",
+   "nome": "IPI a recolher",
+   "quando": "ipi"
+  },
+  {
+   "id": "pis",
+   "papel": "{pis_recolher}",
+   "nome": "PIS a recolher"
+  },
+  {
+   "id": "cofins",
+   "papel": "{cofins_recolher}",
+   "nome": "COFINS a recolher"
+  },
+  {
+   "id": "inss",
+   "papel": "{inss_recolher}",
+   "nome": "INSS a recolher"
+  },
+  {
+   "id": "fgts",
+   "papel": "{fgts_pagar}",
+   "nome": "FGTS a pagar"
+  }
+ ]
+}

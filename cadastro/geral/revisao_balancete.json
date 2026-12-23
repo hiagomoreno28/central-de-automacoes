@@ -1,0 +1,132 @@
+{
+ "_obs": "Regras gerais da Revisão do Balancete. Grupos por prefixo de classificação (plano padrão do Domínio; a empresa troca em seu arquivo se o plano for outro). Cruzamentos citam papéis: [{papel}].campo; a conta vem do contas.json da empresa (classificação, código ou nome, nessa ordem de preferência). Papel sem conta = INFO 'não configurado'. \"quando\": só vale para empresas com o marcador.",
+ "referencia": [
+  "classificacao",
+  "codigo",
+  "nome"
+ ],
+ "tolerancia": 0.01,
+ "apuracao": "trimestral",
+ "variacao_pct": 30,
+ "variacao_minima": 1000,
+ "parada_minimo": 0.01,
+ "grupos": {
+  "Bancos e caixa": [
+   "1.1.1"
+  ],
+  "Adiant. fornecedores": [
+   "1.1.6.02"
+  ],
+  "Fornecedores": [
+   "2.1.1.01"
+  ],
+  "Fornecedores RJ": [
+   "2.2.3"
+  ],
+  "Deduções de vendas": [
+   "3.1.1.02"
+  ],
+  "Custos": [
+   "4.1"
+  ],
+  "Despesas": [
+   "4.2"
+  ]
+ },
+ "natureza": {
+  "1": "D",
+  "2": "C",
+  "3": "C",
+  "4": "D"
+ },
+ "redutoras": [
+  "ESTOQUE FINAL"
+ ],
+ "transitorias": [
+  "TRANSFERENCIAS ENTRE CONTAS"
+ ],
+ "paradas": [
+  "Bancos e caixa",
+  "Adiant. fornecedores",
+  "Fornecedores"
+ ],
+ "recorrentes": [
+  "Deduções de vendas",
+  "Despesas"
+ ],
+ "variacao": [
+  "Deduções de vendas",
+  "Despesas"
+ ],
+ "cruzamentos": [
+  {
+   "id": "estoque_final",
+   "nome": "Estoque final x estoque do ativo",
+   "a": "[{estoque_final}].credito",
+   "b": "[{estoque_ativo}].saldo_atual"
+  },
+  {
+   "id": "estoque_inicial",
+   "nome": "Estoque inicial x estoque anterior",
+   "a": "[{estoque_inicial}].debito",
+   "b": "[{estoque_ativo}].saldo_anterior"
+  },
+  {
+   "id": "icms_venda",
+   "nome": "ICMS s/ venda x ICMS a recolher",
+   "a": "[{icms_sobre_vendas}].debito",
+   "b": "[{icms_recolher}].credito"
+  },
+  {
+   "id": "icms_compra",
+   "nome": "ICMS s/ compra x ICMS a recuperar",
+   "a": "[{icms_sobre_compras}].credito",
+   "b": "[{icms_recuperar}].debito"
+  },
+  {
+   "id": "pis_venda",
+   "nome": "PIS s/ venda x PIS a recolher",
+   "a": "[{pis_sobre_vendas}].debito",
+   "b": "[{pis_recolher}].credito"
+  },
+  {
+   "id": "cofins_venda",
+   "nome": "COFINS s/ venda x COFINS a recolher",
+   "a": "[{cofins_sobre_vendas}].debito",
+   "b": "[{cofins_recolher}].credito"
+  },
+  {
+   "id": "depreciacao",
+   "nome": "Depreciação x depreciação acumulada",
+   "a": "[{depreciacao}].debito",
+   "b": "[{depreciacao_acumulada}].credito"
+  },
+  {
+   "id": "prolabore",
+   "nome": "Pró-labore x pró-labore a pagar",
+   "a": "[{prolabore}].debito",
+   "b": "[{prolabore_pagar}].credito"
+  },
+  {
+   "id": "juros_rj",
+   "nome": "Juros RJ x créditos da RJ",
+   "a": "[{juros_rj}].debito",
+   "b": "[{credores_rj}].credito",
+   "quando": "rj"
+  },
+  {
+   "id": "ipi_venda",
+   "nome": "IPI s/ venda x IPI a recolher",
+   "a": "[{ipi_sobre_vendas}].debito",
+   "b": "[{ipi_recolher}].credito",
+   "quando": "ipi"
+  },
+  {
+   "id": "ipi_compra",
+   "nome": "IPI s/ compra x IPI a recuperar",
+   "a": "[{ipi_sobre_compras}].credito",
+   "b": "[{ipi_recuperar}].debito",
+   "quando": "ipi"
+  }
+ ]
+}

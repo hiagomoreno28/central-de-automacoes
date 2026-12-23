@@ -1,0 +1,37 @@
+{
+ "_obs": "Lançamentos de 07/2026 feitos à mão (lotes 305662 a 305665): MP D 5049 C 837 (inicial) e D 837 C 5177 (final); PA D 5804 C 842 (inicial) e D 842 C 5673 (final). Histórico igual ao deles. Até a v3.2 os valores vinham do Rol de Inventário (PDF, 'Total Geral') e da planilha ANÁLISES ESTOQUE (primeiro 'ESTOQUE – CARTEIRA + LOTE EM PRODUÇÃO', a custo); desde a v3.3 são digitados. 07/2026: MP 1.098.264,91 e PA 1.512.346,28 (= balancete); 08/2026: MP 1.471.925,36 e PA 1.698.407,53.",
+ "lancamentos": [
+  {
+   "id": "inicial",
+   "historico": "APURAÇÃO DE ESTOQUE - ESTOQUE INICIAL {competencia}"
+  },
+  {
+   "id": "final",
+   "historico": "APURAÇÃO DE ESTOQUE - ESTOQUE FINAL {competencia}"
+  }
+ ],
+ "inventarios": [
+  {
+   "id": "materia_prima",
+   "nome": "Matéria-prima",
+   "estabelecimento": "matriz"
+  },
+  {
+   "id": "produto_acabado",
+   "nome": "Produto Acabado",
+   "estabelecimento": "matriz",
+   "lancamentos": [
+    {
+     "id": "inicial",
+     "debito": "{estoque_inicial_produto_acabado}",
+     "credito": "{estoque_produto_acabado}"
+    },
+    {
+     "id": "final",
+     "debito": "{estoque_produto_acabado}",
+     "credito": "{estoque_final_produto_acabado}"
+    }
+   ]
+  }
+ ]
+}

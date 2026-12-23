@@ -1,0 +1,70 @@
+{
+ "_obs": "Lançamentos da apuração de PIS/COFINS não-cumulativo (recibo da EFD-Contribuições). Contas por papel: ver contas.json da empresa. {mm}, {aaaa}, {competencia}, {pasta_mes} e {aaaamm} são trocados na hora de gerar; {codigo}, {estabelecimento} e {filial} vêm do cadastro (matriz). \"nome\": como o lançamento aparece na tela de cadastro da Central.",
+ "saida": "{pasta_mes}\\IMPORTAÇÃO\\{codigo} - EFD Contribuições - {aaaamm}.txt",
+ "lancamentos": [
+  {
+   "id": "cofins_credito",
+   "nome": "COFINS: crédito",
+   "valor": "cofins_credito",
+   "debito": "{cofins_recuperar}",
+   "credito": "{cofins_sobre_compras}",
+   "historico": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}"
+  },
+  {
+   "id": "cofins_apurada",
+   "nome": "COFINS: a recolher",
+   "valor": "cofins_apurada",
+   "debito": "{cofins_sobre_vendas}",
+   "credito": "{cofins_recolher}",
+   "historico": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}"
+  },
+  {
+   "id": "cofins_descontado",
+   "nome": "COFINS: compensação",
+   "valor": "cofins_descontado",
+   "debito": "{cofins_recolher}",
+   "credito": "{cofins_recuperar}",
+   "historico": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}"
+  },
+  {
+   "id": "cofins_deducoes",
+   "nome": "COFINS: outras deduções",
+   "valor": "cofins_deducoes",
+   "debito": "{cofins_recolher}",
+   "credito": "{cofins_sobre_compras}",
+   "historico": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}"
+  },
+  {
+   "id": "pis_credito",
+   "nome": "PIS: crédito",
+   "valor": "pis_credito",
+   "debito": "{pis_recuperar}",
+   "credito": "{pis_sobre_compras}",
+   "historico": "PROVISÃO PIS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}"
+  },
+  {
+   "id": "pis_apurada",
+   "nome": "PIS: a recolher",
+   "valor": "pis_apurada",
+   "debito": "{pis_sobre_vendas}",
+   "credito": "{pis_recolher}",
+   "historico": "PROVISÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}"
+  },
+  {
+   "id": "pis_descontado",
+   "nome": "PIS: compensação",
+   "valor": "pis_descontado",
+   "debito": "{pis_recolher}",
+   "credito": "{pis_recuperar}",
+   "historico": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}"
+  },
+  {
+   "id": "pis_deducoes",
+   "nome": "PIS: outras deduções",
+   "valor": "pis_deducoes",
+   "debito": "{pis_recolher}",
+   "credito": "{pis_sobre_compras}",
+   "historico": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}"
+  }
+ ]
+}

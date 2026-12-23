@@ -1,0 +1,45 @@
+﻿Arquivo;Situação;Modelo;Prestador;CNPJ prestador;Número;Emissão;Valor serviço;ISS;ISS retido;Retenções federais;Valor Domínio;Observação
+ginfes.pdf;DIVERGENTE;NFS-e Ginfes (Votuporanga, Rio Preto);FLORA SERVICOS DIGITAIS LTDA;53.222.555/0001-44;497338;05/06/2026;13,90;0,28;Não;0,00;13,90;número: nota 497338 x Domínio 785817
+nacional_v2_espacado.pdf;DIVERGENTE;DANFSe nacional v2.0;HK INSTALACAO, SEGURANCA E MONITORAMENTO LTDA;14.222.666/0001-07;545;18/08/2026;395,00;9,48;Sim;0,00;395,00;ISS retido: nota 9,48 x Domínio 0,00
+campinas.pdf;NÃO LANÇADA;NFS-e Campinas;BOREAL ASSESSORIA EMPRESARIAL LTDA.;54.222.888/0001-36;17347;;2.690,00;134,50;Não;40,35;;não está na relação do Domínio
+feira_de_santana.pdf;NÃO LANÇADA;NFS-e Feira de Santana (WebISS);F J S DE FRAGAS LTDA;40.222.999/0001-38;2026000000015;06/07/2026;194,67;3,89;Não;2,92;;não está na relação do Domínio
+nacional_v1.pdf;NÃO LANÇADA;DANFSe nacional v1.0;KOBALTSERVICOSDEMANUTENCAOLTDA;11.222.777/0001-17;347;26/06/2026;588,00;;Não;0,00;;não está na relação do Domínio
+rio_preto.pdf;NÃO LANÇADA;NFS-e São José do Rio Preto;UNISAN SAO JOSE DO RIO PRETO COOPERATIVA DE TRABALHO TEXTIL;45.333.111/0001-58;2997109;02/08/2026;17.970,46;;Não;0,00;;não está na relação do Domínio
+votuporanga.pdf;NÃO LANÇADA;NFS-e Votuporanga (SBSG);Malva & Malva Ltda;04.222.333/0001-16;5453;10/07/2026;6.127,40;122,55;Sim;0,00;;o Domínio tem deste fornecedor a nota 5474, que não está na pasta
+DELTINAS 592.pdf;NÃO CONFERIDA;;;;;;;;;;;PDF sem texto (imagem escaneada): conferir manualmente
+foto 8888.jpeg;NÃO CONFERIDA;;;;;;;;;;;arquivo .jpeg: não é PDF, conferir manualmente
+LEIAME;NÃO CONFERIDA;;;;;;;;;;;arquivo sem extensão: não é PDF, conferir manualmente
+nota.XML;NÃO CONFERIDA;;;;;;;;;;;arquivo .xml: não é PDF, conferir manualmente
+sem modelo.pdf;NÃO CONFERIDA;Genérico;;;42;05/08/2026;150,00;;Não;0,00;;"estrutura sem modelo próprio: lida pelo modelo genérico, confira os valores; CNPJ do prestador não encontrado"
+so tomador.pdf;NÃO CONFERIDA;Genérico;;;;;;;Não;0,00;;"estrutura sem modelo próprio: lida pelo modelo genérico, confira os valores; valor do serviço não encontrado; CNPJ do prestador não encontrado; número da nota não encontrado"
+nacional_v2.pdf;DUPLICADA;DANFSe nacional v2.0;GNDIGITALSITESESISTEMASWEBSOCIEDADEUNIPESSOALLTDA;07.222.444/0001-10;837;24/08/2026;741,60;;Não;0,00;;mesma nota de Nacional_v2 copia.pdf
+Nacional_v2 copia.pdf;CONFERIDA;DANFSe nacional v2.0;GNDIGITALSITESESISTEMASWEBSOCIEDADEUNIPESSOALLTDA;07.222.444/0001-10;837;24/08/2026;741,60;;Não;0,00;741,60;
+sao_paulo.pdf;CONFERIDA;NFS-e São Paulo;KWT ENERGY GESTAO EMPRESARIAL LTDA;35.222.111/0001-27;4396;03/08/2026;4.157,80;207,89;Não;255,71;4.157,80;
+mtr.pdf;IGNORADO;;;;;;;;;;;MTR (não é nota)
+perrone 77.pdf;IGNORADO;;;;;;;;;;;nota de outro tomador (11.222.333/0001-81)
+;SEM ARQUIVO;;GRANIT E SILVA - AFIACAO DE FERRAMENTAS LTDA;;403;02/08/2026;;;;;6.218,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;TK DIGITAL SITES E SISTEMAS WEB SOCIEDADE UNIPESSOAL LTDA;;575;20/08/2026;;;;;70,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;MUBE TRANSFORMADORES EIRELI ME;;821;20/08/2026;;;;;2.754,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;DELTINAS TREINAMENTOS E DESENVOLVIMENTOS EMPRESARIAIS LTDA;;592;17/08/2026;;;;;6.900,00;talvez DELTINAS 592.pdf (não lido)
+;SEM ARQUIVO;;FAROLIN HOTEL LTDA;;3248;17/08/2026;;;;;650,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;MERCADO ZETA INSTITUICAO DE PAGAMENTO LTDA;;462212258;19/08/2026;;;;;867,31;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;ELOJAS.COM.BR. LTDA;;1477817;20/08/2026;;;;;1.284,63;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;ELOJAS.COM.BR. LTDA;;3938587;20/08/2026;;;;;4.381,52;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;V GUIMARAES LOBO;;40;12/08/2026;;;;;138,46;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;66.333.000 LEOPOLDO PINHEIRO SILVA;;9;01/08/2026;;;;;540,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;ALCINA COMERCIO E REPRESENTACOES LTDA;;33;04/08/2026;;;;;117,28;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;E AMARILO DE SALES NETO REP COMERCIAL LTDA;;34;12/08/2026;;;;;476,35;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;V.S. DE SALES CONSULTORIA;;702;12/08/2026;;;;;82,15;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;J R DAMASCOS & DAMASCOS LTDA;;1;03/08/2026;;;;;351,74;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;IRMAOS PRATA REPRESENTACOES COMERCIAIS LTDA;;32;06/08/2026;;;;;2.618,57;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;MARCIAL SANTANA LIRIO -REPRESENTAÇÃO - ME;;4;05/08/2026;;;;;148,36;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;GZK DA INDUSTRIA INDICADORES LTDA;;758;05/08/2026;;;;;3.184,45;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;MODL.ME TECNOLOGIA S.A.;;4016;05/08/2026;;;;;1.846,72;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;FAROLIN HOTEL LTDA;;7780;05/08/2026;;;;;312,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;MALVA & MALVA LTDA;;5474;06/08/2026;;;;;11.874,36;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;GAIVOTAS GESTAO EMPRESARIAL LTDA;;465;04/08/2026;;;;;9.246,30;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;LEONORA DE PINHEIRO ELOAH 00000000191;;53;03/08/2026;;;;;5.300,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;67.333.555 MIRELA BARROCAS GARRIDO;;5;10/08/2026;;;;;3.200,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;ESPLANADA TECH LTDA;;8888;10/08/2026;;;;;1.500,00;talvez foto 8888.jpeg (não lido)
+;SEM ARQUIVO;;FAROLIN HOTEL LTDA;;4712;14/08/2026;;;;;184,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;FLORA SERVICOS DE TECNOLOGIA LTDA;;135969;12/08/2026;;;;;14,90;na relação do Domínio sem arquivo na pasta

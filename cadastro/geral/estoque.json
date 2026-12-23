@@ -1,0 +1,23 @@
+{
+ "_obs": "Lançamento do estoque inicial (dia 1º) e final (último dia), no mesmo formato das EFDs: débito e crédito por papel (contas.json da empresa), histórico e liga/desliga, editáveis na tela de cadastro da Central. Os valores são digitados na automação (v3.3: não lê mais planilha nem PDF). A empresa diz em estoque.json os inventários (id, nome, estabelecimento); sem nenhum, vale um inventário 'Estoque' na matriz. Um inventário pode trocar contas e históricos em \"lancamentos\" e tirar um lançamento em \"desligar\". 'estoque' em contas.json pode ser um mapa por estabelecimento.",
+ "saida": "{pasta_mes}\\IMPORTAÇÃO\\{codigo} - Estoque - {aaaamm}.txt",
+ "lancamentos": [
+  {
+   "id": "inicial",
+   "nome": "Estoque inicial",
+   "valor": "inicial",
+   "debito": "{estoque_inicial}",
+   "credito": "{estoque}",
+   "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}"
+  },
+  {
+   "id": "final",
+   "nome": "Estoque final",
+   "valor": "final",
+   "debito": "{estoque}",
+   "credito": "{estoque_final}",
+   "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}"
+  }
+ ],
+ "inventarios": []
+}

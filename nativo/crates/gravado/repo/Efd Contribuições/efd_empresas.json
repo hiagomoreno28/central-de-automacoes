@@ -1,0 +1,61 @@
+{
+ "base": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes",
+ "empresas": [
+  {
+   "nome": "Cd Produtos",
+   "pasta": "0412 - CD Produtos Alimenticios Filial 0002 - 12111333000258\\Contabil",
+   "filial": "702",
+   "saida": "{pasta_mes}\\IMPORTAÇÃO\\702 - EFD Contribuições - {aaaamm}.txt",
+   "lancamentos": [
+    {
+     "valor": "cofins_credito",
+     "debito": "465",
+     "credito": "5504",
+     "historico": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} MATRIZ 702"
+    },
+    {
+     "valor": "cofins_apurada",
+     "debito": "4384",
+     "credito": "3189",
+     "historico": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} MATRIZ 702"
+    },
+    {
+     "valor": "cofins_descontado",
+     "debito": "3189",
+     "credito": "465",
+     "historico": "COMPENSAÇÃO COFINS COMP. MES {mm} MATRIZ 702"
+    },
+    {
+     "valor": "cofins_deducoes",
+     "debito": "3189",
+     "credito": "5504",
+     "historico": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} MATRIZ 702"
+    },
+    {
+     "valor": "pis_credito",
+     "debito": "368",
+     "credito": "5252",
+     "historico": "PROVISÃO PIS A COMPENSAR COMP. MES {mm} MATRIZ 702"
+    },
+    {
+     "valor": "pis_apurada",
+     "debito": "4221",
+     "credito": "81",
+     "historico": "PROVISÃO PIS A RECOLHER COMP. MES {mm} MATRIZ 702"
+    },
+    {
+     "valor": "pis_descontado",
+     "debito": "81",
+     "credito": "368",
+     "historico": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} MATRIZ 702"
+    },
+    {
+     "valor": "pis_deducoes",
+     "debito": "81",
+     "credito": "5252",
+     "historico": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} MATRIZ 702"
+    }
+   ]
+  }
+ ]
+}

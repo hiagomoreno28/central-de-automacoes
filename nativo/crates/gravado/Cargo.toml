@@ -1,0 +1,8 @@
+[package]
+name = "gravado"
+description = "Testes de paridade sem Python: guarda o que os scripts .py dos testes devolveram e gravaram, e repete"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]

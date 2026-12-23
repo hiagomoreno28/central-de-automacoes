@@ -1,0 +1,22 @@
+﻿Empresa;SEM PERIODO
+C.N.P.J.;12.345.678/0001-90
+Período;julho de 2026
+Balancete;sem_periodo.pdf
+
+Gravidade;Grupo;Conta;Classificação;Valor;Problema;O que conferir
+ERRO;Leitura;;;50,00;Total de débitos (1.100,00) diferente do total de créditos (1.050,00);Lançamento sem contrapartida ou linha do PDF não lida.
+ERRO;Leitura;;;4.200,00;Saldos devedores e credores não fecham (saldo anterior);
+ERRO;Leitura;;;4.250,00;Saldos devedores e credores não fecham (saldo atual);
+ERRO;Leitura;901 ATIVO CIRCULANTE;1.1;1.000,00;Soma das contas filhas (debito) não bate com a sintética: 100,00;Linha do PDF não lida ou conta sem classificação – use 'Ver texto'.
+ERRO;Leitura;901 ATIVO CIRCULANTE;1.1;800,00;Soma das contas filhas (credito) não bate com a sintética: 250,00;Linha do PDF não lida ou conta sem classificação – use 'Ver texto'.
+ATENÇÃO;;904 GRUPO 1.1.01.02;1.1.01.02;500,00;Natureza invertida: 500,00C (esperado D);Conferir o razão da conta.
+ATENÇÃO;Cruzamentos;;;;Estoque final x estoque do ativo: conta 4.1.1.02.00099 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;Estoque inicial x estoque anterior: conta 4.1.1.02.00001 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;ICMS s/ venda x ICMS a recolher: conta 3.1.1.02.00003 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;ICMS s/ compra x ICMS a recuperar: conta 4.1.1.02.00003 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;PIS s/ venda x PIS a recolher: conta 3.1.1.02.00004 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;COFINS s/ venda x COFINS a recolher: conta 3.1.1.02.00001 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;Depreciação x depreciação acumulada: conta 4.2.1.02.00006 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;Pró-labore x pró-labore a pagar: conta 4.2.1.01.00052 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;Juros RJ x créditos da RJ: conta 4.2.1.07.00002 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;Receita RJ x deságios: conta 3.1.2.01.00004 não está no balancete;Ajustar a regra (Editar regras).

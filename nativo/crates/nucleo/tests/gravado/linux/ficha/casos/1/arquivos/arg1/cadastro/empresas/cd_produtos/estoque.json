@@ -1,0 +1,58 @@
+{
+ "_obs": "Até a v3.2 os valores vinham das planilhas 'Estoque Agrolar*.xls*' (coluna F com código na B) e 'Estoque Supermercado*.xls*' (coluna Ct Compra do RP One). Desde a v3.3 são digitados na automação.",
+ "inventarios": [
+  {
+   "id": "agrolar",
+   "nome": "Agrolar",
+   "estabelecimento": "agrolar",
+   "lancamentos": [
+    {
+     "id": "inicial",
+     "historico": "Inventário {competencia}"
+    }
+   ],
+   "desligar": [
+    "inicial"
+   ]
+  },
+  {
+   "id": "supermercado",
+   "nome": "Supermercado",
+   "estabelecimento": "matriz"
+  },
+  {
+   "id": "produto_acabado",
+   "nome": "Produto acabado",
+   "estabelecimento": "matriz",
+   "lancamentos": [
+    {
+     "id": "inicial",
+     "debito": "{estoque_inicial_produto_acabado}",
+     "credito": "{estoque_produto_acabado}"
+    },
+    {
+     "id": "final",
+     "debito": "{estoque_produto_acabado}",
+     "credito": "{estoque_final_produto_acabado}"
+    }
+   ]
+  },
+  {
+   "id": "estoque",
+   "nome": "Estoque",
+   "estabelecimento": "matriz",
+   "lancamentos": [
+    {
+     "id": "inicial",
+     "debito": "{estoque_inicial_estoque}",
+     "credito": "{estoque_estoque}"
+    },
+    {
+     "id": "final",
+     "debito": "{estoque_estoque}",
+     "credito": "{estoque_final_estoque}"
+    }
+   ]
+  }
+ ]
+}

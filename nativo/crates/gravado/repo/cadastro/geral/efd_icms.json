@@ -1,0 +1,65 @@
+{
+ "_obs": "Lançamentos da apuração do ICMS (E110), um conjunto por estabelecimento. Estabelecimento com \"sem_movimento\" só é conferido. Exceção por estabelecimento: \"estabelecimentos\": {\"id\": {\"lancamentos\": [{\"id\": ..., campos que mudam}]}} no arquivo da empresa. IPI (PDF da apuração do IPI na mesma pasta): lançamentos ipi_* só para empresas com o marcador \"ipi\"; vão no mesmo TXT. \"nome\": como o lançamento aparece na tela de cadastro da Central.",
+ "saida": "{pasta_mes}\\IMPORTAÇÃO\\{codigo} - EFD ICMS - {aaaamm}.txt",
+ "lancamentos": [
+  {
+   "id": "creditos",
+   "nome": "ICMS: créditos",
+   "valor": "creditos",
+   "debito": "{icms_recuperar}",
+   "credito": "{icms_sobre_compras}",
+   "historico": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}"
+  },
+  {
+   "id": "estorno_cred",
+   "nome": "ICMS: estorno de crédito",
+   "valor": "estorno_cred",
+   "debito": "{icms_sobre_compras}",
+   "credito": "{icms_recuperar}",
+   "historico": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}"
+  },
+  {
+   "id": "compensado",
+   "nome": "ICMS: compensação",
+   "valor": "compensado",
+   "debito": "{icms_recolher}",
+   "credito": "{icms_recuperar}",
+   "historico": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}"
+  },
+  {
+   "id": "debitos",
+   "nome": "ICMS: a recolher",
+   "valor": "debitos",
+   "debito": "{icms_sobre_vendas}",
+   "credito": "{icms_recolher}",
+   "historico": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}"
+  },
+  {
+   "id": "ipi_creditos",
+   "nome": "IPI: créditos",
+   "valor": "ipi_creditos",
+   "debito": "{ipi_recuperar}",
+   "credito": "{ipi_sobre_compras}",
+   "historico": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+   "quando": "ipi"
+  },
+  {
+   "id": "ipi_compensado",
+   "nome": "IPI: compensação",
+   "valor": "ipi_compensado",
+   "debito": "{ipi_recolher}",
+   "credito": "{ipi_recuperar}",
+   "historico": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+   "quando": "ipi"
+  },
+  {
+   "id": "ipi_debitos",
+   "nome": "IPI: a recolher",
+   "valor": "ipi_debitos",
+   "debito": "{ipi_sobre_vendas}",
+   "credito": "{ipi_recolher}",
+   "historico": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+   "quando": "ipi"
+  }
+ ]
+}

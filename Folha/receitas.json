@@ -1,0 +1,406 @@
+{
+ "Resumo da Folha": [
+  {
+   "acao": "atalho",
+   "valor": "alt+r"
+  },
+  {
+   "acao": "esperar",
+   "valor": "0.6"
+  },
+  {
+   "acao": "tecla",
+   "valor": "f"
+  },
+  {
+   "acao": "esperar",
+   "valor": "0.6"
+  },
+  {
+   "acao": "tecla",
+   "valor": "r"
+  },
+  {
+   "acao": "esperar",
+   "valor": "2"
+  },
+  {
+   "acao": "esperar",
+   "valor": "1.5"
+  },
+  {
+   "acao": "tecla",
+   "valor": "tab"
+  },
+  {
+   "acao": "escrever",
+   "valor": "{competencia_digitos}"
+  },
+  {
+   "acao": "tecla",
+   "valor": "tab"
+  },
+  {
+   "acao": "escrever",
+   "valor": "{competencia_digitos}"
+  },
+  {
+   "acao": "tecla",
+   "valor": "tab"
+  },
+  {
+   "acao": "tecla",
+   "valor": "f"
+  },
+  {
+   "acao": "tecla",
+   "valor": "enter"
+  },
+  {
+   "acao": "esperar",
+   "valor": "0.5"
+  },
+  {
+   "acao": "atalho",
+   "valor": "alt+o"
+  },
+  {
+   "acao": "verificar_relatorio",
+   "valor": "35"
+  },
+  {
+   "acao": "clicar_alvo",
+   "valor": "icone_pdf"
+  },
+  {
+   "acao": "esperar_janela_salvar",
+   "valor": "15"
+  },
+  {
+   "acao": "nome_arquivo",
+   "valor": "{arquivo_nome}"
+  },
+  {
+   "acao": "atalho",
+   "valor": "alt+s"
+  },
+  {
+   "acao": "conferir_salvou",
+   "valor": "10"
+  },
+  {
+   "acao": "esperar",
+   "valor": "6",
+   "exato": true
+  },
+  {
+   "acao": "tecla",
+   "valor": "esc"
+  },
+  {
+   "acao": "esperar",
+   "valor": "3",
+   "exato": true
+  },
+  {
+   "acao": "tecla",
+   "valor": "esc"
+  },
+  {
+   "acao": "esperar",
+   "valor": "3",
+   "exato": true
+  }
+ ],
+ "Relação de Férias": [
+  {
+   "acao": "atalho",
+   "valor": "alt+r"
+  },
+  {
+   "acao": "esperar",
+   "valor": "0.6"
+  },
+  {
+   "acao": "tecla",
+   "valor": "f"
+  },
+  {
+   "acao": "esperar",
+   "valor": "0.6"
+  },
+  {
+   "acao": "tecla",
+   "valor": "f"
+  },
+  {
+   "acao": "esperar",
+   "valor": "2"
+  },
+  {
+   "acao": "esperar",
+   "valor": "1.5"
+  },
+  {
+   "acao": "escrever",
+   "valor": "{data_inicial}"
+  },
+  {
+   "acao": "tecla",
+   "valor": "tab"
+  },
+  {
+   "acao": "escrever",
+   "valor": "{data_final}"
+  },
+  {
+   "acao": "esperar",
+   "valor": "0.5"
+  },
+  {
+   "acao": "atalho",
+   "valor": "alt+o"
+  },
+  {
+   "acao": "verificar_relatorio",
+   "valor": "35"
+  },
+  {
+   "acao": "clicar_alvo",
+   "valor": "icone_pdf"
+  },
+  {
+   "acao": "esperar_janela_salvar",
+   "valor": "15"
+  },
+  {
+   "acao": "nome_arquivo",
+   "valor": "{arquivo_nome}"
+  },
+  {
+   "acao": "atalho",
+   "valor": "alt+s"
+  },
+  {
+   "acao": "conferir_salvou",
+   "valor": "10"
+  },
+  {
+   "acao": "esperar",
+   "valor": "6",
+   "exato": true
+  },
+  {
+   "acao": "tecla",
+   "valor": "esc"
+  },
+  {
+   "acao": "esperar",
+   "valor": "3",
+   "exato": true
+  },
+  {
+   "acao": "tecla",
+   "valor": "esc"
+  },
+  {
+   "acao": "esperar",
+   "valor": "3",
+   "exato": true
+  }
+ ],
+ "Relação de Rescisões": [
+  {
+   "acao": "atalho",
+   "valor": "alt+r"
+  },
+  {
+   "acao": "esperar",
+   "valor": "0.6"
+  },
+  {
+   "acao": "tecla",
+   "valor": "f"
+  },
+  {
+   "acao": "esperar",
+   "valor": "0.6"
+  },
+  {
+   "acao": "tecla",
+   "valor": "s"
+  },
+  {
+   "acao": "esperar",
+   "valor": "2"
+  },
+  {
+   "acao": "esperar",
+   "valor": "1.5"
+  },
+  {
+   "acao": "escrever",
+   "valor": "{data_inicial}"
+  },
+  {
+   "acao": "tecla",
+   "valor": "tab"
+  },
+  {
+   "acao": "escrever",
+   "valor": "{data_final}"
+  },
+  {
+   "acao": "esperar",
+   "valor": "0.5"
+  },
+  {
+   "acao": "atalho",
+   "valor": "alt+o"
+  },
+  {
+   "acao": "verificar_relatorio",
+   "valor": "35"
+  },
+  {
+   "acao": "clicar_alvo",
+   "valor": "icone_pdf"
+  },
+  {
+   "acao": "esperar_janela_salvar",
+   "valor": "15"
+  },
+  {
+   "acao": "nome_arquivo",
+   "valor": "{arquivo_nome}"
+  },
+  {
+   "acao": "atalho",
+   "valor": "alt+s"
+  },
+  {
+   "acao": "conferir_salvou",
+   "valor": "10"
+  },
+  {
+   "acao": "esperar",
+   "valor": "6",
+   "exato": true
+  },
+  {
+   "acao": "tecla",
+   "valor": "esc"
+  },
+  {
+   "acao": "esperar",
+   "valor": "3",
+   "exato": true
+  },
+  {
+   "acao": "tecla",
+   "valor": "esc"
+  },
+  {
+   "acao": "esperar",
+   "valor": "3",
+   "exato": true
+  }
+ ],
+ "Relação da Folha": [
+  {
+   "acao": "atalho",
+   "valor": "alt+r"
+  },
+  {
+   "acao": "esperar",
+   "valor": "0.6"
+  },
+  {
+   "acao": "tecla",
+   "valor": "f"
+  },
+  {
+   "acao": "esperar",
+   "valor": "0.6"
+  },
+  {
+   "acao": "tecla",
+   "valor": "a"
+  },
+  {
+   "acao": "esperar",
+   "valor": "2"
+  },
+  {
+   "acao": "esperar",
+   "valor": "1.5"
+  },
+  {
+   "acao": "escrever",
+   "valor": "{competencia_digitos}"
+  },
+  {
+   "acao": "tecla",
+   "valor": "tab"
+  },
+  {
+   "acao": "escrever",
+   "valor": "{competencia_digitos}"
+  },
+  {
+   "acao": "esperar",
+   "valor": "0.5"
+  },
+  {
+   "acao": "atalho",
+   "valor": "alt+o"
+  },
+  {
+   "acao": "verificar_relatorio",
+   "valor": "35"
+  },
+  {
+   "acao": "clicar_alvo",
+   "valor": "icone_pdf"
+  },
+  {
+   "acao": "esperar_janela_salvar",
+   "valor": "15"
+  },
+  {
+   "acao": "nome_arquivo",
+   "valor": "{arquivo_nome}"
+  },
+  {
+   "acao": "atalho",
+   "valor": "alt+s"
+  },
+  {
+   "acao": "conferir_salvou",
+   "valor": "10"
+  },
+  {
+   "acao": "esperar",
+   "valor": "6",
+   "exato": true
+  },
+  {
+   "acao": "tecla",
+   "valor": "esc"
+  },
+  {
+   "acao": "esperar",
+   "valor": "3",
+   "exato": true
+  },
+  {
+   "acao": "tecla",
+   "valor": "esc"
+  },
+  {
+   "acao": "esperar",
+   "valor": "3",
+   "exato": true
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+[package]
+name = "visual"
+description = "Cores, fontes e peças do ESTILO.md para o egui (o visual.py da versão Python)"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+eframe.workspace = true
+# só para ligar as fontes de símbolos (Noto Emoji e emoji-icon-font) atrás da Geist: desde o egui 0.37 elas
+# não vêm no default_fonts, e ✔ ⚠ ✖ ▶ dos registros (os mesmos textos do Python) saíam como quadradinhos.
+# Mesma versão do egui do eframe (Cargo.lock).
+egui = { version = "0.37", default-features = false, features = ["monochrome_emoji_fonts"] }

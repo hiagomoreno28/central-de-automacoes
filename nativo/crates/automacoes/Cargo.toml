@@ -1,0 +1,39 @@
+[package]
+name = "automacoes"
+description = "As automações em Rust: cada uma com a regra (sem tela, testada contra o Python) e a tela"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+eframe.workspace = true
+nucleo.workspace = true
+visual.workspace = true
+serde_json.workspace = true
+leitura.workspace = true
+chrono.workspace = true
+calamine.workspace = true
+regex.workspace = true
+fancy-regex.workspace = true
+unicode-normalization.workspace = true
+roxmltree.workspace = true
+zip.workspace = true
+
+# ícone PDF da Folha (alvos/*.png), o mesmo PNG do Pillow
+png = "0.18"
+
+# "Escolher..." da Conciliação: a janela de escolher arquivo do Windows; o robô da Folha: teclado, mouse,
+# área de transferência e print da tela pela API do Windows (como o pyautogui)
+[target.'cfg(windows)'.dependencies]
+rfd = { version = "0.15", default-features = false }
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[dev-dependencies]
+gravado.workspace = true

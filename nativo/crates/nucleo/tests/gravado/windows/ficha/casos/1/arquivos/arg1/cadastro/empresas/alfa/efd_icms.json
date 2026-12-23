@@ -1,0 +1,28 @@
+{
+ "desligar": [
+  "creditos",
+  "estorno_cred"
+ ],
+ "lancamentos": [
+  {
+   "id": "debitos",
+   "historico": "DÉBITOS {estabelecimento} {filial}"
+  }
+ ],
+ "estabelecimentos": {
+  "loja": {
+   "lancamentos": [
+    {
+     "id": "creditos",
+     "historico": "SÓ NA LOJA"
+    },
+    {
+     "id": "novo",
+     "valor": "extra",
+     "debito": "1",
+     "credito": "{icms_recolher}"
+    }
+   ]
+  }
+ }
+}

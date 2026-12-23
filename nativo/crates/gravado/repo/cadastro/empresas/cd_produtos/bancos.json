@@ -1,0 +1,19 @@
+[
+ {
+  "id": "sicoob_95678",
+  "banco": "SICOOB",
+  "conta": "95.678-9",
+  "contabil": "13",
+  "extrato": "excel",
+  "arquivo": "EXTRATOS\\EXCEL\\*95.678-9*.xls*",
+  "_obs": "No Sicoob usar o Excel: o saldo de cada dia vem do banco (o OFX erra o saldo nos cheques bloqueados)."
+ },
+ {
+  "id": "sicoob_97345",
+  "banco": "SICOOB",
+  "conta": "97.345-7",
+  "contabil": "",
+  "extrato": "excel",
+  "arquivo": "EXTRATOS\\EXCEL\\*97.345-7*.xls*"
+ }
+]

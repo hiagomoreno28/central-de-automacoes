@@ -1,0 +1,15 @@
+{
+ "_obs": "Preencher só os papéis das automações ligadas (python cadastro.py validar diz quais faltam). Conta diferente por estabelecimento: {\"matriz\": \"119\", \"filial2\": \"120\"}.",
+ "pis_recuperar": "",
+ "pis_sobre_compras": "",
+ "pis_sobre_vendas": "",
+ "pis_recolher": "",
+ "cofins_recuperar": "",
+ "cofins_sobre_compras": "",
+ "cofins_sobre_vendas": "",
+ "cofins_recolher": "",
+ "icms_recuperar": "",
+ "icms_sobre_compras": "",
+ "icms_sobre_vendas": "",
+ "icms_recolher": ""
+}

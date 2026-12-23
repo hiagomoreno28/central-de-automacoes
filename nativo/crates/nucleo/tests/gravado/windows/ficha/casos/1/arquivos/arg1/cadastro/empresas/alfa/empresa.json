@@ -1,0 +1,51 @@
+{
+ "nome": "Alfa Comércio Ltda.",
+ "perfil": "presumido",
+ "codigo_dominio": "77",
+ "pasta": "C:\\Alfa",
+ "nomes": {
+  "estoque": "Alfa",
+  "dominio_folha": [
+   "ALFA MATRIZ",
+   "ALFA FILIAL"
+  ]
+ },
+ "marcadores": [
+  "ipi",
+  "rj"
+ ],
+ "automacoes": [
+  "efd_contribuicoes",
+  "efd_icms",
+  "estoque",
+  "rj",
+  "revisao_balancete",
+  "conferencia_folha",
+  "conciliacao_bancaria",
+  "folha",
+  "servicos_tomados",
+  "inexistente"
+ ],
+ "estabelecimentos": [
+  {
+   "id": "loja",
+   "nome": "LOJA",
+   "cnpj": "11.111.111/0002-22",
+   "filial": ""
+  },
+  {
+   "id": "matriz",
+   "nome": "MATRIZ",
+   "cnpj": "11.111.111/0001-11",
+   "matriz": true,
+   "filial": "77"
+  },
+  {
+   "id": "parada",
+   "nome": "PARADA",
+   "sem_movimento": true,
+   "filial": "79"
+  }
+ ],
+ "id": "alfa"
+}

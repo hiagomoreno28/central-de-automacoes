@@ -1,0 +1,6 @@
+{
+ "id": "beta_id",
+ "nome": "Beta",
+ "automacoes": ["efd_contribuicoes", "efd_icms", "estoque", "rj", "conciliacao_bancaria", "servicos_tomados", "folha", "efd_icms"],
+ "estabelecimentos": [{"id": "a", "nome": "A"}, {"id": "a", "nome": "A2"}, {"nome": "SEM ID"}]
+}

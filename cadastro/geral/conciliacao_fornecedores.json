@@ -1,0 +1,11 @@
+{
+ "_obs": "Conciliação de fornecedores e adiantamentos pelo razão do Domínio (só na Central nativa). 'arquivo': padrões do nome do razão na pasta do mês (AAAA\\MM-AAAA e subpastas), o primeiro que achar. 'contas' é da empresa (cadastro/empresas/{id}/conciliacao_fornecedores.json, a tela grava): 'adiantamento' (pagamento antes da NF), 'juros' (pequena diferença paga a mais), 'sem_nf' (fundo fixo e a conta de pagamento sem NF) e 'ignorar' (contas do razão fora da conferência). 'mesmo_fornecedor': listas de contas que são o mesmo fornecedor com nomes diferentes (as de mesmo nome já se juntam). 'dias_nota_antiga' e 'dias_adiantamento': idade, no fim da competência, para apontar o que está em aberto. 'dias_duplicidade': dois pagamentos de mesmo valor dentro deste prazo, sem duas notas desse valor. 'diferenca_pequena': saldo devedor até este valor sugere o lançamento em juros. 'itens_soma': até quantas notas um pagamento pode juntar.",
+ "arquivo": [
+  "*RAZ*FORNEC*.xls*"
+ ],
+ "dias_nota_antiga": 90,
+ "dias_adiantamento": 60,
+ "dias_duplicidade": 45,
+ "diferenca_pequena": 10.0,
+ "itens_soma": 20
+}

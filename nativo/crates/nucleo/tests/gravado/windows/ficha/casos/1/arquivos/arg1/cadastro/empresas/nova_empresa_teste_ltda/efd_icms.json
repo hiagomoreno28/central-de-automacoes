@@ -1,0 +1,11 @@
+{
+ "lancamentos": [
+  {
+   "id": "creditos",
+   "historico": "Outro"
+  }
+ ],
+ "desligar": [
+  "creditos"
+ ]
+}

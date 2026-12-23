@@ -1,0 +1,15 @@
+﻿OFX;sicoob.xls
+Razão;razao_varias.xls;11012 - BANCO SICOOB 95.678-9
+
+Data;Saldo extrato;Saldo razão;Diferença;Mov. extrato;Mov. razão;Divergência nova;Saldo do banco mudou sem lançamento
+Saldo anterior;5.000,00;5.000,00;0,00;0,00;0,00;;
+01/09/2026;6.964,10;6.964,10;0,00;1.964,10;1.964,10;;
+02/09/2026;5.264,10;5.464,10;200,00;-1.500,00;-1.500,00;200,00;-200,00
+03/09/2026;6.064,10;6.264,10;200,00;800,00;800,00;;
+04/09/2026;6.064,10;6.264,10;200,00;0,00;0,00;;
+
+Lançamentos sem par nos dias com divergência nova
+Data;Lado;Valor;Doc.;Histórico;Mesmo valor do outro lado em;Histórico conhecido
+
+Pagamentos de várias NFs juntas (um lançamento do extrato = soma de vários do razão)
+Data;Valor no extrato;Histórico do extrato;Valor no razão;Lote;Histórico do razão

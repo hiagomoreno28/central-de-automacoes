@@ -1,0 +1,10 @@
+{
+ "_obs": "Conferência de Serviços Tomados. Caminhos dentro da pasta da empresa; {mm} e {aaaa} = competência escolhida na tela. 'relacao': onde procurar o PDF do Acompanhamento de Entradas do Domínio (o primeiro que existir; aceita *). 'apelidos' (na empresa): {nome do fornecedor no Domínio: nome ou CNPJ do prestador na nota}, para quando o nome não acha sozinho.",
+ "pasta_notas": "{aaaa}/{mm}-{aaaa}/NF",
+ "relacao": [
+  "{aaaa}/{mm}-{aaaa}/FISCAL/*ntradas*.pdf",
+  "{aaaa}/{mm}-{aaaa}/FISCAL/*ervi*omad*.pdf",
+  "{aaaa}/{mm}-{aaaa}/*ntradas*.pdf"
+ ],
+ "tolerancia": 0.01
+}
