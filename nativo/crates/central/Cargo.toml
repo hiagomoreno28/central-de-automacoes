@@ -1,0 +1,22 @@
+[package]
+name = "central"
+description = "Central de Automações nativa"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "central-nativa"
+path = "src/main.rs"
+
+[dependencies]
+eframe.workspace = true
+nucleo.workspace = true
+automacoes.workspace = true
+visual.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+
+# "Procurar" da pasta da empresa: a janela de escolher pasta do Windows
+[target.'cfg(windows)'.dependencies]
+rfd = { version = "0.15", default-features = false }

@@ -1,0 +1,26 @@
+{
+ "inventarios": [
+  {
+   "id": "estoque",
+   "nome": "Estoque",
+   "estabelecimento": "matriz"
+  },
+  {
+   "id": "materia_prima",
+   "nome": "Matéria-prima",
+   "estabelecimento": "matriz",
+   "lancamentos": [
+    {
+     "id": "inicial",
+     "debito": "{estoque_inicial_materia_prima}",
+     "credito": "{estoque_materia_prima}"
+    },
+    {
+     "id": "final",
+     "debito": "{estoque_materia_prima}",
+     "credito": "{estoque_final_materia_prima}"
+    }
+   ]
+  }
+ ]
+}

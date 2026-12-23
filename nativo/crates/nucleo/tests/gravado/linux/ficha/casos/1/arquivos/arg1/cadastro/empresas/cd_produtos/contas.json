@@ -1,0 +1,75 @@
+{
+ "_obs": "Contas dos ECDs 2024/2025 (diário 00202) e do balancete consolidado 08/2026. Código = TXT de importação; classificação = como a Revisão do Balancete acha a conta. Confirmar que código e classificação são a mesma conta (exportar plano_contas.csv e rodar o validador).",
+ "pis_recuperar": "115",
+ "pis_sobre_compras": "3193",
+ "pis_sobre_vendas": {
+  "codigo": "2241",
+  "classificacao": "3.1.1.02.00004"
+ },
+ "pis_recolher": {
+  "codigo": "81",
+  "classificacao": "2.1.4.01.00002"
+ },
+ "cofins_recuperar": "1",
+ "cofins_sobre_compras": "3194",
+ "cofins_sobre_vendas": {
+  "codigo": "2242",
+  "classificacao": "3.1.1.02.00001"
+ },
+ "cofins_recolher": {
+  "codigo": "333",
+  "classificacao": "2.1.4.01.00001"
+ },
+ "icms_recuperar": {
+  "codigo": "119",
+  "classificacao": "1.1.3.01.00003"
+ },
+ "icms_sobre_compras": {
+  "codigo": "2260",
+  "classificacao": "4.1.1.02.00003"
+ },
+ "icms_sobre_vendas": {
+  "codigo": "2240",
+  "classificacao": "3.1.1.02.00003"
+ },
+ "icms_recolher": {
+  "codigo": "80",
+  "classificacao": "2.1.4.01.00003"
+ },
+ "estoque_ativo": {
+  "classificacao": "1.1.5"
+ },
+ "estoque": {
+  "matriz": "2246",
+  "agrolar": "3245"
+ },
+ "estoque_inicial": {
+  "codigo": "3212",
+  "classificacao": "4.1.1.02.00001"
+ },
+ "estoque_final": {
+  "codigo": "3213",
+  "classificacao": "4.1.1.02.00099"
+ },
+ "depreciacao": {
+  "classificacao": "4.2.1.02.00006"
+ },
+ "depreciacao_acumulada": {
+  "classificacao": "1.2.3.02"
+ },
+ "prolabore": {
+  "classificacao": "4.2.1.01.00052"
+ },
+ "prolabore_pagar": {
+  "classificacao": "2.1.3.01.00006",
+  "nome": "PRO-LABORE A PAGAR"
+ },
+ "juros_rj": {
+  "codigo": "161",
+  "classificacao": "4.2.1.07.00002"
+ },
+ "credores_rj": {
+  "classificacao": "2.2.3"
+ },
+ "caixa": "5"
+}

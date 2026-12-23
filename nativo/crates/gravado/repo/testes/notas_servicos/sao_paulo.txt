@@ -1,0 +1,92 @@
+Número da Nota
+PREFEITURA DO MUNICÍPIO DE SÃO PAULO
+00005953
+SECRETARIA MUNICIPAL DA FAZENDA Data e Hora de Emissão
+03/08/2026 09:36:58
+NOTA FISCAL ELETRÔNICA DE SERVIÇOS - NFS-e
+Código de Verificação
+RPS Nº 5931 Série NFSE, emitido em 03/08/2026 2AAA-AAAF
+20260803u35222111000127
+Identificador Nacional: 35503081235222111000127000000000595326087738994170
+PRESTADOR DE SERVIÇOS
+CPF/CNPJ: 35.222.111/0001-27 Inscrição Municipal:6.000.000-9
+Nome/Razão Social: LUV ENERGY GESTAO EMPRESARIAL LTDA
+Endereço: AV PRES GUILHERMI FIGUEIREDO 100, CONJ 71 - PARTE E - VILA NOVA CONCEICAO - CEP: 04543-000
+Município: São Paulo UF: SP
+TOMADOR DE SERVIÇOS
+Nome/Razão Social: TECMOBIL DO BRASIL INDUSTRIA E COMERCIO DE MOVEIS LTDA - EM
+CPF/CNPJ: 60.111.222/0001-03 Inscrição Municipal:----
+Endereço: AVENIDA MANOEL DE OLIVEIRA 1 000 - PARQUE INDUSTRIAL - CEP: 15990-001
+Município: Floresta Grande UF: SP E-mail: gustavo.contas@example.com
+INTERMEDIÁRIO DE SERVIÇOS
+CPF/CNPJ: ---- Nome/Razão Social: ----
+DISCRIMINAÇÃO DE SERVIÇOS
+Gestao e Representacao no Mercado Livre de Energia
+Dados para pagamento:
+Banco: Itau (341)
+AG: 3000
+C/C: 70000-7 - Qtde 1 x Valor Unit. R$ 4.393,04 = Total R$ 4.393,04.
+Vencto. 15/08/2026
+Valor Liquido R$ 4.122,87
+VALOR TOTAL DO SERVIÇO = R$ 4.393,04
+Contribuição Previdenciária - Retida (R$) IRRF (R$) COFINS (R$) PIS/PASEP (R$) IPI (R$)
+0,00 65,90 131,79 28,55 0,00
+Contribuições Sociais - Retidas (R$) Descrição Contribuições Sociais - Retidas
+204,27 3 - PIS/COFINS/CSLL Retidos.
+Código do Serviço
+03115 - Assessoria ou consultoria de qualquer natureza, não contida em outros itens desta lista.
+Valor Total das Deduções (R$) Base de Cálculo (R$) Alíquota (%) Valor do ISS (R$) Crédito Programa da NFP (R$)
+0,00 4.393,04 5,00% 219,65 0,00
+Município de Prestação do Serviço Número Inscrição da Obra Valor Aproximado dos Tributos / Fonte
+- - R$ 770,54 (17,54%) / IBPT/empre
+OUTRAS INFORMAÇÕES
+(1) Esta NFS-e foi emitida com respaldo na Lei nº 14.097/2005; (2) Esta NFS-e substitui o RPS Nº 5931 Série NFSE, emitido em 03/08/2026; (3) Data
+de vencimento do ISS desta NFS-e: 10/09/2026; (4) Informações preenchidas nos campos de PIS e COFINS são referentes aos valores totais sobre a
+operação.;
+Página 1 de 2
+IMPOSTO E CONTRIBUIÇÃO SOBRE BENS E SERVIÇOS (IBS E CBS)
+Identificador: 35503081235222111000127000000000595326087738994170
+CPF/CNPJ/NIF do Fornecedor Número da Nota Código de Verificação
+35.222.111/0001-27 00005953 2AAA-AAAF
+DESTINATÁRIO
+CPF/CNPJ: NÃO INFORMADO NIF: ----
+Nome/Razão Social: ----
+Endereço: ---- Nº: ---- Compl.: --
+Bairro: ---- E-mail: ----
+INFORMAÇÕES DE ENDEREÇO NACIONAL
+Município: ---- CEP: ----
+INFORMAÇÕES DE ENDEREÇO NO EXTERIOR
+País: ---- Cidade: ----
+Estado/Província/Região: ---- CEP: ----
+ADQUIRENTE
+CPF/CNPJ: 60.111.222/0001-03 NIF:
+Nome/Razão Social: TECMOBIL DO BRASIL INDUSTRIA E COMERCIO DE MOVEIS LTDA - EM
+Endereço: AVENIDA MANOEL DE OLIVEIRA Nº: 1 000 Compl.:
+Bairro: PARQUE INDUSTRIAL E-mail: gustavo.contas@example.com
+INFORMAÇÕES DE ENDEREÇO NACIONAL
+Município: 3599907 - Floresta Grande - SP CEP: 15990-001
+INFORMAÇÕES DE ENDEREÇO NO EXTERIOR
+País: ---- Cidade: ----
+Estado/Província/Região: ---- CEP: ----
+SERVIÇO PRESTADO
+Local de prestação: 3550308 - São Paulo - SP Código indicador da operação: 100301
+Localidade de incidência: 3599907 - Floresta Grande - SP
+Tipo de operação: ----- Operação de uso: Não
+CLASSIFICAÇÃO TRIBUTÁRIA
+Situação tributária: 000 - Tributação integral
+Classificação tributária:000001 - Situações tributadas integralmente pelo IBS e CBS.
+OUTRAS CLASSIFICAÇÕES
+NBS: 114011600 - Serviços de consultoria em gestão energética
+NCM: ----
+Valor dos serviços antes dos tributos (R$) Valor da multa (R$) Valor do juros (R$)
+3.742,88 - -
+Valor das Deduções Base de Cálculo do Alíquota Estadual do Alíquota Municipal Redução de Alíquota Alíquota Efetiva do Valor Diferido do IBS Valor do IBS (R$)
+de IBS e CBS (R$) IBS e CBS (R$) IBS (%) do IBS (%) do IBS (%) IBS (%) (R$)
+0,10% 0,00% 0,00% 0,10% - 4,01
+Alíquota da CBS (%) Redução de Alíquota Alíquota Efetiva da Valor Diferido da Valor da CBS (R$)
+0,00 4.013,05
+da CBS (%) CBS (%) CBS (R$)
+0,90% 0,00% 0,90% 0,00 36,11
+VALOR TOTAL COBRADO = R$ 4.393,04
+INFORMAÇÕES ADICIONAIS
+Página 2 de 2

@@ -1,0 +1,64 @@
+DANFSe v2.0 Município: Votuporanga/SP
+Ambiente Gerador: Sistema Nacional
+Documento Auxiliar da NFS-e
+Tipo Ambiente: Produção
+Chave de Acesso da NFS-e
+35571052214222666000107000000000031226086924096720
+Número da NFS-e Competência da NFS-e Data e Hora de Emissão da NFS-e
+312 18/08/2026 18/08/2026 09:39:44
+Número da DPS Série da DPS Data e Hora de Emissão da DPS
+233 1 18/08/2026 09:39:44 A autenticidade desta NFS-e pode ser verificada
+EMITENTE DA NFS-e Situação da NFS-e Finalidade pela leitura deste código QR ou pela consulta da
+Prestador do Serviço NFS-e Gerada Regular chave de acesso no portal nacional da NFS-e
+PRESTADOR / FORNECEDOR CNPJ / CPF / NIF Inscrição Municipal Telefone
+14.222.666/0001-07 13000000 (17)3000-0010
+Nome / Nome Empresarial Município / Sigla UF Código IBGE / CEP
+HB INSTALACAO, SEGURANCA E MONITORAMENTO LTDA Votuporanga/SP 3557105 / 15500-000
+Endereço E-mail
+AVN VALE DO SOL, 1000, VALE DO SOL leaoefilhos@leaoefilhos.com.br
+Simples Nacional na Data de Competência Regime de Apuração Tributária pelo SN
+Optante - MicroEmpresa EPP Federais e Municipal pelo SN
+TOMADOR / ADQUIRENTE CNPJ / CPF / NIF Inscrição Municipal Telefone
+60.111.222/0001-03
+Nome / Nome Empresarial Município / Sigla UF Código IBGE / CEP
+TECMOBIL DO BRASIL INDUSTRIA E COMERCIO Floresta Grande/SP 3599907 / 15991-110
+E-mail
+Endereço
+AVENIDA MANOEL DE OLIVEIRA, 1000, DISTRITO INDUSTRIAL PREFEITO JOSE FLORIANO DA SILV
+DESTINATÁCRNIPOJ /D COP FS /E NRIFVIÇO NÃOIn IsDcrEiçNãoT IMFuICniAciDpaOl NA NFS-e
+INTERMEDIÁRIO DO SERVIÇO NÃO IDENTIFICADO NA NFS-e
+SERVIÇO PRESTADO Código de Tributação Nacional / Municípal Código NBS Local da Prestação / SIgla UF / País
+118023000 Floresta Grande/SP /
+110201 - Vigilância, segurança ou monitoramento de bens, pessoas e semoventes.
+Descrição do Serviço
+ATIVIDADES DE MONITORAMENTO DE SISTEMAS DE SEGURANCA
+TRIBUTAÇÃO MUNICIPAL (ISSQN)Tipo de Tributação do ISSQN Município / Sigla UF / Pais de Incidência do ISSQN
+Operação Tributável Floresta Grande
+Regime Especial de Tributação Tipo de Imunidade do ISSQN Suspensão da Exigibilidade do ISSQN Núm. do Processo Suspensão
+Nenhum - Não -
+Beneficio Municipal Cálculo do BM Total Deduções/Reduções Desconto Incondicionando
+- - -
+BC ISSQN Alíquota Aplicada Retenção do ISSQN ISSQN Apurado
+R$ 427,00 2,40% Retido Pelo Tomador R$ 10,25
+TRIBUTAÇÃO FEDERAL (EXCETO CBS) IRRF Contribuição Previdenciária-Retida Contribuições Sociais-Retidas
+- - -
+PIS - Débito Apuração Própria COFINS-Débito Apuração Própria Descrição Contrib. Sociais-Retidas
+- - PIS/COFINS/CSLL Não Retidos
+TRIBUTAÇÃO IBS / CBS CST / cClassTrib Indicador de Operação / Código IBGE Incidência / Município Incidência / Sigla UF
+- -
+Exclusões e Reduções da BC BC após Exclusões e REduções Red. Alíquota IBS / Red. Alíquota CBS Alíq. - IBS UF / IBS Mun
+R$ 10,25 - - -
+Alíq. Efetiva Municípal - IBS Valor Apurado Municipal - IBS Alíq. Efetiva Estadual - IBS Valor Apurado Estadual - IBS
+- - - -
+Valor Total Apurado - IBS Alíquota - CBS Alíq. Efetiva - CBS Valor Total Apurado - CBS
+- - - -
+VALOR TOTAL DA NFS-E Valor da Operação / Serviço Desconto Incondicionado Desconto Condicionado
+R$ 427,00 - -
+Total das Retenções (ISSQN / Federais) Valor Líquido da NFS-e Total do IBS/CBS Valor Líquido da NFS-e + IBS/CBS
+R$ 10,25 R$ 416,75 - R$ 427,00
+INFORMAÇÕES COMPLEMENTARES
+NBS: 118023000
+Desenvolvido por UPPER Softwares
+DATA Identificação e Assinatura do Recebedor N. NFS-e / Chave NFS-e 312
+35571052214222666000107000000000031226086924096720
+_______ / _______ / __________

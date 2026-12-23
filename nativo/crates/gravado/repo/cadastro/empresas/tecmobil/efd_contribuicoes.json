@@ -1,0 +1,33 @@
+{
+ "_obs": "Contas e históricos dos lançamentos de 07/2026 no Domínio (lotes 417760 PIS e 417761 COFINS); contas também conferidas no ECD 2025. Nunca houve deduções: sem lançamento até saber a contrapartida (se aparecer valor, a automação avisa).",
+ "desligar": [
+  "pis_deducoes",
+  "cofins_deducoes"
+ ],
+ "lancamentos": [
+  {
+   "id": "cofins_credito",
+   "historico": "VALOR CRÉDITO COFINS REF {competencia}"
+  },
+  {
+   "id": "cofins_descontado",
+   "historico": "VALOR COMPENSAÇÃO COFINS REF {competencia}"
+  },
+  {
+   "id": "cofins_apurada",
+   "historico": "VALOR RECOLHER COFINS REF {competencia}"
+  },
+  {
+   "id": "pis_credito",
+   "historico": "VALOR CRÉDITO PIS {competencia}"
+  },
+  {
+   "id": "pis_descontado",
+   "historico": "VALOR COMPENSAÇÃO PIS {competencia}"
+  },
+  {
+   "id": "pis_apurada",
+   "historico": "VALOR RECOLHER PIS {competencia}"
+  }
+ ]
+}

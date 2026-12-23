@@ -1,0 +1,45 @@
+﻿Arquivo;Situação;Modelo;Prestador;CNPJ prestador;Número;Emissão;Valor serviço;ISS;ISS retido;Retenções federais;Valor Domínio;Observação
+ginfes.pdf;DIVERGENTE;NFS-e Ginfes (Votuporanga, Rio Preto);FLAMA SERVICOS DIGITAIS LTDA;53.222.555/0001-44;400784;05/06/2026;12,90;0,26;Não;0,00;12,90;número: nota 400784 x Domínio 444076
+nacional_v2_espacado.pdf;DIVERGENTE;DANFSe nacional v2.0;HB INSTALACAO, SEGURANCA E MONITORAMENTO LTDA;14.222.666/0001-07;312;18/08/2026;427,00;10,25;Sim;0,00;427,00;ISS retido: nota 10,25 x Domínio 0,00
+campinas.pdf;NÃO LANÇADA;NFS-e Campinas;BELVAR ASSESSORIA EMPRESARIAL LTDA.;54.222.888/0001-36;44206;;2.870,00;143,50;Não;43,05;;não está na relação do Domínio
+feira_de_santana.pdf;NÃO LANÇADA;NFS-e Feira de Santana (WebISS);F J S DE FARIAS LTDA;40.222.999/0001-38;2026000000015;06/07/2026;182,33;3,65;Não;2,73;;não está na relação do Domínio
+nacional_v1.pdf;NÃO LANÇADA;DANFSe nacional v1.0;KREMERSERVICOSDEMANUTENCAOLTDA;11.222.777/0001-17;132;26/06/2026;626,00;;Não;0,00;;não está na relação do Domínio
+rio_preto.pdf;NÃO LANÇADA;NFS-e São José do Rio Preto;UNIVID SAO JOSE DO RIO PRETO COOPERATIVA DE TRABALHO MEDICO;45.333.111/0001-58;1326128;02/08/2026;18.770,36;;Não;0,00;;não está na relação do Domínio
+votuporanga.pdf;NÃO LANÇADA;NFS-e Votuporanga (SBSG);Melro & Melro Ltda;04.222.333/0001-16;3356;10/07/2026;6.454,10;129,08;Sim;0,00;;o Domínio tem deste fornecedor a nota 3812, que não está na pasta
+DIADEMAS 691.pdf;NÃO CONFERIDA;;;;;;;;;;;PDF sem texto (imagem escaneada): conferir manualmente
+foto 1892.jpeg;NÃO CONFERIDA;;;;;;;;;;;arquivo .jpeg: não é PDF, conferir manualmente
+LEIAME;NÃO CONFERIDA;;;;;;;;;;;arquivo sem extensão: não é PDF, conferir manualmente
+nota.XML;NÃO CONFERIDA;;;;;;;;;;;arquivo .xml: não é PDF, conferir manualmente
+sem modelo.pdf;NÃO CONFERIDA;Genérico;;;42;05/08/2026;150,00;;Não;0,00;;"estrutura sem modelo próprio: lida pelo modelo genérico, confira os valores; CNPJ do prestador não encontrado"
+so tomador.pdf;NÃO CONFERIDA;Genérico;;;;;;;Não;0,00;;"estrutura sem modelo próprio: lida pelo modelo genérico, confira os valores; valor do serviço não encontrado; CNPJ do prestador não encontrado; número da nota não encontrado"
+nacional_v2.pdf;DUPLICADA;DANFSe nacional v2.0;GNVIRTUALSITESESISTEMASWEBSOCIEDADEUNIPESSOALLTDA;07.222.444/0001-10;311;24/08/2026;808,40;;Não;0,00;;mesma nota de Nacional_v2 copia.pdf
+Nacional_v2 copia.pdf;CONFERIDA;DANFSe nacional v2.0;GNVIRTUALSITESESISTEMASWEBSOCIEDADEUNIPESSOALLTDA;07.222.444/0001-10;311;24/08/2026;808,40;;Não;0,00;808,40;
+sao_paulo.pdf;CONFERIDA;NFS-e São Paulo;LUV ENERGY GESTAO EMPRESARIAL LTDA;35.222.111/0001-27;5953;03/08/2026;4.393,04;219,65;Não;270,17;4.393,04;
+mtr.pdf;IGNORADO;;;;;;;;;;;MTR (não é nota)
+perrone 77.pdf;IGNORADO;;;;;;;;;;;nota de outro tomador (11.222.333/0001-81)
+;SEM ARQUIVO;;GALENA E SILVA - AFIACAO DE FERRAMENTAS LTDA;;613;02/08/2026;;;;;6.544,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;GN VIRTUAL SITES E SISTEMAS WEB SOCIEDADE UNIPESSOAL LTDA;;299;20/08/2026;;;;;80,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;MOPE TRANSFORMADORES EIRELI ME;;936;20/08/2026;;;;;2.986,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;DIADEMAS TREINAMENTOS E DESENVOLVIMENTOS EMPRESARIAIS LTDA;;691;17/08/2026;;;;;7.500,00;talvez DIADEMAS 691.pdf (não lido)
+;SEM ARQUIVO;;FIORINO HOTEL LTDA;;6528;17/08/2026;;;;;700,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;MERCADO PAGO INSTITUICAO DE PAGAMENTO LTDA;;160110019;19/08/2026;;;;;802,04;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;EBAZAR.COM.BR. LTDA;;2659821;20/08/2026;;;;;1.390,47;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;EBAZAR.COM.BR. LTDA;;9722504;20/08/2026;;;;;4.667,97;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;V GONCALVES LEAO;;40;12/08/2026;;;;;125,07;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;66.333.000 LEONIDAS OLIVEIRA SILVA;;9;01/08/2026;;;;;565,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;ALIANE COMERCIO E REPRESENTACOES LTDA;;33;04/08/2026;;;;;109,54;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;E ANSELMO DE SOUZA NETO REP COMERCIAL LTDA;;34;12/08/2026;;;;;501,59;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;V.S. DE SOUZA CONSULTORIA;;450;12/08/2026;;;;;75,75;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;J R DOMINGOS & DOMINGOS LTDA;;1;03/08/2026;;;;;333,92;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;IRMAOS PAIVA REPRESENTACOES COMERCIAIS LTDA;;32;06/08/2026;;;;;2.743,82;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;MARCELO SANTANA LOPES -REPRESENTAÇÃO - ME;;4;05/08/2026;;;;;159,49;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;GPX DA INDUSTRIA INDICADORES LTDA;;519;05/08/2026;;;;;3.027,23;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;UMAP.ME TECNOLOGIA S.A.;;4839;05/08/2026;;;;;1.958,28;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;FIORINO HOTEL LTDA;;6184;05/08/2026;;;;;338,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;MELRO & MELRO LTDA;;3812;06/08/2026;;;;;12.221,24;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;GUARIDAS GESTAO EMPRESARIAL LTDA;;124;04/08/2026;;;;;9.588,60;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;LUCIANA DE OLIVEIRA ELIZA 00000000191;;53;03/08/2026;;;;;5.000,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;67.333.555 MARISA BARBOSAS GARCIAS;;5;10/08/2026;;;;;3.500,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;ESTRELADA TECH LTDA;;1892;10/08/2026;;;;;1.400,00;talvez foto 1892.jpeg (não lido)
+;SEM ARQUIVO;;FIORINO HOTEL LTDA;;6468;14/08/2026;;;;;169,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;FLAMA SERVICOS DE TECNOLOGIA LTDA;;168884;12/08/2026;;;;;11,90;na relação do Domínio sem arquivo na pasta

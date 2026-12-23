@@ -1,0 +1,53 @@
+﻿Empresa;CD PRODUTOS LTDA
+C.N.P.J.;12.345.678/0001-90
+Período;01/08/2026 - 31/08/2026
+Balancete;cr_08.pdf
+Mês anterior;cr_07.pdf
+
+Gravidade;Grupo;Conta;Classificação;Valor;Problema;O que conferir
+ERRO;Adiant. fornecedores;20 ADIANTAMENTO FORNECEDOR A;1.1.6.02.00001;700,00;Adiantamento com saldo credor: 700,00C (esperado D);Baixa maior que o adiantamento: conferir se a NF foi lançada em duplicidade.
+ERRO;Bancos e caixa;12 BANCO ITAÚ S/A;1.1.1.02.00002;2.500,00;Saldo credor em banco/caixa: 2.500,00C (esperado D);"Conferir o extrato; saldo negativo (cheque especial/conta garantida) vai para o passivo."
+ERRO;Bancos e caixa;14 TRANSFERENCIAS ENTRE CONTAS;1.1.1.03.00001;1.000,00;Conta transitória não zerou (1.000,00D);Falta a outra perna da transferência (entrada/saída entre contas).
+ERRO;Continuidade;900 ATIVO;1;1.040,00;Saldo anterior 59.150,00D x saldo final do mês anterior 58.110,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;901 ATIVO CIRCULANTE;1.1;1.040,00;Saldo anterior 64.050,00D x saldo final do mês anterior 63.010,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;902 DISPONIBILIDADES;1.1.1;1.040,00;Saldo anterior 53.300,00D x saldo final do mês anterior 52.260,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;904 GRUPO 1.1.1.02;1.1.1.02;1.040,00;Saldo anterior 51.800,00D x saldo final do mês anterior 50.760,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;11 BANCO SICOOB;1.1.1.02.00001;1.000,00;Saldo anterior 50.000,00D x saldo final do mês anterior 49.000,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;112 BANCO ENCERRADO;1.1.1.02.00009;40,00;Conta tinha saldo 40,00C e sumiu do balancete;
+ERRO;Continuidade;916 PASSIVO;2;-990,00;Saldo anterior 153.300,00D x saldo final do mês anterior 154.290,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;917 GRUPO 2.1;2.1;50,00;Saldo anterior 391.853,17C x saldo final do mês anterior 391.903,17C;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;918 GRUPO 2.1.1;2.1.1;50,00;Saldo anterior 252.394,90C x saldo final do mês anterior 252.444,90C;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;919 GRUPO 2.1.1.01;2.1.1.01;50,00;Saldo anterior 252.394,90C x saldo final do mês anterior 252.444,90C;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;52 FORNECEDOR PARADO;2.1.1.01.00003;50,00;Saldo anterior 900,00C x saldo final do mês anterior 950,00C;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;929 GRUPO 2.3;2.3;-1.040,00;Saldo anterior 555.753,17D x saldo final do mês anterior 556.793,17D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;930 GRUPO 2.3.1;2.3.1;-1.040,00;Saldo anterior 555.753,17D x saldo final do mês anterior 556.793,17D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;931 GRUPO 2.3.1.01;2.3.1.01;-1.040,00;Saldo anterior 555.753,17D x saldo final do mês anterior 556.793,17D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;120 LUCROS ACUMULADOS;2.3.1.01.00001;-1.040,00;Saldo anterior 555.753,17D x saldo final do mês anterior 556.793,17D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;939 CUSTOS E DESPESAS;4;-50,00;Saldo anterior 25.550,00D x saldo final do mês anterior 25.600,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;944 DESPESAS OPERACIONAIS;4.2;-50,00;Saldo anterior 14.550,00D x saldo final do mês anterior 14.600,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;945 GRUPO 4.2.1;4.2.1;-50,00;Saldo anterior 14.550,00D x saldo final do mês anterior 14.600,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;948 GRUPO 4.2.1.03;4.2.1.03;-50,00;Saldo anterior 8.800,00D x saldo final do mês anterior 8.850,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;111 CONTA QUE SUMIU;4.2.1.03.00009;50,00;Conta tinha saldo 50,00D e sumiu do balancete;
+ERRO;Cruzamentos;;;-60,00;COFINS s/ venda x COFINS a recolher: 700,00 x 760,00;
+ERRO;Cruzamentos;;;-900,00;Receita RJ x deságios: 1.000,00 x 1.900,00;
+ERRO;Despesas;106 DESPESA ESTORNADA;4.2.1.03.00004;300,00;Despesa com saldo credor: 300,00C (esperado D);Estorno ou lançamento invertido: conferir o razão.
+ERRO;Fornecedores;51 FORNECEDOR DEVEDOR;2.1.1.01.00002;500,00;Fornecedor com saldo devedor: 500,00D (esperado C);Pagamento a maior, em duplicidade, adiantamento não reclassificado ou NF não lançada.
+ERRO;Fornecedores RJ;62 CREDOR RJ DEVEDOR;2.2.3.04.00004;200,00;Credor da RJ com saldo devedor: 200,00D (esperado C);Pagamento/deságio maior que a dívida: conferir parcela e deságio.
+ATENÇÃO;;42 (-) PROVISÃO PARA PERDAS;1.2.3.03.00001;150,00;Conta redutora com natureza invertida: 150,00D (esperado C);Conferir o razão da conta.
+ATENÇÃO;;120 LUCROS ACUMULADOS;2.3.1.01.00001;617.649,18;Natureza invertida: 617.649,18D (esperado C);Conferir o razão da conta.
+ATENÇÃO;Deduções de vendas;83 COFINS S/ VENDAS;3.1.1.02.00001;14.700,00;Natureza invertida: 14.700,00D (esperado C);Conferir o razão da conta.
+ATENÇÃO;Deduções de vendas;81 ICMS S/ VENDAS;3.1.1.02.00003;37.800,00;Natureza invertida: 37.800,00D (esperado C);Conferir o razão da conta.
+ATENÇÃO;Deduções de vendas;82 PIS S/ VENDAS;3.1.1.02.00004;3.165,00;Natureza invertida: 3.165,00D (esperado C);Conferir o razão da conta.
+ATENÇÃO;Deduções de vendas;84 DEVOLUÇÕES DE VENDAS;3.1.1.02.00005;9.000,00;Natureza invertida: 9.000,00D (esperado C);Conferir o razão da conta.
+ATENÇÃO;Deduções de vendas;84 DEVOLUÇÕES DE VENDAS;3.1.1.02.00005;9.000,00;Conta com valor nos meses anteriores e sem lançamento neste mês;Despesa recorrente esquecida ou lançada em outra conta?
+ATENÇÃO;Despesas;101 PRO-LABORE;4.2.1.01.00052;5.000,00;Variação +100%: mês 5.000,00 x mês anterior 2.500,00;Conferir o razão: lançamento em duplicidade, competência errada ou classificação.
+ATENÇÃO;Despesas;103 ENERGIA ELÉTRICA;4.2.1.03.00001;5.000,00;Variação +100%: mês 5.000,00 x mês anterior 2.500,00;Conferir o razão: lançamento em duplicidade, competência errada ou classificação.
+ATENÇÃO;Despesas;104 ALUGUEL;4.2.1.03.00002;3.000,00;Variação +100%: mês 3.000,00 x mês anterior 1.500,00;Conferir o razão: lançamento em duplicidade, competência errada ou classificação.
+ATENÇÃO;Despesas;105 DESPESA NOVA;4.2.1.03.00003;1.500,00;Variação nova: mês 1.500,00 x mês anterior 0,00;Conferir o razão: lançamento em duplicidade, competência errada ou classificação.
+ATENÇÃO;Despesas;108 TELEFONE;4.2.1.03.00006;600,00;Conta com valor nos meses anteriores e sem lançamento neste mês;Despesa recorrente esquecida ou lançada em outra conta?
+ATENÇÃO;Despesas;109 MATERIAL DE ESCRITÓRIO;4.2.1.03.00007;2.400,00;Variação +100%: mês 2.400,00 x mês anterior 1.200,00;Conferir o razão: lançamento em duplicidade, competência errada ou classificação.
+INFO;Adiant. fornecedores;21 ADIANT. FORNECEDOR PARADO;1.1.6.02.00002;450,00;Saldo parado (450,00D), sem débito nem crédito no mês;Sem movimento no mês: pendência antiga? Conferir o razão / pedir posição ao fornecedor.
+INFO;Bancos e caixa;13 BANCO PARADO;1.1.1.02.00003;800,00;Saldo parado (800,00D), sem débito nem crédito no mês;Confirmar no extrato se o saldo existe e se a conta ainda está ativa.
+INFO;Despesas;107 DESPESA COM ESTORNO;4.2.1.03.00005;300,00;Crédito de 300,00 em conta de despesa/custo no mês;Estorno ou reclassificação: conferir se a contrapartida está certa.
+INFO;Fornecedores;52 FORNECEDOR PARADO;2.1.1.01.00003;900,00;Saldo parado (900,00C), sem débito nem crédito no mês;Sem movimento no mês: pendência antiga? Conferir o razão / pedir posição ao fornecedor.
+INFO;Fornecedores;53 FORNECEDOR PIS/COFINS 02110001200433147532402;2.1.1.01.00004;248.394,90;Saldo parado (248.394,90C), sem débito nem crédito no mês;Sem movimento no mês: pendência antiga? Conferir o razão / pedir posição ao fornecedor.

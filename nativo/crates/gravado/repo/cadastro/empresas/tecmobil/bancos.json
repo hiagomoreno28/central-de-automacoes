@@ -1,0 +1,20 @@
+[
+ {
+  "id": "itau",
+  "banco": "ITAÚ",
+  "conta": "0500000588",
+  "contabil": "11",
+  "extrato": "ofx",
+  "arquivo": "*\\Itau*.ofx",
+  "_obs": "Extrato em OFX na pasta FINANCEIRO (até 05/2026, EXTRATOS). Conta contábil 11 conferida nos TXT de importação (Pagamentos e Recebimentos - ITAU). Testado com o razão de 07/2026: a diferença ficou em 441,82 todos os dias (vem de antes de julho), sem divergência nova no mês."
+ },
+ {
+  "id": "santander",
+  "banco": "SANTANDER",
+  "conta": "0650000001626",
+  "contabil": "566336",
+  "extrato": "ofx",
+  "arquivo": "*\\Santander*.ofx",
+  "_obs": "Conta contábil 566336 conferida nos TXT de importação (Pagamentos e Recebimentos - SANTANDER)."
+ }
+]

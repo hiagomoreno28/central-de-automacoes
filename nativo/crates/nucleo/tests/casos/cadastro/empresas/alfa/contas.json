@@ -1,0 +1,21 @@
+{
+ "_obs": "comentário",
+ "pis_recolher": {"matriz": "81", "loja": {"codigo": "82", "classificacao": "2.1.4"}},
+ "pis_sobre_vendas": {"codigo": "2241", "classificacao": "3.1.1", "nome": "PIS S/ VENDAS"},
+ "cofins_recuperar": 116,
+ "cofins_sobre_compras": "",
+ "cofins_sobre_vendas": "3195",
+ "cofins_recolher": "90",
+ "icms_recuperar": {"matriz": "300", "loja": "301"},
+ "icms_sobre_compras": "302",
+ "icms_recolher": "303",
+ "icms_sobre_vendas": {"classificacao": "3.1.9"},
+ "ipi_recuperar": "310",
+ "estoque": {"matriz": "500", "loja": "501"},
+ "estoque_inicial": "502",
+ "estoque_final": "503",
+ "estoque_inicial_extra": "504",
+ "juros_rj": "161",
+ "salarios_pagar": {"nome": "SALÁRIOS DA ALFA"},
+ "papel_inventado": "1"
+}

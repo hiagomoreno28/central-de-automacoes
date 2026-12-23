@@ -1,0 +1,188 @@
+{
+ "_obs": "Vendas em cartão × recebimento no banco (só na Central nativa). 'arquivo': padrões do nome do relatório de vendas/recebimentos em cartão na pasta do mês (AAAA\\MM-AAAA e subpastas); todos os que casarem são lidos. 'modelos': como ler cada relatório (o do sistema da loja ou o da adquirente): 'assinatura' são textos que aparecem antes do cabeçalho (sem acento, sem diferenciar maiúsculas) e 'colunas' os títulos aceitos para cada campo (igual ao título, sem acento): data (dia do crédito no banco), bandeira, bruto, taxa, liquido e conta (conta de destino; sem ela, vale para todos os bancos). Precisa de data, bandeira e líquido ou bruto. 'grupos': bandeiras do relatório que caem juntas num histórico do extrato ('relatorio': nomes da bandeira; 'extrato': começo do histórico no extrato, vale o mais comprido). Bandeira fora dos grupos aparece em 'Fora da conferência'. 'dias_troca': diferença que volta em até tantos dias é data trocada, não divergência. 'contas_razao' (códigos do Domínio, da empresa) e 'nomes_razao' (trechos do nome): contas de cartão a receber no razão do mês, para apontar saldo parado.",
+ "arquivo": [
+  "*RECEBIDO*CART*",
+  "*VENDAS*CART*",
+  "*RECEB*ADQUIR*",
+  "*ZOOP*",
+  "*CIELO*",
+  "*REDE*VENDAS*",
+  "*GETNET*",
+  "*PAGSEGURO*"
+ ],
+ "modelos": [
+  {
+   "id": "rp_one_baixadas",
+   "nome": "RP One: Contas a Receber Baixadas",
+   "assinatura": [
+    "contas a receber baixadas"
+   ],
+   "colunas": {
+    "data": [
+     "baixa"
+    ],
+    "bandeira": [
+     "descricao conta"
+    ],
+    "bruto": [
+     "valor"
+    ],
+    "taxa": [
+     "taxa adm."
+    ],
+    "liquido": [
+     "liquido"
+    ],
+    "conta": [
+     "descricao cta baixa"
+    ]
+   }
+  },
+  {
+   "id": "adquirente",
+   "nome": "Relatório da adquirente (Stone, ZOOP, Cielo, Rede...)",
+   "assinatura": [],
+   "colunas": {
+    "data": [
+     "data de pagamento",
+     "data do pagamento",
+     "data do recebimento",
+     "data de recebimento",
+     "data prevista de pagamento",
+     "pagamento",
+     "recebimento",
+     "data"
+    ],
+    "bandeira": [
+     "bandeira",
+     "produto",
+     "bandeira/produto"
+    ],
+    "bruto": [
+     "valor bruto",
+     "valor da venda",
+     "valor bruto da parcela"
+    ],
+    "taxa": [
+     "valor da taxa",
+     "taxa",
+     "mdr",
+     "desconto",
+     "valor descontado"
+    ],
+    "liquido": [
+     "valor liquido",
+     "valor liquido da parcela",
+     "liquido",
+     "valor a receber"
+    ],
+    "conta": [
+     "conta",
+     "domicilio bancario",
+     "conta de recebimento"
+    ]
+   }
+  }
+ ],
+ "grupos": [
+  {
+   "id": "visa_credito",
+   "nome": "Visa crédito",
+   "relatorio": [
+    "visa credito"
+   ],
+   "extrato": [
+    "cr compras visa"
+   ]
+  },
+  {
+   "id": "visa_debito",
+   "nome": "Visa débito",
+   "relatorio": [
+    "visa eletron debito",
+    "visa electron debito",
+    "visa debito",
+    "visa electron"
+   ],
+   "extrato": [
+    "cr compras visa electron"
+   ]
+  },
+  {
+   "id": "master_credito",
+   "nome": "Mastercard crédito",
+   "relatorio": [
+    "mastercard credito",
+    "master credito",
+    "mastercard"
+   ],
+   "extrato": [
+    "cr compras mastercard"
+   ]
+  },
+  {
+   "id": "master_debito",
+   "nome": "Mastercard débito (Maestro)",
+   "relatorio": [
+    "maestro debito",
+    "maestro",
+    "mastercard debito"
+   ],
+   "extrato": [
+    "cr compras maestro"
+   ]
+  },
+  {
+   "id": "outras_debito",
+   "nome": "Outras bandeiras débito",
+   "relatorio": [
+    "elo debito"
+   ],
+   "extrato": [
+    "cr compras deb outras bandeiras"
+   ]
+  },
+  {
+   "id": "outras_credito",
+   "nome": "Outras bandeiras crédito",
+   "relatorio": [
+    "elo credito",
+    "american",
+    "amex",
+    "hipercard",
+    "hiper",
+    "cabal - alimentacao",
+    "cabal credito"
+   ],
+   "extrato": [
+    "cr compras cre outras bandeiras"
+   ]
+  },
+  {
+   "id": "cabal_debito",
+   "nome": "Cabal débito",
+   "relatorio": [
+    "cabal debito"
+   ],
+   "extrato": [
+    "cr compras cabal debito"
+   ]
+  }
+ ],
+ "dias_troca": 3,
+ "nomes_razao": [
+  "cartao",
+  "cartoes",
+  "zoop",
+  "stone",
+  "cielo",
+  "getnet",
+  "pagseguro",
+  "adquirente",
+  "visa",
+  "mastercard",
+  "maestro",
+  "elo credito",
+  "elo debito"
+ ]
+}

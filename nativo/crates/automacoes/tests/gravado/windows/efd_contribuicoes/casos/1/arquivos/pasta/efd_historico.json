@@ -1,0 +1,21 @@
+{
+ "Cd Produtos": {
+  "09/2026": {
+   "pis_credito": 10000.0,
+   "pis_apurada": 12345.67,
+   "pis_descontado": 10000.0,
+   "pis_deducoes": 0.0,
+   "pis_recolher": 2345.67,
+   "pis_saldo": 0.0,
+   "cofins_credito": 46060.61,
+   "cofins_apurada": 56864.62,
+   "cofins_descontado": 46060.61,
+   "cofins_deducoes": 0.0,
+   "cofins_recolher": 10804.01,
+   "cofins_saldo": 0.0,
+   "arquivo": "RECIBO EFD 09-2026.pdf",
+   "txt": "clientes\\cr\\2026\\09-2026\\IMPORTAÇÃO\\202 - EFD Contribuições - 202609.txt",
+   "gerado_em": "26/10/2026 10:00"
+  }
+ }
+}

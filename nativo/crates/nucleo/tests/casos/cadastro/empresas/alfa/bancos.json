@@ -1,0 +1,6 @@
+[
+ {"banco": "SICOOB", "conta": "95.678-9", "contabil": "{banco_sicoob}", "arquivo": "*.xlsx", "extrato": "excel"},
+ {"banco": "ITAÚ", "contabil": "11"},
+ "texto que não é banco",
+ {"conta": "1", "arquivo": "x", "contabil": "{juros_rj}"}
+]

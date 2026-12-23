@@ -1,0 +1,5 @@
+* text=auto
+*.ps1 text eol=crlf
+*.png binary
+# gravação dos testes de paridade (crate gravado): os bytes como o Python gravou, sem trocar o fim de linha
+nativo/crates/*/tests/gravado/** -text

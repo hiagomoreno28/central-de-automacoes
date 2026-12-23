@@ -1,0 +1,49 @@
+{
+ "Cd Produtos": {
+  "09/2026": {
+   "recolher": 61000.0,
+   "saldo_credor": 2999.75,
+   "lancamentos": 10,
+   "estabelecimentos": {
+    "MATRIZ": {
+     "debitos": 100000.0,
+     "creditos": 60000.0,
+     "estorno_cred": 1000.0,
+     "compensado": 59000.0,
+     "recolher": 41000.0,
+     "saldo_transp": 0.0,
+     "arquivo": "ICMS MATRIZ 09-2026.pdf"
+    },
+    "DILOJA": {
+     "debitos": 20000.5,
+     "creditos": 15000.25,
+     "estorno_cred": 0.0,
+     "compensado": 20000.5,
+     "recolher": 0.0,
+     "saldo_transp": 2999.75,
+     "arquivo": "ICMS DILOJA 09-2026.pdf"
+    },
+    "AGROLAR": {
+     "debitos": 50000.0,
+     "creditos": 30000.0,
+     "estorno_cred": 0.0,
+     "compensado": 30000.0,
+     "recolher": 20000.0,
+     "saldo_transp": 0.0,
+     "arquivo": "EFD AGROLAR 09-2026.pdf"
+    },
+    "ELETRO": {
+     "debitos": 0.0,
+     "creditos": 0.0,
+     "estorno_cred": 0.0,
+     "compensado": 0.0,
+     "recolher": 0.0,
+     "saldo_transp": 0.0,
+     "arquivo": "EFD ELETRO 09-2026.pdf"
+    }
+   },
+   "txt": "clientes/cr/2026/09-2026\\IMPORTAÇÃO\\202 - EFD ICMS - 202609.txt",
+   "gerado_em": "26/10/2026 10:00"
+  }
+ }
+}

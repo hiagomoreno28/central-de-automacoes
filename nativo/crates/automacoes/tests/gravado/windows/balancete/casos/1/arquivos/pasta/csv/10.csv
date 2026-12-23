@@ -1,0 +1,27 @@
+﻿Empresa;TECMOBIL INDUSTRIA LTDA
+C.N.P.J.;12.345.678/0001-90
+Período;01/07/2026 - 31/07/2026
+Balancete;tecmobil_07.pdf
+
+Gravidade;Grupo;Conta;Classificação;Valor;Problema;O que conferir
+ERRO;Bancos e caixa;202 BANCO ITAU;1.1.01.02.00002;500,00;Saldo credor em banco/caixa: 500,00C (esperado D);"Conferir o extrato; saldo negativo (cheque especial/conta garantida) vai para o passivo."
+ERRO;Despesas;212 DESPESA CREDORA;5.7.01.01.00002;300,00;Despesa com saldo credor: 300,00C (esperado D);Estorno ou lançamento invertido: conferir o razão.
+ATENÇÃO;;299 LUCROS ACUMULADOS;2.3.01.01.00001;6.650,00;Natureza invertida: 6.650,00D (esperado C);Conferir o razão da conta.
+ATENÇÃO;Cruzamentos;;;;Estoque final x estoque do ativo: conta 5.3.09 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;Estoque inicial x estoque anterior: conta 5.3.08 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;ICMS s/ venda x ICMS a recolher: conta 4.1.03.05.00002 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;ICMS s/ compra x ICMS a recuperar: conta 5.3.01.01.00010 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;PIS s/ venda x PIS a recolher: conta 4.1.03.05.00004 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;COFINS s/ venda x COFINS a recolher: conta 4.1.03.05.00005 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;Depreciação x depreciação acumulada: conta 5.3.03.11 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;Pró-labore x pró-labore a pagar: conta 5.3.01.03.00002 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;IPI s/ venda x IPI a recolher: conta 4.1.03.05.00001 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;IPI s/ compra x IPI a recuperar: conta 5.3.01.01.00011 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;Amortização x amortização acumulada: conta 5.7.03.09.00002 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;Crédito de PIS x PIS a recuperar: conta 5.3.01.01.00012 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;Crédito de COFINS x COFINS a recuperar: conta 5.3.01.01.00013 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Deduções de vendas;208 ICMS SOBRE VENDAS;4.1.03.01.00001;2.000,00;Natureza invertida: 2.000,00D (esperado C);Conferir o razão da conta.
+
+Banco;Saldo contábil;Extrato;Diferença
+201 CAIXA;550,00D;550,00;0,00
+202 BANCO ITAU;500,00C;-500,00;0,00

@@ -1,0 +1,776 @@
+{
+ "_obs": "Modelos de leitura da Conferência de Serviços Tomados, para todas as empresas. 'notas': um modelo por estrutura de NFS-e, o primeiro cuja 'assinatura' (textos fixos, comparados sem espaço e sem acento) aparece na nota é usado; sem nenhum, o 'generico'. 'prestador': rótulos do bloco do prestador (CNPJ e nome logo depois). 'quadros': [rótulo da linha, [campo de cada valor da linha de baixo; null pula]]. 'rotulos': {campo: regex, grupo 1 = valor}. 'linhas': regex na linha depois de 'apos', um campo por grupo. 'marcas': {campo: regex}, verdadeiro se achar. 'aviso': texto posto na nota. {DINHEIRO} = valor em reais. Campos: numero, emissao, competencia, prestador_nome, valor_servico, deducoes, base_iss, aliquota, iss, iss_retido (Sim/Não), iss_retido_valor (valor > 0 = retido), irrf, inss, pis, cofins, csll, csrf, valor_liquido. 'nao_servico': [texto, motivo] dos documentos que não são NFS-e (IGNORADO). 'relacoes': modelos do relatório do Domínio, ver o _obs dele.",
+ "notas": [
+  {
+   "nome": "DANFSe nacional v2.0",
+   "assinatura": [
+    "DANFSe v2.0"
+   ],
+   "prestador": [
+    "PRESTADOR / FORNECEDOR",
+    "EMITENTE DA NFS-e"
+   ],
+   "quadros": [
+    [
+     "BC ISSQN Alíquota Aplicada Retenção do ISSQN",
+     [
+      "base_iss",
+      "aliquota",
+      "iss_retido",
+      "iss"
+     ]
+    ],
+    [
+     "IRRF Contribuição Previdenciária - Retida Contribuições Sociais - Retidas",
+     [
+      "irrf",
+      "inss",
+      "csrf"
+     ]
+    ],
+    [
+     "VALOR TOTAL DA NFS-e",
+     [
+      "valor_servico"
+     ]
+    ],
+    [
+     "Total das Retenções (ISSQN / Federais)",
+     [
+      null,
+      "valor_liquido"
+     ]
+    ]
+   ],
+   "linhas": [
+    {
+     "apos": "Número da NFS-e Competência da NFS-e",
+     "regex": "^\\s*(\\d+)\\s+(\\d{2}/\\d{2}/\\d{4})\\s+(\\d{2}/\\d{2}/\\d{4})",
+     "campos": [
+      "numero",
+      "competencia",
+      "emissao"
+     ]
+    }
+   ]
+  },
+  {
+   "nome": "DANFSe nacional v1.0",
+   "assinatura": [
+    "DANFSe v1.0",
+    "Documento Auxiliar da NFS-e"
+   ],
+   "prestador": [
+    "EMITENTE DA NFS-e"
+   ],
+   "quadros": [
+    [
+     "Valor do Serviço Desconto Incondicion",
+     [
+      "valor_servico"
+     ]
+    ],
+    [
+     "BC ISSQN Alíquota Aplicada Retenção do ISSQN",
+     [
+      "base_iss",
+      "aliquota",
+      "iss_retido",
+      "iss"
+     ]
+    ],
+    [
+     "IRRF Contribuição Previdenciária - Retida Contribuições Sociais - Retidas",
+     [
+      "irrf",
+      "inss",
+      "csrf"
+     ]
+    ],
+    [
+     "Total das Retenções Federais PIS/COFINS - Débito Apur. Própria Valor Líquido",
+     [
+      null,
+      null,
+      "valor_liquido"
+     ]
+    ],
+    [
+     "TOTAL TRIBUTAÇÃO FEDERAL PIS/COFINS Retidos Valor Líquido",
+     [
+      null,
+      null,
+      "valor_liquido"
+     ]
+    ]
+   ],
+   "linhas": [
+    {
+     "apos": "Número da NFS-e Competência da NFS-e",
+     "regex": "^\\s*(\\d+)\\s+(\\d{2}/\\d{2}/\\d{4})\\s+(\\d{2}/\\d{2}/\\d{4})",
+     "campos": [
+      "numero",
+      "competencia",
+      "emissao"
+     ]
+    }
+   ]
+  },
+  {
+   "nome": "NFS-e São Paulo",
+   "assinatura": [
+    "PREFEITURA DO MUNICÍPIO DE SÃO PAULO",
+    "NOTA FISCAL ELETRÔNICA DE SERVIÇOS"
+   ],
+   "prestador": [
+    "PRESTADOR DE SERVIÇOS"
+   ],
+   "quadros": [
+    [
+     "Número da Nota",
+     [
+      "numero"
+     ]
+    ],
+    [
+     "Contribuição Previdenciária - Retida (R$) IRRF (R$) COFINS (R$) PIS/PASEP (R$)",
+     [
+      "inss",
+      "irrf",
+      "cofins",
+      "pis"
+     ]
+    ],
+    [
+     "Contribuições Sociais - Retidas (R$) Descrição",
+     [
+      "csrf"
+     ]
+    ],
+    [
+     "Valor Total das Deduções (R$) Base de Cálculo (R$) Alíquota (%) Valor do ISS (R$)",
+     [
+      "deducoes",
+      "base_iss",
+      "aliquota",
+      "iss"
+     ]
+    ]
+   ],
+   "rotulos": {
+    "numero": "N[úu]mero\\s*da\\s*Nota\\s*\\n.*?\\n?\\s*(\\d{5,})\\s*$",
+    "emissao": "Data\\s*e\\s*Hora\\s*de\\s*Emiss[ãa]o\\s*\\n\\s*(\\d{2}/\\d{2}/\\d{4})",
+    "valor_servico": "VALOR\\s*TOTAL\\s*DO\\s*SERVI[ÇC]O\\s*=\\s*{DINHEIRO}",
+    "valor_liquido": "Valor\\s*L[ií]quido\\s*{DINHEIRO}"
+   },
+   "marcas": {
+    "iss_retido": "ISS\\s*(?:retido|a\\s*ser\\s*retido)\\s*pelo\\s*tomador|Reten[çc][ãa]o\\s*de\\s*ISS"
+   }
+  },
+  {
+   "nome": "NFS-e São José do Rio Preto",
+   "assinatura": [
+    "MUNICÍPIO DE SÃO JOSÉ DO RIO PRETO",
+    "NOTA FISCAL DE SERVIÇO ELETRÔNICA"
+   ],
+   "prestador": [
+    "Prestador de Serviço"
+   ],
+   "quadros": [
+    [
+     "PIS Tipo PIS COFINS Tipo COFINS INSS IR CSLL",
+     [
+      "pis",
+      "cofins",
+      "inss",
+      "irrf",
+      "csll"
+     ]
+    ]
+   ],
+   "rotulos": {
+    "numero": "NFS-e\\s*\\n\\s*(\\d+)\\s*$",
+    "emissao": "Emiss[ãa]o da NFS-e\\s*\\n\\s*(\\d{2}/\\d{2}/\\d{4})",
+    "competencia": "Compet[êe]ncia\\s+(\\d{2}/\\d{4})",
+    "valor_servico": "Valor do Servi[çc]o\\s+{DINHEIRO}",
+    "base_iss": "Base de C[áa]lculo\\s+{DINHEIRO}",
+    "aliquota": "Al[íi]quota\\s+{DINHEIRO}",
+    "iss": "^Compet[êe]ncia.*ISSQN\\s+{DINHEIRO}",
+    "valor_liquido": "Valor L[íi]quido\\s+{DINHEIRO}"
+   },
+   "marcas": {
+    "iss_retido": "ISSQN a Reter\\s*\\(\\s*X\\s*\\)\\s*Sim"
+   }
+  },
+  {
+   "nome": "NFS-e Ginfes (Votuporanga, Rio Preto)",
+   "assinatura": [
+    "Número NFS-e",
+    "RETENÇÕES FEDERAIS",
+    "Valor Serviço Desc. Cond."
+   ],
+   "prestador": [
+    "PRESTADOR DE SERVIÇOS"
+   ],
+   "quadros": [
+    [
+     "Valor Serviço Desc. Cond. Desc. Incond. Deduções Base de Cálculo",
+     [
+      "valor_servico",
+      null,
+      null,
+      "deducoes",
+      "base_iss",
+      "aliquota",
+      "iss",
+      "iss_retido_valor",
+      "valor_liquido",
+      "iss_retido"
+     ]
+    ],
+    [
+     "INSS Retido IRRF Retido PIS/COFINS/CSLL Retidos",
+     [
+      "inss",
+      "irrf",
+      "csrf"
+     ]
+    ]
+   ],
+   "rotulos": {
+    "numero": "N[úu]mero NFS-e\\s*\\n.*\\n\\s*(\\d+)\\s*$",
+    "emissao": "Data e Hora de Emiss[ãa]o\\s*\\n\\s*(\\d{2}/\\d{2}/\\d{4})",
+    "competencia": "Compet[êe]ncia:\\s*(\\d{2}/\\d{2}/\\d{4})"
+   }
+  },
+  {
+   "nome": "NFS-e Votuporanga (SBSG)",
+   "assinatura": [
+    "PREFEITURA MUNICIPAL DE",
+    "Detalhamento de Valores - Prestador dos Serviços"
+   ],
+   "prestador": [
+    "PRESTADOR DE SERVIÇOS"
+   ],
+   "quadros": [
+    [
+     "PIS (R$) COFINS (R$) IMPOSTO DE RENDA (R$) INSS (R$) CSLL (R$)",
+     [
+      "pis",
+      "cofins",
+      "irrf",
+      "inss",
+      "csll"
+     ]
+    ],
+    [
+     "Competência Número do RPS",
+     [
+      "competencia"
+     ]
+    ]
+   ],
+   "rotulos": {
+    "numero": "N[úu]mero da Nota\\s*\\n.*\\n\\s*([\\d.]+)\\s*$",
+    "emissao": "Data e Hora da Emiss[ãa]o\\s*\\n\\s*(\\d{2}/\\d{2}/\\d{4})",
+    "competencia": "^\\s*(\\d{2}/\\d{4})\\s",
+    "valor_servico": "Valor dos Servi[çc]os\\s+{DINHEIRO}",
+    "base_iss": "Base de C[áa]lculo\\s+{DINHEIRO}",
+    "aliquota": "Al[íi]quota \\(%\\)\\s+{DINHEIRO}",
+    "iss": "\\(=\\) Valor ISS\\s+{DINHEIRO}",
+    "iss_retido": "ISS a reter:\\s*(Sim|N[ãa]o)",
+    "valor_liquido": "\\(=\\) Valor L[íi]quido\\s+{DINHEIRO}"
+   }
+  },
+  {
+   "nome": "NFS-e Ribeirão Preto (antiga)",
+   "assinatura": [
+    "Prefeitura de Ribeirão Preto"
+   ],
+   "prestador": [
+    "Prestador de Serviços"
+   ],
+   "quadros": [
+    [
+     "PIS COFINS INSS IRRF",
+     [
+      "pis",
+      "cofins",
+      "inss",
+      "irrf"
+     ]
+    ],
+    [
+     "CSLL ISS Retido Outras Retenções",
+     [
+      "csll",
+      "iss_retido"
+     ]
+    ],
+    [
+     "Valor Total dos Serviços Total ISSQN",
+     [
+      "valor_servico",
+      "iss",
+      "aliquota",
+      "valor_liquido"
+     ]
+    ]
+   ],
+   "rotulos": {
+    "numero": "Prefeitura de Ribeir[ãa]o Preto\\s+(\\d+)\\s*$",
+    "emissao": "Data\\s*de\\s*emiss[ãa]o\\s*\\n\\s*(\\d{2}/\\d{2}/\\d{4})"
+   }
+  },
+  {
+   "nome": "NFS-e Ribeirão Preto (ISSNet)",
+   "assinatura": [
+    "Prefeitura Municipal de Ribeirão Preto",
+    "Detalhamento dos Tributos"
+   ],
+   "prestador": [
+    "Dados do Prestador de Serviço",
+    "Inscrição Municipal"
+   ],
+   "quadros": [
+    [
+     "Vl. Total dos Serviços Desconto Incondicionado Deduções",
+     [
+      "valor_servico",
+      null,
+      "deducoes",
+      "base_iss",
+      "iss",
+      "iss_retido"
+     ]
+    ],
+    [
+     "PIS COFINS INSS IRRF CSLL Outras Retenções Vl. ISSQN Retido Vl. Líquido",
+     [
+      "pis",
+      "cofins",
+      "inss",
+      "irrf",
+      "csll",
+      null,
+      null,
+      "valor_liquido"
+     ]
+    ]
+   ],
+   "rotulos": {
+    "numero": "N[úu]mero da Nota Fiscal\\s*\\n\\s*(\\d+)",
+    "emissao": "Data de Gera[çc][ãa]o da NFS-e\\s*\\n\\s*(\\d{2}/\\d{2}/\\d{4})",
+    "competencia": "Data de Compet[êe]ncia\\s*\\n.*\\n?\\s*(\\d{2}/\\d{2}/\\d{4})",
+    "aliquota": "\\.\\.\\.\\s*(\\d+,\\d{2})\\s",
+    "prestador_nome": "Data de Gera[çc][ãa]o da NFS-e\\s*\\n.*\\n\\s*(.+)"
+   }
+  },
+  {
+   "nome": "NFS-e Campinas",
+   "assinatura": [
+    "NFSe Campinas"
+   ],
+   "prestador": [
+    "EMITENTE PRESTADOR DO SERVIÇO"
+   ],
+   "quadros": [
+    [
+     "Data e Hora de Emissão Competência Número / Série",
+     [
+      "emissao"
+     ]
+    ],
+    [
+     "Valor total da NFSe (R$) Total das deduções (R$)",
+     [
+      "valor_servico",
+      "deducoes",
+      null,
+      "base_iss",
+      "aliquota",
+      "iss"
+     ]
+    ],
+    [
+     "ISSQN (R$) IRRF (R$) PIS (R$) COFINS (R$) INSS (R$) CSLL (R$)",
+     [
+      "iss_retido_valor",
+      "irrf",
+      "pis",
+      "cofins",
+      "inss",
+      "csll"
+     ]
+    ],
+    [
+     "Valor Líquido da NFSe Campinas",
+     [
+      null,
+      null,
+      null,
+      "valor_liquido"
+     ]
+    ]
+   ],
+   "rotulos": {
+    "numero": "^\\s*\\d{2}/\\d{2}/\\d{4}\\s+[\\d:]+\\s+\\d{2}/\\d{4}\\s+(\\d+)",
+    "competencia": "^\\s*\\d{2}/\\d{2}/\\d{4}\\s+[\\d:]+\\s+(\\d{2}/\\d{4})"
+   }
+  },
+  {
+   "nome": "NFS-e Trindade (Centi)",
+   "assinatura": [
+    "PREFEITURA MUNICIPAL DE TRINDADE"
+   ],
+   "prestador": [
+    "PRESTADOR DE SERVIÇOS"
+   ],
+   "quadros": [
+    [
+     "PIS COFINS INSS IR CSLL",
+     []
+    ],
+    [
+     "RETENÇÕES FEDERAIS",
+     [
+      "pis",
+      "cofins",
+      "inss",
+      "irrf",
+      "csll"
+     ]
+    ]
+   ],
+   "rotulos": {
+    "numero": "N[úu]mero da Nota\\s*\\n\\s*(\\d+)",
+    "emissao": "Data e Hora de Emiss[ãa]o\\s*\\n.*?(\\d{2}/\\d{2}/\\d{4})",
+    "valor_servico": "Valor\\s*dos\\s*Servi[çc]os\\s+{DINHEIRO}",
+    "base_iss": "\\(=\\) Base de C[áa]lculo\\s+{DINHEIRO}",
+    "aliquota": "Al[íi]quota %\\s+{DINHEIRO}",
+    "iss": "Valor do Imposto \\(ISS\\)\\s+{DINHEIRO}",
+    "iss_retido_valor": "ISS Retido pelo Tomador\\s+{DINHEIRO}",
+    "valor_liquido": "\\(=\\) Valor L[íi]quido\\s+{DINHEIRO}"
+   }
+  },
+  {
+   "nome": "NFS-e Mirassol (Cidade360)",
+   "assinatura": [
+    "mirassol.cidade360"
+   ],
+   "prestador": [
+    "Número da NFS-e",
+    "CNPJ / CPF Inscrição Estadual"
+   ],
+   "quadros": [
+    [
+     "Base Cálculo ISSQN Próprio Valor do ISSQN Próprio Base Cálculo ISSQN Retido Valor do ISSQN Retido",
+     [
+      "base_iss",
+      "iss",
+      null,
+      "iss_retido_valor"
+     ]
+    ],
+    [
+     "Descrição Contrib. Sociais – Retidas Contribuições Sociais – Retidas",
+     [
+      null,
+      "csrf"
+     ]
+    ]
+   ],
+   "rotulos": {
+    "numero": "N[úu]mero da NFS-e\\s*\\n\\s*(\\d+)",
+    "emissao": "Dt\\. de Emiss[ãa]o.*\\n(?:.*\\n){0,4}?.*?(\\d{2}/\\d{2}/\\d{4})\\s+Exig",
+    "competencia": "Compet[êe]ncia:\\s*(\\d{2}/\\d{2}/\\d{4})",
+    "valor_servico": "Valor Total da NFS-e\\s+{DINHEIRO}",
+    "valor_liquido": "Valor L[íi]quido da NFS-e\\s+{DINHEIRO}"
+   }
+  },
+  {
+   "nome": "NFS-e Feira de Santana (WebISS)",
+   "assinatura": [
+    "MUNICÍPIO DE FEIRA DE SANTANA"
+   ],
+   "prestador": [
+    "PRESTADOR DE SERVIÇOS"
+   ],
+   "quadros": [
+    [
+     "Emissão (Horário de Brasília) Período de Competência",
+     [
+      "emissao"
+     ]
+    ],
+    [
+     "PIS (R$) COFINS (R$) INSS (R$) IR (R$) CSLL (R$)",
+     [
+      "pis",
+      "cofins",
+      "inss",
+      "irrf",
+      "csll"
+     ]
+    ],
+    [
+     "Deduções (R$) Desc. Cond. (R$) Desc. Incond. (R$) Base de Cálculo ISS",
+     [
+      "deducoes",
+      null,
+      null,
+      "base_iss",
+      "aliquota"
+     ]
+    ],
+    [
+     "Valor dos Serviços (R$) ISS (R$) ISS Retido (R$) Valor Líquido",
+     [
+      "valor_servico",
+      "iss",
+      "iss_retido_valor",
+      "valor_liquido"
+     ]
+    ]
+   ],
+   "rotulos": {
+    "emissao": "Per[íi]odo de Compet[êe]ncia.*\\n\\s*(\\d{2}/\\d{2}/\\d{4})",
+    "competencia": "Per[íi]odo de Compet[êe]ncia.*\\n\\s*\\S+\\s+\\S+\\s+(\\d{2}/\\d{4})"
+   }
+  },
+  {
+   "nome": "NFS-e Ubá",
+   "assinatura": [
+    "PREFEITURA MUNICIPAL DE UBÁ"
+   ],
+   "prestador": [
+    "PRESTADOR DE SERVIÇOS"
+   ],
+   "quadros": [
+    [
+     "Valor dos Serviços (R$) Deduções (R$) Acréscimos",
+     [
+      "valor_servico",
+      "deducoes"
+     ]
+    ],
+    [
+     "PIS (R$) COFINS (R$) INSS (R$) IR (R$) CSLL (R$)",
+     [
+      "pis",
+      "cofins",
+      "inss",
+      "irrf",
+      "csll"
+     ]
+    ],
+    [
+     "Base de Cálculo (R$) Alíquota (%) ISS (R$) ISS Retido (R$)",
+     [
+      "base_iss",
+      "aliquota",
+      "iss",
+      "iss_retido_valor",
+      null,
+      "valor_liquido"
+     ]
+    ]
+   ],
+   "rotulos": {
+    "numero": "N[úu]meroda\\s*Nota\\s*\\n\\s*(\\d+)",
+    "emissao": "Data\\s*de\\s*Emiss[ãa]o:\\s*(\\d{2}/\\d{2}/\\d{4})",
+    "competencia": "Per[íi]odo\\s*de\\s*Tributa[çc][ãa]o:\\s*(\\d{2}/\\d{4})"
+   }
+  },
+  {
+   "nome": "NFS-e Varzedo (Saatri)",
+   "assinatura": [
+    "PrefeituraMunicipaldeVarzedo"
+   ],
+   "prestador": [
+    "Prestador do(s) Serviço(s)"
+   ],
+   "quadros": [
+    [
+     "Valor do(s) Serviço(s) Valor Dedução Desconto Incondicionado Base de Cálculo ISS",
+     [
+      "valor_servico",
+      "deducoes",
+      null,
+      "base_iss"
+     ]
+    ],
+    [
+     "Alíquota ISS (%) Valor do ISS Valor ISS Retido",
+     [
+      "aliquota",
+      "iss",
+      "iss_retido_valor"
+     ]
+    ],
+    [
+     "Imposto de Renda PIS COFINS CSLL INSS",
+     [
+      "irrf",
+      "pis",
+      "cofins",
+      "csll",
+      "inss"
+     ]
+    ],
+    [
+     "Alíquota IBS Valor IBS Alíquota CBS Valor CBS Total do(s) Serviço(s) Total Líquido",
+     [
+      null,
+      null,
+      null,
+      null,
+      null,
+      "valor_liquido"
+     ]
+    ]
+   ],
+   "rotulos": {
+    "numero": "N[úu]mero\\s*da\\s*Nota.*\\n\\s*(\\d+)\\s",
+    "emissao": "Data\\s*e\\s*Hora\\s*de\\s*Emiss[ãa]o.*\\n\\s*(\\d{2}/\\d{2}/\\d{4})"
+   }
+  },
+  {
+   "nome": "NFS-e Osasco (Ebazar, Mercado Pago)",
+   "assinatura": [
+    "PREFEITURA DO MUNICÍPIO DE OSASCO"
+   ],
+   "prestador": [
+    "PRESTADOR DO SERVIÇO"
+   ],
+   "quadros": [
+    [
+     "Valor Total do Serviço Base de Cálculo (ISS) Alíq. ISS Valor ISS",
+     [
+      "valor_servico",
+      "base_iss",
+      "aliquota",
+      "iss"
+     ]
+    ]
+   ],
+   "rotulos": {
+    "numero": "Nota N[ºo]:.*\\n\\s*(\\d+)\\s",
+    "emissao": "Nota N[ºo]:.*\\n\\s*\\d+\\s+(\\d{2}/\\d{2}/\\d{4})",
+    "competencia": "Nota N[ºo]:.*\\n.*\\s(\\d{2}/\\d{4})\\s*$",
+    "irrf": "Impostos Retidos na Fonte\\s*\\n.*IRRF:\\s*{DINHEIRO}",
+    "inss": "Impostos Retidos na Fonte\\s*\\n.*INSS:\\s*{DINHEIRO}",
+    "valor_liquido": "Valor L[íi]quido[^\\d\\n]*{DINHEIRO}"
+   },
+   "marcas": {
+    "iss_retido": "ISS\\s*Retido\\s*pelo\\s*Tomador"
+   }
+  },
+  {
+   "nome": "NFS-e Tanabi (FGMaiss)",
+   "assinatura": [
+    "fgmaiss.com.br"
+   ],
+   "prestador": [
+    "Dados do Contribuinte"
+   ],
+   "rotulos": {
+    "numero": "Chave de Seguran[çc]a\\s*\\n\\s*\\S+\\s+\\S+\\s+\\S+\\s+\\S+\\s+(\\d+)",
+    "emissao": "Chave de Seguran[çc]a\\s*\\n\\s*(\\d{2}/\\d{2}/\\d{4})",
+    "competencia": "Chave de Seguran[çc]a\\s*\\n\\s*\\S+\\s+\\S+\\s+(\\d{2}/\\d{4})",
+    "valor_servico": "Valor do Servi[çc]o\\s+{DINHEIRO}",
+    "base_iss": "B\\.C[áa]lculo\\s+{DINHEIRO}",
+    "iss": "ISSQN\\s+{DINHEIRO}\\s+Vlr",
+    "iss_retido_valor": "ISSQN Retido\\s+{DINHEIRO}",
+    "pis": "\\(PIS\\)\\s+{DINHEIRO}",
+    "cofins": "\\(COFINS\\)\\s+{DINHEIRO}",
+    "csll": "\\(CSLL\\)\\s+{DINHEIRO}",
+    "inss": "\\(INSS\\)\\s+{DINHEIRO}",
+    "irrf": "\\(IRRF\\)\\s+{DINHEIRO}",
+    "valor_liquido": "Vlr Liquido NFS-e\\s+{DINHEIRO}"
+   }
+  }
+ ],
+ "generico": {
+  "nome": "Genérico",
+  "assinatura": [
+   ""
+  ],
+  "prestador": [
+   "PRESTADOR",
+   "EMITENTE",
+   "CNPJ"
+  ],
+  "rotulos": {
+   "numero": "N[úu]mero\\s*(?:da\\s*)?(?:NFS-?e|Nota)\\s*:?\\s*\\n?\\s*0*(\\d+)\\b",
+   "emissao": "Emiss[ãa]o[^\\d\\n]*\\n?[^\\d\\n]*(\\d{2}/\\d{2}/\\d{4})",
+   "valor_servico": "Valor\\s*(?:Total\\s*)?(?:d[oa]s?\\s*)?(?:Servi[çc]os?|NFS-?e|Nota)\\s*(?:\\(R\\$\\))?\\s*[=:]?\\s*{DINHEIRO}",
+   "valor_liquido": "Valor\\s*L[íi]quido[^\\d\\n]*{DINHEIRO}",
+   "iss": "Valor\\s*(?:do\\s*)?(?:ISS|ISSQN|Imposto)[^\\d\\n]*?{DINHEIRO}",
+   "irrf": "IRRF[^\\d\\n]*?{DINHEIRO}",
+   "iss_retido": "ISS(?:QN)?\\s*(?:a\\s*)?Ret(?:ido|er)\\s*:?\\s*(Sim|N[ãa]o)"
+  },
+  "aviso": "estrutura sem modelo próprio: lida pelo modelo genérico, confira os valores"
+ },
+ "nao_servico": [
+  [
+   "Manifesto de Transporte de Resíduos",
+   "MTR (não é nota)"
+  ],
+  [
+   "CARTA DE CORREÇÃO ELETRÔNICA",
+   "carta de correção"
+  ],
+  [
+   "NOTA FISCAL FATURA DE SERVIÇOS DE COMUNICAÇÃO",
+   "NFCom (telecomunicação, modelo 62)"
+  ],
+  [
+   "NOTA FISCAL DE FATURA DE SERVIÇO DE COMUNICAÇÃO",
+   "NFCom (telecomunicação, modelo 62)"
+  ],
+  [
+   "Recibo de locação",
+   "recibo de locação"
+  ],
+  [
+   "NOTA DE DÉBITO",
+   "nota de débito"
+  ],
+  [
+   "FATURA DUPLICATA",
+   "fatura/duplicata"
+  ],
+  [
+   "Guia de Arrecadação",
+   "guia de recolhimento (ISS)"
+  ],
+  [
+   "DANFE",
+   "nota de mercadoria (DANFE)"
+  ],
+  [
+   "DACTE",
+   "conhecimento de transporte (CT-e)"
+  ]
+ ],
+ "relacoes": {
+  "_obs": "Modelos do relatório do Domínio (Acompanhamento de Entradas), tentados na ordem: vale o primeiro que achar alguma linha. 'leitura': 'fluxo' = texto na ordem em que o PDF escreve (colunas que se invadem), 'normal' = pela posição. 'inicio': regex da linha que abre uma nota/fornecedor (grupos com nome: nome, numero, data, valor, lancamento, codigo_fornecedor e, se a linha já traz o primeiro imposto, imposto, base, retido). 'imposto': regex das linhas dos impostos (imposto, base, retido e, opcional, contabil). 'fim': regex que encerra (Total). {V} = número com vírgula.",
+  "modelos": [
+   {
+    "nome": "Acompanhamento de Entradas por nota",
+    "leitura": "fluxo",
+    "inicio": "^(?:1\\s+)?(?P<lancamento>\\d+)\\s+{V}\\s+{V}\\s+(?P<codigo_fornecedor>\\d+)\\s+(?P<data>\\d\\d/\\d\\d/\\d{4})\\s+(?P<numero>\\S+)\\s+(?:\\S{1,3}\\s+)?\\d{2}\\s+(?P<base>{V})\\s+{V}\\s+(?P<retido>{V})\\s+(?P<nome>.+?)\\s*[A-Z]{2}\\s+\\d+\\s+\\d-\\d{3,4}\\s+(?P<valor>{V})\\s*(?P<imposto>ISS|IRRF|CRF|INSS)$",
+    "imposto": "^(?:1\\s+)?{V}\\s+{V}\\s+(?P<base>{V})\\s+{V}\\s+(?P<retido>{V})\\s*(?P<imposto>ISS|IRRF|CRF|INSS)$",
+    "fim": "Total\\s*(Geral|Acumulador)"
+   },
+   {
+    "nome": "Acompanhamento de Entradas por fornecedor (sem número)",
+    "leitura": "normal",
+    "inicio": "Fornecedor:\\s*(?P<nome>.+)",
+    "imposto": "(?:(?P<contabil>{V})\\s*)?(?P<imposto>ISS|IRRF|CRF|INSS)\\s+(?P<base>{V})\\s+(?P<retido>{V})\\s+{V}\\s+{V}",
+    "fim": "Total\\s*Geral"
+   }
+  ]
+ }
+}

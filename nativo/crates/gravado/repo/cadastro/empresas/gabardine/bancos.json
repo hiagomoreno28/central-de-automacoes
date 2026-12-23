@@ -1,0 +1,38 @@
+[
+ {
+  "id": "itau",
+  "banco": "ITAÚ",
+  "conta": "0500000138",
+  "contabil": "11",
+  "extrato": "ofx",
+  "arquivo": "EXTRATOS\\*Ita*.ofx",
+  "sistema": "[3-GAR] BANCO ITAU",
+  "nome_txt": "ITAU",
+  "data": "lancamento",
+  "_obs": "Pela Data Lanç., que bate com o PDF do banco (Geral, 03/12/2026)."
+ },
+ {
+  "id": "santander",
+  "banco": "SANTANDER",
+  "conta": "0650000007206",
+  "contabil": "15",
+  "extrato": "ofx",
+  "arquivo": "EXTRATOS\\*Santander*.ofx",
+  "sistema": "[3-GAR] BANCO SANTANDER [13000000-6]",
+  "nome_txt": "SANTANDER",
+  "data": "compensacao",
+  "_obs": "Pela data de Compensação (cheques), que bate com o extrato (Geral, 03/12/2026)."
+ },
+ {
+  "id": "bradesco",
+  "banco": "BRADESCO",
+  "conta": "",
+  "contabil": "9",
+  "extrato": "ofx",
+  "arquivo": "EXTRATOS\\*Bradesco*.ofx",
+  "sistema": "[3-GAR] BANCO BRADESCO",
+  "nome_txt": "BRADESCO",
+  "data": "lancamento",
+  "_obs": "Uns 3 lançamentos por mês. Conta 9 (BANCO BRADESCO S/A) pelo plano; falta o número da conta no OFX."
+ }
+]

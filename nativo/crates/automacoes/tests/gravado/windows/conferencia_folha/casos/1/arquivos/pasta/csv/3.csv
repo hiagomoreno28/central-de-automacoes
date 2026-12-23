@@ -1,0 +1,20 @@
+﻿Empresa;TECMOBIL INDUSTRIA LTDA
+C.N.P.J.;12.345.678/0001-90
+Período;01/06/2026 - 30/06/2026
+
+Relação da Folha por Empregado;tecmobil/06-2026/Relacao da Folha por Empregado.pdf
+Relação de Férias Calculadas;tecmobil/06-2026/Relação de Férias Calculadas.pdf
+
+Conta;Classificação;Lado;Balancete;Relatórios;Diferença;Status;Fórmula;Obs.
+PRO LABORE A PAGAR;;Crédito;;8.000,00;;CONTA NÃO ENCONTRADA;pl_bruto;bruto do pró-labore
+PRO LABORE A PAGAR;;Débito;;1.780,00;;CONTA NÃO ENCONTRADA;pl_inss + pl_irrf + pl_outros_desc;descontos (com outros descontos, 0,38 em 06/2026) + pagamento do mês anterior (confirmado 06/2026)
+SALARIOS E ORDENADOS A PAGAR;;Créd − Déb;;5.727,00;;CONTA NÃO ENCONTRADA;emp_liquido;"líquido de 2-DIRETO + 3-INDIRETA; o débito do mês tem o pagamento do mês anterior (confirmado 06/2026)"
+SALARIOS E ORDENADOS A PAGAR;;Crédito;;;;CONTA NÃO ENCONTRADA;emp_salario + emp_outros_prov + emp_sal_familia - res_proventos;06/2026: 7.325,64 a mais nos dois lados (o líquido bate)
+SALARIOS E ORDENADOS A PAGAR;;Débito;;;;CONTA NÃO ENCONTRADA;emp_inss + emp_irrf + emp_outros_desc - res_proventos | emp_inss + emp_irrf + emp_outros_desc - res_proventos + saldo_anterior;06/2026: 7.325,64 a mais nos dois lados (o líquido bate)
+FERIAS A PAGAR;2.1.03.01.00003;Crédito;500,00;4.817,78;-4.317,78;DIVERGENTE;ferp_proventos;"o Domínio integra as férias pelos dias de gozo (e de abono) dentro do mês: 06/2026 = 9.768,67 + 6.959,70 (Milton com 3 dos 10 dias de abono). Quando a provisão do consignado das férias é estornada para cá (rubrica 9754; 08/2026: 705,19), ela entra junto. Centavos de arredondamento por rubrica."
+FERIAS A PAGAR;2.1.03.01.00003;Débito;835,00;4.817,78;-3.982,78;DIVERGENTE;ferp_proventos;descontos + pagamento das férias no próprio mês (06 e 08/2026: tudo pago no mês, saldo 0)
+RESCISOES DE CONTRATO A PAGAR;;Crédito;;;;CONTA NÃO ENCONTRADA;res_proventos;proventos das rescisões
+RESCISOES DE CONTRATO A PAGAR;;Débito;;;;CONTA NÃO ENCONTRADA;res_descontos | res_descontos + saldo_anterior;descontos das rescisões
+INSS A RECOLHER;;Crédito;;;;CONTA NÃO ENCONTRADA;rs_total_inss;Só o crédito: o débito recebe os pagamentos de REFIS/reparcelamento (08/2026: 53.130,79). 08/2026: o balancete tem 26,59 a mais no patronal que o Resumo, e a DCTFWeb 56,60 a mais que o Resumo. Em 06/2026 o Resumo ainda calculava o RAT sem o FAP (2.612,30 a menos).
+AUTONOMOS A PAGAR;2.1.03.01.00001;Créd − Déb;1.335,00;;;SEM DADOS: aut_liquido (rótulo não encontrado);aut_liquido | aut_liquido - saldo_anterior;líquido do centro 1-Centro de Custo (confirmado 06/2026)
+FGTS A RECOLHER;;Créd − Déb;;;;CONTA NÃO ENCONTRADA;emp_fgts + aut_fgts + rs_consignado + rs_consignado_ferias - saldo_anterior;"A 1660 recebe o FGTS e o consignado do crédito do trabalhador; o mês anterior é pago no mês, então o saldo final = FGTS da Relação (todos os centros) + descontos do consignado do Resumo. As provisões do adiantamento (9753/9755) e das férias (9752/9754) se anulam. Só fecha com a integração corrigida (08/2026: FGTS de rescisão do centro 1 com D/C invertido; rubricas 210 e 9750 do Direto em 3121 e a 210 do centro 1 em 1662, em vez de 1660)."

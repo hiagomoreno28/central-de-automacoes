@@ -1,0 +1,36 @@
+{
+ "id": "tecmobil",
+ "nome": "Tecmobil",
+ "nomes": {
+  "dominio_folha": [
+   "tecmobil"
+  ]
+ },
+ "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0335 - Tecmobil do Brasil Industria e Comercio - 60111222000103\\Contabil",
+ "marcadores": [
+  "rj",
+  "ipi",
+  "industria"
+ ],
+ "automacoes": [
+  "efd_contribuicoes",
+  "efd_icms",
+  "estoque",
+  "folha",
+  "conferencia_folha",
+  "revisao_balancete",
+  "conciliacao_bancaria",
+  "servicos_tomados"
+ ],
+ "_obs": "Tecmobil do Brasil Indústria e Comércio de Móveis Ltda - em recuperação judicial. Plano e contas conferidos no balancete de 07/2026 (código 212 e contas da EFD conferidos no ECD 2025).",
+ "codigo_dominio": "77",
+ "estabelecimentos": [
+  {
+   "id": "matriz",
+   "nome": "MATRIZ",
+   "cnpj": "12.345.678/0001-90",
+   "matriz": true,
+   "filial": "212"
+  }
+ ]
+}

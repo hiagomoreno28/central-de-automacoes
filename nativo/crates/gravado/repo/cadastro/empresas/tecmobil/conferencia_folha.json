@@ -1,0 +1,217 @@
+{
+ "_obs": "Tecmobil: a Relação da Folha por Empregado vem por centro de custo. 2-DIRETO e 3-INDIRETA integram em SALARIOS E ORDENADOS A PAGAR (1634); 1-Centro de Custo integra em AUTÔNOMOS A PAGAR (547978). Conferido no balancete 06/2026: saldo atual 132.035,00 e 54.503,00 = líquido dos centros. O débito do mês já traz o pagamento do mês anterior.",
+ "valores": {
+  "emp_salario": {
+   "secao": [
+    "2-DIRETO",
+    "3-INDIRETA"
+   ],
+   "ocorrencia": "somar"
+  },
+  "emp_outros_prov": {
+   "secao": [
+    "2-DIRETO",
+    "3-INDIRETA"
+   ],
+   "ocorrencia": "somar"
+  },
+  "emp_sal_familia": {
+   "secao": [
+    "2-DIRETO",
+    "3-INDIRETA"
+   ],
+   "ocorrencia": "somar"
+  },
+  "emp_inss": {
+   "secao": [
+    "2-DIRETO",
+    "3-INDIRETA"
+   ],
+   "ocorrencia": "somar"
+  },
+  "emp_irrf": {
+   "secao": [
+    "2-DIRETO",
+    "3-INDIRETA"
+   ],
+   "ocorrencia": "somar"
+  },
+  "emp_outros_desc": {
+   "secao": [
+    "2-DIRETO",
+    "3-INDIRETA"
+   ],
+   "ocorrencia": "somar"
+  },
+  "emp_liquido": {
+   "secao": [
+    "2-DIRETO",
+    "3-INDIRETA"
+   ],
+   "ocorrencia": "somar"
+  },
+  "emp_fgts": {
+   "secao": [
+    "2-DIRETO",
+    "3-INDIRETA"
+   ],
+   "ocorrencia": "somar"
+  },
+  "aut_salario": {
+   "relatorio": "Relação da Folha por Empregado",
+   "rotulo": "Empregados:",
+   "coluna": 1,
+   "linha": 0,
+   "secao": [
+    "1-Centro de Custo"
+   ],
+   "ocorrencia": "somar"
+  },
+  "aut_outros_prov": {
+   "relatorio": "Relação da Folha por Empregado",
+   "rotulo": "Empregados:",
+   "coluna": 2,
+   "linha": 0,
+   "secao": [
+    "1-Centro de Custo"
+   ],
+   "ocorrencia": "somar"
+  },
+  "aut_inss": {
+   "relatorio": "Relação da Folha por Empregado",
+   "rotulo": "Empregados:",
+   "coluna": 4,
+   "linha": 0,
+   "secao": [
+    "1-Centro de Custo"
+   ],
+   "ocorrencia": "somar"
+  },
+  "aut_irrf": {
+   "relatorio": "Relação da Folha por Empregado",
+   "rotulo": "Empregados:",
+   "coluna": 5,
+   "linha": 0,
+   "secao": [
+    "1-Centro de Custo"
+   ],
+   "ocorrencia": "somar"
+  },
+  "aut_outros_desc": {
+   "relatorio": "Relação da Folha por Empregado",
+   "rotulo": "Empregados:",
+   "coluna": 6,
+   "linha": 0,
+   "secao": [
+    "1-Centro de Custo"
+   ],
+   "ocorrencia": "somar"
+  },
+  "aut_liquido": {
+   "relatorio": "Relação da Folha por Empregado",
+   "rotulo": "Empregados:",
+   "coluna": 7,
+   "linha": 0,
+   "secao": [
+    "1-Centro de Custo"
+   ],
+   "ocorrencia": "somar"
+  },
+  "aut_fgts": {
+   "relatorio": "Relação da Folha por Empregado",
+   "rotulo": "Empregados:",
+   "coluna": 8,
+   "linha": 0,
+   "secao": [
+    "1-Centro de Custo"
+   ],
+   "ocorrencia": "somar"
+  },
+  "pl_outros_desc": {
+   "relatorio": "Relação da Folha por Empregado",
+   "rotulo": "Contribuintes:",
+   "coluna": 6,
+   "linha": 0,
+   "ocorrencia": "ultima"
+  },
+  "ferp_proventos": {
+   "relatorio": "Relação de Férias Calculadas",
+   "ferias_dias_no_mes": true
+  },
+  "rs_consignado": {
+   "relatorio": "Resumo da Folha",
+   "rotulo": "DESC. EMP. CRED. TRAB Nº",
+   "coluna": -1,
+   "linha": 0,
+   "ocorrencia": "somar",
+   "padrao": 0
+  },
+  "rs_consignado_ferias": {
+   "relatorio": "Resumo da Folha",
+   "rotulo": "DESC EMP CRED TRAB FE Nº",
+   "coluna": -1,
+   "linha": 0,
+   "ocorrencia": "somar",
+   "padrao": 0
+  }
+ },
+ "conferencias": [
+  {
+   "id": "prolabore_debito",
+   "formula": "pl_inss + pl_irrf + pl_outros_desc | pl_inss + pl_irrf + pl_outros_desc + saldo_anterior",
+   "obs": "descontos (com outros descontos, 0,38 em 06/2026) + pagamento do mês anterior (confirmado 06/2026)"
+  },
+  {
+   "id": "salarios_liquido",
+   "formula": "emp_liquido | emp_liquido - saldo_anterior",
+   "obs": "líquido de 2-DIRETO + 3-INDIRETA; o débito do mês tem o pagamento do mês anterior (confirmado 06/2026)"
+  },
+  {
+   "id": "salarios_credito",
+   "obs": "06/2026: 7.325,64 a mais nos dois lados (o líquido bate)"
+  },
+  {
+   "id": "salarios_debito",
+   "obs": "06/2026: 7.325,64 a mais nos dois lados (o líquido bate)"
+  },
+  {
+   "id": "autonomos_liquido",
+   "nome": "Autônomos a pagar",
+   "conta": "{autonomos_pagar}",
+   "lado": "c-d",
+   "formula": "aut_liquido | aut_liquido - saldo_anterior",
+   "obs": "líquido do centro 1-Centro de Custo (confirmado 06/2026)"
+  },
+  {
+   "id": "ferias_credito",
+   "formula": "ferp_proventos | ferp_proventos + rs_estorno_emp_ferias",
+   "tolerancia": 0.05,
+   "obs": "o Domínio integra as férias pelos dias de gozo (e de abono) dentro do mês: 06/2026 = 9.768,67 + 6.959,70 (Milton com 3 dos 10 dias de abono). Quando a provisão do consignado das férias é estornada para cá (rubrica 9754; 08/2026: 705,19), ela entra junto. Centavos de arredondamento por rubrica."
+  },
+  {
+   "id": "ferias_debito",
+   "formula": "ferp_proventos | ferp_proventos + rs_estorno_emp_ferias",
+   "tolerancia": 0.05,
+   "obs": "descontos + pagamento das férias no próprio mês (06 e 08/2026: tudo pago no mês, saldo 0)"
+  },
+  {
+   "id": "inss_credito",
+   "formula": "rs_total_inss",
+   "obs": "Só o crédito: o débito recebe os pagamentos de REFIS/reparcelamento (08/2026: 53.130,79). 08/2026: o balancete tem 26,59 a mais no patronal que o Resumo, e a DCTFWeb 56,60 a mais que o Resumo. Em 06/2026 o Resumo ainda calculava o RAT sem o FAP (2.612,30 a menos)."
+  },
+  {
+   "id": "fgts_saldo",
+   "nome": "FGTS + consignado do mês",
+   "conta": "{fgts_pagar}",
+   "lado": "c-d",
+   "formula": "emp_fgts + aut_fgts + rs_consignado + rs_consignado_ferias - saldo_anterior",
+   "obs": "A 1660 recebe o FGTS e o consignado do crédito do trabalhador; o mês anterior é pago no mês, então o saldo final = FGTS da Relação (todos os centros) + descontos do consignado do Resumo. As provisões do adiantamento (9753/9755) e das férias (9752/9754) se anulam. Só fecha com a integração corrigida (08/2026: FGTS de rescisão do centro 1 com D/C invertido; rubricas 210 e 9750 do Direto em 3121 e a 210 do centro 1 em 1662, em vez de 1660)."
+  }
+ ],
+ "desligar": [
+  "ferias_liquido",
+  "fgts_credito",
+  "fgts_debito",
+  "inss_debito"
+ ]
+}

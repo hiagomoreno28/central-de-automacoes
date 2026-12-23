@@ -1,0 +1,40 @@
+# Cria a tag e a Release de cada pasta de docs/versoes/ que ainda não tem Release.
+# O texto da Release é o NOTAS.md da pasta. A tag vai no commit da linha
+# "**Commit:** `sha`" do NOTAS.md (versões antigas) ou, sem essa linha, no commit
+# do merge que acrescentou a pasta.
+name: Versões
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/versoes/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  releases:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tags e Releases que faltam
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ultima=$(ls -d docs/versoes/v*/ | xargs -n1 basename | sort -V | tail -1)
+          for pasta in $(ls -d docs/versoes/v*/ | sort -V); do
+            v=$(basename "$pasta")
+            notas="$pasta/NOTAS.md"
+            [ -f "$notas" ] || continue
+            if gh release view "$v" >/dev/null 2>&1; then
+              echo "$v: já tem Release"
+              continue
+            fi
+            alvo=$(grep -oP '\*\*Commit:\*\* `\K[0-9a-f]{40}' "$notas" | head -1)
+            alvo=${alvo:-$GITHUB_SHA}
+            titulo=$(head -1 "$notas" | sed 's/^# *//')
+            gh release create "$v" --target "$alvo" --title "$titulo" --notes-file "$notas" \
+              --latest=$([ "$v" = "$ultima" ] && echo true || echo false)
+            echo "$v: Release criada em $alvo"
+          done

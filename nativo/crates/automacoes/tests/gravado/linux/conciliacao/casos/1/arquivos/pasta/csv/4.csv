@@ -1,0 +1,29 @@
+﻿OFX;ofx/a.ofx
+Razão;razao_varias.xlsx;11020 - BANCO DO BRASIL 1234-5
+
+Data;Saldo extrato;Saldo razão;Diferença;Mov. extrato;Mov. razão;Divergência nova;Saldo do banco mudou sem lançamento
+Saldo anterior;5.000,00;1.000,00;-4.000,00;0,00;0,00;-4.000,00;
+01/09/2026;6.964,10;1.050,00;-5.914,10;1.964,10;50,00;-1.914,10;
+02/09/2026;5.464,10;950,00;-4.514,10;-1.500,00;-100,00;1.400,00;
+03/09/2026;4.664,10;950,00;-3.714,10;-800,00;0,00;800,00;
+04/09/2026;4.544,10;950,00;-3.594,10;-120,00;0,00;120,00;
+05/09/2026;4.544,20;950,00;-3.594,20;0,10;0,00;-0,10;
+06/09/2026;4.294,20;950,00;-3.344,20;-250,00;0,00;250,00;
+07/09/2026;3.294,20;950,00;-2.344,20;-1.000,00;0,00;1.000,00;
+
+Lançamentos sem par nos dias com divergência nova
+Data;Lado;Valor;Doc.;Histórico;Mesmo valor do outro lado em;Histórico conhecido
+01/09/2026;Extrato;2.000,00;;TED RECEBIDA | CLIENTE UM;;
+01/09/2026;Extrato;-35,90;;TARIFA PACOTE;;tarifa do banco
+01/09/2026;Razão;50,00;6;ENTRADA;;
+02/09/2026;Extrato;-1.500,00;123;PAGTO TITULO | ARCOS S/A;;
+02/09/2026;Razão;-100,00;5;PAGTO;;
+03/09/2026;Extrato;-800,00;;PIX ENVIADO | FULANO LTDA;;
+04/09/2026;Extrato;-120,00;;DÉB. CONCESSIONÁRIA € | ÁGUA;;conta de consumo
+05/09/2026;Extrato;0,10;;RENDIMENTO;;
+06/09/2026;Extrato;-600,00;;PAGTO LOTE;;
+06/09/2026;Extrato;350,00;;RDC AUTOMATICO;;
+07/09/2026;Extrato;-1.000,00;;BLOQUEIO JUDICIAL;;
+
+Pagamentos de várias NFs juntas (um lançamento do extrato = soma de vários do razão)
+Data;Valor no extrato;Histórico do extrato;Valor no razão;Lote;Histórico do razão

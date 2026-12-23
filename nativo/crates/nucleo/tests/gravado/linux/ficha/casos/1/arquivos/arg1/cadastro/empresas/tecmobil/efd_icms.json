@@ -1,0 +1,33 @@
+{
+ "_obs": "Contas e históricos dos lançamentos de 07/2026 no Domínio: ICMS (lote 417759) crédito D 382/C 3097, compensação D 1541/C 382, recolher D 2827/C 1541; IPI (lote 417758) crédito D 381/C 3098, compensação D 1543/C 381, recolher D 2826/C 1543. O estorno de crédito do ICMS usa o histórico do geral (nunca visto na Tecmobil).",
+ "lancamentos": [
+  {
+   "id": "creditos",
+   "historico": "VALOR REF CRÉDITO ICMS {competencia}"
+  },
+  {
+   "id": "compensado",
+   "historico": "VALOR REF COMPENSAÇÃO ICMS {competencia}"
+  },
+  {
+   "id": "debitos",
+   "historico": "VALOR REF RECOLHER ICMS {competencia}"
+  },
+  {
+   "id": "ipi_creditos",
+   "historico": "VALOR REF CRÉDITO IPI S/COMPRAS {competencia}"
+  },
+  {
+   "id": "ipi_compensado",
+   "historico": "VALOR REF COMPENSAÇÃO IPI {competencia}"
+  },
+  {
+   "id": "ipi_debitos",
+   "historico": "VALOR REF RECOLHER IPI {competencia}"
+  },
+  {
+   "id": "estorno_cred",
+   "historico": "Custom {mm}/{aaaa}"
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+# Testes da Central nativa (Rust), no Windows e no Linux: núcleo com o cadastro do repo e paridade com o gabarito que
+# o Python deixou (crates/gravado; o Python saiu do repo em 06/12/2026).
+# No Windows também gera o .exe e deixa para baixar no resumo da execução (Artifacts).
+name: Nativo
+
+on:
+  push:
+    branches: [main]
+    paths: ["nativo/**", "cadastro/**", "Estoque/**", "Recuperação Judicial/**", "Efd Contribuições/**", "Efd Icms/**", "Revisão/conciliação bancaria/**", "Revisão/Balancete/**", "Revisão/Folha/**", "Revisão/Serviços Tomados/**", "Revisão/Fornecedores/**", "Revisão/Cartões/**", "Revisão/Fiscal/**", "Revisão/XML/**", "Importação de Extrato/**", "Folha/**", "fontes/**", ".github/workflows/nativo.yml"]
+  pull_request:
+    paths: ["nativo/**", "cadastro/**", "Estoque/**", "Recuperação Judicial/**", "Efd Contribuições/**", "Efd Icms/**", "Revisão/conciliação bancaria/**", "Revisão/Balancete/**", "Revisão/Folha/**", "Revisão/Serviços Tomados/**", "Revisão/Fornecedores/**", "Revisão/Cartões/**", "Revisão/Fiscal/**", "Revisão/XML/**", "Importação de Extrato/**", "Folha/**", "fontes/**", ".github/workflows/nativo.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: nativo
+    steps:
+      - uses: actions/checkout@v4
+      # leitor de PDF da Central nativa (pdfium), na mesma versão do pdfium-render (Cargo.toml) e do gerar_nativo.ps1;
+      # o sha256 garante que é o mesmo arquivo de sempre
+      - name: pdfium
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then so=win; sha=73cc0de638ac2095e7445bf56a38200a5b7c7ca0e9f4ba144598f2457377ac08; dir=bin
+          else so=linux; sha=1470e21b8b4a3b4ad7f85684e2da11d94f3b69a86d81dee11b9b6709d927ac1d; dir=lib; fi
+          curl -sSLf -o "$RUNNER_TEMP/pdfium.tgz" "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7881/pdfium-$so-x64.tgz"
+          echo "$sha  $RUNNER_TEMP/pdfium.tgz" | sha256sum -c -
+          # caminho relativo: no Windows o tar entende "D:" como outra máquina
+          cd "$RUNNER_TEMP" && mkdir -p pdfium && tar xzf pdfium.tgz -C pdfium
+          echo "PDFIUM_DIR=$RUNNER_TEMP/pdfium/$dir" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: nativo
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - if: runner.os == 'Windows'
+        run: cargo build --release --locked
+      - if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: central-nativa
+          path: |
+            nativo/target/release/central-nativa.exe
+            ${{ env.PDFIUM_DIR }}/pdfium.dll

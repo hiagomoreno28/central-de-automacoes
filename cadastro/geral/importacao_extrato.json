@@ -1,0 +1,74 @@
+{
+ "_obs": "Importação de Extrato: o Lançamentos BANCOS (exportação detalhada do sistema da empresa) vira o TXT do Domínio, conferido lançamento por lançamento com o OFX do banco. 'colunas' é o modelo de leitura (cabeçalhos sem acento e em maiúsculas). 'ofx': o que o OFX tem e o sistema não tem vira lançamento; 'regras' dão o histórico (que acha a conta em 'contas' da empresa) pelo texto do OFX, senão vale 'entrada'/'saida'. 'com_memo': false = o histórico sai sem o texto do OFX. 'dias_de_folga': mesmo valor em data próxima conta como conciliado com data diferente. Stone: o extrato é a planilha do app ('extrato': 'stone' no bancos.json); cada linha vira 'STONE {Tipo} {origem ou destino}' e a tarifa sai somada por dia como 'TARIFA STONE'.",
+ "extratos": "EXTRATOS",
+ "arquivo_sistema": "BANCOS",
+ "pasta_txt": "IMPORTAÇÃO",
+ "dias_de_folga": 5,
+ "colunas": {
+  "banco": "BANCO/CAIXA",
+  "empresa": "E",
+  "data": "DATA LANC.",
+  "compensacao": "COMPENSACAO",
+  "tipo": "TP",
+  "documento": "N DOCUMENTO",
+  "credito": "VR. CREDITO",
+  "debito": "VR. DEBITO",
+  "saldo": "SALDO",
+  "historico": "HISTORICO",
+  "contra": "CONTRA PARTIDA",
+  "obs": "OBSERVACAO",
+  "nome": "NOME",
+  "interno": "N LANC. INTERNO"
+ },
+ "agrupado": "D I V E R S O S",
+ "rodape": "SALDO INICIAL",
+ "ofx": {
+  "entrada": "AJUSTE DE DIFERENCA COM O EXTRATO (ENTRADA)",
+  "saida": "AJUSTE DE DIFERENCA COM O EXTRATO (SAIDA)",
+  "regras": [
+   {
+    "id": "rendimento",
+    "texto": [
+     "REND PAGO",
+     "RENDIMENTO LIQUIDO"
+    ],
+    "chave": "RENDIMENTO DE APLICACAO",
+    "com_memo": false
+   },
+   {
+    "id": "stone_recebimento",
+    "texto": [
+     "STONE TRANSACAO"
+    ],
+    "tipo": "entrada",
+    "chave": "RECEBIMENTO PIX STONE"
+   },
+   {
+    "id": "stone_cartao",
+    "texto": [
+     "STONE RECEBIVEL"
+    ],
+    "tipo": "entrada",
+    "chave": "RECEBIMENTO CARTAO STONE"
+   },
+   {
+    "id": "stone_bloqueado",
+    "texto": [
+     "STONE VALOR BLOQUEADO"
+    ],
+    "tipo": "saida",
+    "chave": "VALOR BLOQUEADO STONE",
+    "com_memo": false
+   },
+   {
+    "id": "stone_tarifa",
+    "texto": [
+     "TARIFA STONE"
+    ],
+    "tipo": "saida",
+    "chave": "TARIFA STONE",
+    "com_memo": false
+   }
+  ]
+ }
+}

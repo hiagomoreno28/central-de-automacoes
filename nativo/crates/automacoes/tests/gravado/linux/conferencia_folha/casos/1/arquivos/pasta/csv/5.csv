@@ -1,0 +1,37 @@
+﻿Empresa;TECMOBIL INDUSTRIA LTDA
+C.N.P.J.;12.345.678/0001-90
+Período;01/06/2026 - 30/06/2026
+
+Relação da Folha por Empregado;tecmobil/06-2026/Relacao da Folha por Empregado.pdf
+Relação de Férias Calculadas;tecmobil/06-2026/Relação de Férias Calculadas.pdf
+
+Conta;Classificação;Lado;Balancete;Relatórios;Diferença;Status;Fórmula;Obs.
+PRO-LABORE A PAGAR;;Crédito;;8.000,00;;CONTA NÃO ENCONTRADA;pl_bruto;confirmado 08 e 09/2026
+PRO-LABORE A PAGAR;;Débito;;1.780,00;;CONTA NÃO ENCONTRADA;pl_inss + pl_irrf;"descontos; + saldo anterior quando o pagamento já foi lançado (confirmado 08 e 09/2026)"
+SALARIOS A PAGAR;2.1.03.01.00002;Créd − Déb;1.000,00;3.467,00;-2.467,00;DIVERGENTE;emp_liquido;líquido da folha (confirmado 09/2026)
+SALARIOS A PAGAR;2.1.03.01.00002;Crédito;10.000,00;;;SEM DADOS: res_proventos (relatório não carregado);emp_salario + emp_outros_prov + emp_sal_familia - res_proventos;"proventos sem rescisões; 09/2026 sobrou 1.000,00 nos dois lados (eventos que são provento e desconto)"
+SALARIOS A PAGAR;2.1.03.01.00002;Débito;9.000,00;;;SEM DADOS: res_proventos (relatório não carregado);emp_inss + emp_irrf + emp_outros_desc - res_proventos | emp_inss + emp_irrf + emp_outros_desc - res_proventos + saldo_anterior;descontos sem rescisões (+ saldo anterior se o pagamento já foi lançado)
+FERIAS A PAGAR;2.1.03.01.00003;Créd − Déb;-335,00;5.016,66;-5.351,66;DIVERGENTE;ferm_liquido;líquido das férias que começam no mês (confirmado 09/2026)
+FERIAS A PAGAR;2.1.03.01.00003;Crédito;500,00;;;SEM DADOS: rs_irrf_mensal_pag (relatório não carregado);ferm_total_prov + rs_irrf_mensal_pag;férias do mês + IRRF mensal (competência do pagamento) – bateu 09/2026
+FERIAS A PAGAR;2.1.03.01.00003;Débito;835,00;;;SEM DADOS: rs_irrf_mensal_pag (relatório não carregado);ferm_inss + ferm_irrf + ferm_outros_desc + rs_irrf_mensal_pag | ferm_inss + ferm_irrf + ferm_outros_desc + rs_irrf_mensal_pag + saldo_anterior;descontos das férias do mês + IRRF mensal (pagamento) – bateu 09/2026
+RESCISAO A PAGAR;;Crédito;;;;CONTA NÃO ENCONTRADA;res_proventos;confirmado 09/2026
+RESCISAO A PAGAR;;Débito;;;;CONTA NÃO ENCONTRADA;res_descontos | res_descontos + saldo_anterior;confirmado 09/2026
+FGTS A PAGAR;;Crédito;;;;CONTA NÃO ENCONTRADA;rs_fgts + rs_fgts_resc;"FGTS do mês + rescisório; 09/2026 o balancete tem 2.000,00 a mais (origem não está nos relatórios)"
+FGTS A PAGAR;;Débito;;;;CONTA NÃO ENCONTRADA;rs_estorno_emp_ferias | rs_estorno_emp_ferias + saldo_anterior;ATENÇÃO: rubrica 9754 (estorno empréstimo férias) cai no FGTS – conferir a integração
+INSS A RECOLHER;;Crédito;;;;CONTA NÃO ENCONTRADA;rs_total_inss - rs_dif_sal_familia;Total INSS menos a rubrica 238 Dif. salário-família (confirmado 09/2026)
+INSS A RECOLHER;;Débito;;;;CONTA NÃO ENCONTRADA;rs_sal_familia + rs_sal_maternidade;deduções salário-família + maternidade (confirmado 09/2026)
+PRO-LABORE A PAGAR;;Crédito;;8.001,00;;CONTA NÃO ENCONTRADA;pl_bruto + 1;
+PRO-LABORE A PAGAR;;Crédito;;8.002,00;;CONTA NÃO ENCONTRADA;pl_bruto + 2;
+{papel};;Débito;;;;NÃO CONFIGURADA (contas.json da empresa);x;sem conta
+SALARIOS A PAGAR;2.1.03.01.00002;Créd − Déb;1.000,00;3.467,00;-2.467,00;DIVERGENTE;emp_liquido;
+SALARIOS A PAGAR;2.1.03.01.00002;Crédito;10.000,00;1.000,00;9.000,00;DIVERGENTE;saldo_atual - saldo_anterior;
+SALARIOS A PAGAR;2.1.03.01.00002;Débito;9.000,00;;;SEM DADOS: nao_existe (valor não definido);nao_existe + 1 | emp_inss / 0;
+SALARIOS A PAGAR;2.1.03.01.00002;Débito;9.000,00;;;FÓRMULA INVÁLIDA: fórmula inválida;emp_inss ** 2;
+SALARIOS A PAGAR;2.1.03.01.00002;Débito;9.000,00;;;FÓRMULA INVÁLIDA: divisão por zero;emp_inss / (emp_irrf - emp_irrf);
+SALARIOS A PAGAR;2.1.03.01.00002;Crédito;10.000,00;;;FÓRMULA INVÁLIDA: erro de digitação: confira parênteses e operadores;(emp_liquido;
+CONTA QUE NÃO EXISTE;;Débito;;288,00;;CONTA NÃO ENCONTRADA;emp_inss;
+1755;;Crédito;;4.850,00;;CONTA NÃO ENCONTRADA; fer_valor;
+2.1.3.01.00010;;Crédito;;;;CONTA NÃO ENCONTRADA;res_proventos | res_proventos - 0.005;
+FGTS A PAGAR;;Crédito;;;;CONTA NÃO ENCONTRADA;rs_fgts + rs_fgts_resc + saldo_anterior * 0;
+INSS A RECOLHER;;Créd − Déb;;;;CONTA NÃO ENCONTRADA;-saldo_atual + saldo_anterior;
+irrf a recolher;;Débito;;;;CONTA NÃO ENCONTRADA;rs_irrf_total_pag;

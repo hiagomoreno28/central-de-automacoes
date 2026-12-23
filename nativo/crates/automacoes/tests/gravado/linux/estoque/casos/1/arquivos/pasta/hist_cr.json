@@ -1,0 +1,29 @@
+{
+ "Cd Produtos - Agrolar": {
+  "09/2026": {
+   "estoque_inicial": 1.0,
+   "estoque_final": 996843.82
+  },
+  "08/2026": {
+   "estoque_inicial": null,
+   "estoque_final": 5.5,
+   "gerado_em": "01/09/2026 08:00"
+  },
+  "10/2026": {
+   "estoque_inicial": 996843.82,
+   "estoque_final": 900000.0,
+   "digitado": true,
+   "txt": "saida_teste/Cr/2026/10-2026\\IMPORTAÇÃO\\202 - Estoque - 202610.txt",
+   "gerado_em": "26/10/2026 10:00"
+  }
+ },
+ "Cd Produtos - Supermercado": {
+  "10/2026": {
+   "estoque_inicial": 2006238.23,
+   "estoque_final": 2100000.5,
+   "digitado": true,
+   "txt": "saida_teste/Cr/2026/10-2026\\IMPORTAÇÃO\\202 - Estoque - 202610.txt",
+   "gerado_em": "26/10/2026 10:00"
+  }
+ }
+}

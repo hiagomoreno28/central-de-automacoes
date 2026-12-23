@@ -1,0 +1,11 @@
+﻿OFX;ofx/vazio.ofx
+Razão;razao_igual.xlsx;razao_igual
+
+Data;Saldo extrato;Saldo razão;Diferença;Mov. extrato;Mov. razão;Divergência nova;Saldo do banco mudou sem lançamento
+Saldo anterior;5.000,00;5.000,00;0,00;0,00;0,00;;
+
+Lançamentos sem par nos dias com divergência nova
+Data;Lado;Valor;Doc.;Histórico;Mesmo valor do outro lado em;Histórico conhecido
+
+Pagamentos de várias NFs juntas (um lançamento do extrato = soma de vários do razão)
+Data;Valor no extrato;Histórico do extrato;Valor no razão;Lote;Histórico do razão

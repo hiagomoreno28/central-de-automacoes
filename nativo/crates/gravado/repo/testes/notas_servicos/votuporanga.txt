@@ -1,0 +1,45 @@
+Número da Nota
+PREFEITURA MUNICIPAL DE
+0000.00000003356
+Votuporanga
+Data e Hora da Emissão
+10/07/2026
+Código de Verificação
+Nota Fiscal de Serviços Eletrônica - NFS-e
+35571052204222333000116
+00000000033562607567617
+Competência Número do RPS Número da NFSe substituida Página
+8890
+07/2026 0000.00000021426 0000.00000000000 1 / 1
+PRESTADOR DE SERVIÇOS
+Nome / Razão: Melro & Melro Ltda
+CPF / CNPJ: 04.222.333/0001-16 Inscrição Municipal: 11000001
+Endereço: Av. Padre manoel, 1000 Cidade Nova - CEP: 15501-000
+Complemento: Telefone: (17)3000-0066
+Município: Votuporanga UF: SP E-mail:
+TOMADOR DE SERVIÇOS
+Nome / Razão: TECMOBIL DO BRASIL INDUSTRIA E COMERCIO
+CPF / CNPJ: 60.111.222/0001-03 Inscrição Municipal:
+Endereço: AVENIDA MANOEL DE OLIVEIRA, 1000 DISTRITO INDUSTRIAL PREFEITO J - CEP: 15991-110
+Complemento: Telefone:
+Município: Floresta Grande UF: SP E-mail: compras2.tecmobil@tecmobil.com.br
+DISCRIMINAÇÃO DOS SERVIÇOS
+COLETA DE RESIDUOS PERIGOSOS ACONDICIONADOS - CLASSE I
+Código de Classificação do Serviço
+070902 - IncineraÃƒÂ§ÃƒÂ£o, tratamento, reciclagem, separaÃƒÂ§ÃƒÂ£o e destinaÃƒÂ§ÃƒÂ£o final de lixo, rejeitos e outros resÃƒÂ-duos quaisquer.
+TRIBUTOS FEDERAIS
+PIS (R$) COFINS (R$) IMPOSTO DE RENDA (R$) INSS (R$) CSLL (R$)
+0,00 0,00 0,00 0,00 0,00
+Detalhamento de Valores - Prestador dos Serviços Outras Informações Cálculo do ISSQN devido no Município
+Valor dos Serviços 6.454,10 Natureza da Operação Valor dos Serviços 6.454,10
+(-) Desconto Incondicionado 0,00 1 - Tributação no município (-) Deduções permitidas em Lei 0,00
+(-) Desconto Condicionado 0,00 (-) Desconto Incondicionado 0,00
+(-) Retenções Federais 0,00 Regime Especial de Tributação (=) Base de Cálculo 6.454,10
+(-) Outras Retenções 0,00 0 - Nenhum (x) Alíquota (%) 2,00
+(-) ISS Retido 129,08 ISS a reter: Sim
+Opção Simples Nacional Não
+(=) Valor Líquido 6.325,02 (=) Valor ISS 129,08
+Incentivador Cultural Não
+VALOR TOTAL DA NOTA = R$ 6.454,10
+OUTRAS INFORMAÇÕES
+- Data e Hora da Impressão: 10/07/2026 10:46:33 SBSG - Soluções Gerenciais -

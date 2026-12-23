@@ -1,0 +1,13 @@
+[package]
+name = "leitura"
+description = "Leitura dos arquivos das automações em Rust: texto do PDF (pdfium)"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+pdfium-render.workspace = true
+
+[dev-dependencies]
+gravado.workspace = true
+serde_json.workspace = true

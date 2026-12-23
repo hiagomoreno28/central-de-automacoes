@@ -1,0 +1,15 @@
+{
+ "automacoes": {
+  "folha": {
+   "exe": "Outro.exe"
+  },
+  "nova": {
+   "nome": "Nova",
+   "pasta": "Nova"
+  },
+  "efd_icms": {
+   "historico": null
+  }
+ },
+ "empresas": []
+}

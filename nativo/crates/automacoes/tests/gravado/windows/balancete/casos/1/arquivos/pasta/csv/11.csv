@@ -1,0 +1,98 @@
+﻿Empresa;TECMOBIL INDUSTRIA LTDA
+C.N.P.J.;12.345.678/0001-90
+Período;01/07/2026 - 31/07/2026
+Balancete;tecmobil_07.pdf
+Mês anterior;cr_07.pdf
+
+Gravidade;Grupo;Conta;Classificação;Valor;Problema;O que conferir
+ERRO;Bancos e caixa;202 BANCO ITAU;1.1.01.02.00002;500,00;Saldo credor em banco/caixa: 500,00C (esperado D);"Conferir o extrato; saldo negativo (cheque especial/conta garantida) vai para o passivo."
+ERRO;Continuidade;900 ATIVO;1;-53.910,00;Saldo anterior 4.200,00D x saldo final do mês anterior 58.110,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;901 ATIVO CIRCULANTE;1.1;-58.810,00;Saldo anterior 4.200,00D x saldo final do mês anterior 63.010,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;902 GRUPO 1.1.01;1.1.01;-52.060,00;Saldo anterior 200,00D x saldo final do mês anterior 52.260,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;903 GRUPO 1.1.01.01;1.1.01.01;-1.000,00;Saldo anterior 500,00D x saldo final do mês anterior 1.500,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;201 CAIXA;1.1.01.01.00001;500,00;Saldo anterior 500,00D x saldo final do mês anterior 0,00;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;904 GRUPO 1.1.01.02;1.1.01.02;-51.060,00;Saldo anterior 300,00C x saldo final do mês anterior 50.760,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;202 BANCO ITAU;1.1.01.02.00002;-300,00;Saldo anterior 300,00C x saldo final do mês anterior 0,00;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;907 GRUPO 1.1.05;1.1.05;4.000,00;Saldo anterior 4.000,00D x saldo final do mês anterior 0,00;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;908 GRUPO 1.1.05.01;1.1.05.01;-6.000,00;Saldo anterior 4.000,00D x saldo final do mês anterior 10.000,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;204 ESTOQUE DE MATERIA-PRIMA;1.1.05.01.00001;4.000,00;Saldo anterior 4.000,00D x saldo final do mês anterior 0,00;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;10 CAIXA GERAL;1.1.1.01.00001;1.500,00;Conta tinha saldo 1.500,00D e sumiu do balancete;
+ERRO;Continuidade;11 BANCO SICOOB;1.1.1.02.00001;49.000,00;Conta tinha saldo 49.000,00D e sumiu do balancete;
+ERRO;Continuidade;12 BANCO ITAÚ S/A;1.1.1.02.00002;1.000,00;Conta tinha saldo 1.000,00D e sumiu do balancete;
+ERRO;Continuidade;13 BANCO PARADO;1.1.1.02.00003;800,00;Conta tinha saldo 800,00D e sumiu do balancete;
+ERRO;Continuidade;112 BANCO ENCERRADO;1.1.1.02.00009;40,00;Conta tinha saldo 40,00C e sumiu do balancete;
+ERRO;Continuidade;30 ESTOQUE DE MERCADORIAS;1.1.5.01.00001;10.000,00;Conta tinha saldo 10.000,00D e sumiu do balancete;
+ERRO;Continuidade;20 ADIANTAMENTO FORNECEDOR A;1.1.6.02.00001;300,00;Conta tinha saldo 300,00D e sumiu do balancete;
+ERRO;Continuidade;21 ADIANT. FORNECEDOR PARADO;1.1.6.02.00002;450,00;Conta tinha saldo 450,00D e sumiu do balancete;
+ERRO;Continuidade;41 (-) DEPRECIAÇÃO ACUMULADA;1.2.3.02.00001;5.000,00;Conta tinha saldo 5.000,00C e sumiu do balancete;
+ERRO;Continuidade;42 (-) PROVISÃO PARA PERDAS;1.2.3.03.00001;100,00;Conta tinha saldo 100,00D e sumiu do balancete;
+ERRO;Continuidade;909 PASSIVO;2;-7.500,00;Saldo anterior 2.500,00D x saldo final do mês anterior 10.000,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;910 GRUPO 2.1;2.1;-2.750,00;Saldo anterior 2.000,00C x saldo final do mês anterior 750,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;911 GRUPO 2.1.03;2.1.03;-2.750,00;Saldo anterior 2.000,00C x saldo final do mês anterior 750,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;912 GRUPO 2.1.03.01;2.1.03.01;2.900,00;Saldo anterior 2.000,00C x saldo final do mês anterior 4.900,00C;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;205 FORNECEDORES DIVERSOS;2.1.03.01.00001;-2.000,00;Saldo anterior 2.000,00C x saldo final do mês anterior 0,00;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;50 FORNECEDOR ARCOS;2.1.1.01.00001;3.000,00;Conta tinha saldo 3.000,00C e sumiu do balancete;
+ERRO;Continuidade;51 FORNECEDOR DEVEDOR;2.1.1.01.00002;100,00;Conta tinha saldo 100,00C e sumiu do balancete;
+ERRO;Continuidade;52 FORNECEDOR PARADO;2.1.1.01.00003;950,00;Conta tinha saldo 950,00C e sumiu do balancete;
+ERRO;Continuidade;53 FORNECEDOR PIS/COFINS 02110001200433147532402;2.1.1.01.00004;248.394,90;Conta tinha saldo 248.394,90C e sumiu do balancete;
+ERRO;Continuidade;1754 SALARIOS A PAGAR;2.1.3.01.00008;139.458,27;Conta tinha saldo 139.458,27C e sumiu do balancete;
+ERRO;Continuidade;913 GRUPO 2.2;2.2;4.100,00;Saldo anterior 800,00C x saldo final do mês anterior 4.900,00C;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;914 GRUPO 2.2.04;2.2.04;4.200,00;Saldo anterior 800,00C x saldo final do mês anterior 5.000,00C;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;915 GRUPO 2.2.04.01;2.2.04.01;-900,00;Saldo anterior 800,00C x saldo final do mês anterior 100,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;206 CREDOR RJ;2.2.04.01.00001;-800,00;Saldo anterior 800,00C x saldo final do mês anterior 0,00;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;60 CREDOR RJ A;2.2.3.01.00358;10.000,00;Conta tinha saldo 10.000,00C e sumiu do balancete;
+ERRO;Continuidade;61 CREDOR RJ B;2.2.3.03.00008;500,00;Conta tinha saldo 500,00C e sumiu do balancete;
+ERRO;Continuidade;62 CREDOR RJ DEVEDOR;2.2.3.04.00004;100,00;Conta tinha saldo 100,00C e sumiu do balancete;
+ERRO;Continuidade;916 GRUPO 2.3;2.3;-148.990,00;Saldo anterior 5.300,00D x saldo final do mês anterior 154.290,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;917 GRUPO 2.3.01;2.3.01;397.203,17;Saldo anterior 5.300,00D x saldo final do mês anterior 391.903,17C;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;918 GRUPO 2.3.01.01;2.3.01.01;257.744,90;Saldo anterior 5.300,00D x saldo final do mês anterior 252.444,90C;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;299 LUCROS ACUMULADOS;2.3.01.01.00001;5.300,00;Saldo anterior 5.300,00D x saldo final do mês anterior 0,00;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;120 LUCROS ACUMULADOS;2.3.1.01.00001;556.793,17;Conta tinha saldo 556.793,17D e sumiu do balancete;
+ERRO;Continuidade;932 RECEITAS;3;238.000,00;Conta tinha saldo 238.000,00C e sumiu do balancete;
+ERRO;Continuidade;933 GRUPO 3.1;3.1;238.000,00;Conta tinha saldo 238.000,00C e sumiu do balancete;
+ERRO;Continuidade;934 GRUPO 3.1.1;3.1.1;238.000,00;Conta tinha saldo 238.000,00C e sumiu do balancete;
+ERRO;Continuidade;935 GRUPO 3.1.1.01;3.1.1.01;300.000,00;Conta tinha saldo 300.000,00C e sumiu do balancete;
+ERRO;Continuidade;80 VENDA DE MERCADORIAS;3.1.1.01.00001;300.000,00;Conta tinha saldo 300.000,00C e sumiu do balancete;
+ERRO;Continuidade;936 GRUPO 3.1.1.02;3.1.1.02;62.000,00;Conta tinha saldo 62.000,00D e sumiu do balancete;
+ERRO;Continuidade;83 COFINS S/ VENDAS;3.1.1.02.00001;14.000,00;Conta tinha saldo 14.000,00D e sumiu do balancete;
+ERRO;Continuidade;81 ICMS S/ VENDAS;3.1.1.02.00003;36.000,00;Conta tinha saldo 36.000,00D e sumiu do balancete;
+ERRO;Continuidade;82 PIS S/ VENDAS;3.1.1.02.00004;3.000,00;Conta tinha saldo 3.000,00D e sumiu do balancete;
+ERRO;Continuidade;84 DEVOLUÇÕES DE VENDAS;3.1.1.02.00005;9.000,00;Conta tinha saldo 9.000,00D e sumiu do balancete;
+ERRO;Continuidade;939 CUSTOS E DESPESAS;4;25.600,00;Conta tinha saldo 25.600,00D e sumiu do balancete;
+ERRO;Continuidade;940 GRUPO 4.1;4.1;11.000,00;Conta tinha saldo 11.000,00D e sumiu do balancete;
+ERRO;Continuidade;941 GRUPO 4.1.1;4.1.1;11.000,00;Conta tinha saldo 11.000,00D e sumiu do balancete;
+ERRO;Continuidade;942 GRUPO 4.1.1.01;4.1.1.01;20.000,00;Conta tinha saldo 20.000,00D e sumiu do balancete;
+ERRO;Continuidade;93 COMPRAS DE MERCADORIAS;4.1.1.01.00001;20.000,00;Conta tinha saldo 20.000,00D e sumiu do balancete;
+ERRO;Continuidade;943 GRUPO 4.1.1.02;4.1.1.02;9.000,00;Conta tinha saldo 9.000,00C e sumiu do balancete;
+ERRO;Continuidade;91 ESTOQUE FINAL;4.1.1.02.00099;9.000,00;Conta tinha saldo 9.000,00C e sumiu do balancete;
+ERRO;Continuidade;944 DESPESAS OPERACIONAIS;4.2;14.600,00;Conta tinha saldo 14.600,00D e sumiu do balancete;
+ERRO;Continuidade;945 GRUPO 4.2.1;4.2.1;14.600,00;Conta tinha saldo 14.600,00D e sumiu do balancete;
+ERRO;Continuidade;946 GRUPO 4.2.1.01;4.2.1.01;5.000,00;Conta tinha saldo 5.000,00D e sumiu do balancete;
+ERRO;Continuidade;101 PRO-LABORE;4.2.1.01.00052;5.000,00;Conta tinha saldo 5.000,00D e sumiu do balancete;
+ERRO;Continuidade;947 GRUPO 4.2.1.02;4.2.1.02;750,00;Conta tinha saldo 750,00D e sumiu do balancete;
+ERRO;Continuidade;100 DEPRECIAÇÃO;4.2.1.02.00006;750,00;Conta tinha saldo 750,00D e sumiu do balancete;
+ERRO;Continuidade;948 GRUPO 4.2.1.03;4.2.1.03;8.850,00;Conta tinha saldo 8.850,00D e sumiu do balancete;
+ERRO;Continuidade;103 ENERGIA ELÉTRICA;4.2.1.03.00001;2.000,00;Conta tinha saldo 2.000,00D e sumiu do balancete;
+ERRO;Continuidade;104 ALUGUEL;4.2.1.03.00002;3.000,00;Conta tinha saldo 3.000,00D e sumiu do balancete;
+ERRO;Continuidade;106 DESPESA ESTORNADA;4.2.1.03.00004;1.000,00;Conta tinha saldo 1.000,00D e sumiu do balancete;
+ERRO;Continuidade;107 DESPESA COM ESTORNO;4.2.1.03.00005;1.000,00;Conta tinha saldo 1.000,00D e sumiu do balancete;
+ERRO;Continuidade;108 TELEFONE;4.2.1.03.00006;600,00;Conta tinha saldo 600,00D e sumiu do balancete;
+ERRO;Continuidade;109 MATERIAL DE ESCRITÓRIO;4.2.1.03.00007;1.200,00;Conta tinha saldo 1.200,00D e sumiu do balancete;
+ERRO;Continuidade;111 CONTA QUE SUMIU;4.2.1.03.00009;50,00;Conta tinha saldo 50,00D e sumiu do balancete;
+ERRO;Despesas;212 DESPESA CREDORA;5.7.01.01.00002;300,00;Despesa com saldo credor: 300,00C (esperado D);Estorno ou lançamento invertido: conferir o razão.
+ATENÇÃO;;299 LUCROS ACUMULADOS;2.3.01.01.00001;6.650,00;Natureza invertida: 6.650,00D (esperado C);Conferir o razão da conta.
+ATENÇÃO;Cruzamentos;;;;Estoque final x estoque do ativo: conta 5.3.09 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;Estoque inicial x estoque anterior: conta 5.3.08 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;ICMS s/ venda x ICMS a recolher: conta 4.1.03.05.00002 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;ICMS s/ compra x ICMS a recuperar: conta 5.3.01.01.00010 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;PIS s/ venda x PIS a recolher: conta 4.1.03.05.00004 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;COFINS s/ venda x COFINS a recolher: conta 4.1.03.05.00005 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;Depreciação x depreciação acumulada: conta 5.3.03.11 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;Pró-labore x pró-labore a pagar: conta 5.3.01.03.00002 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;IPI s/ venda x IPI a recolher: conta 4.1.03.05.00001 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;IPI s/ compra x IPI a recuperar: conta 5.3.01.01.00011 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;Amortização x amortização acumulada: conta 5.7.03.09.00002 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;Crédito de PIS x PIS a recuperar: conta 5.3.01.01.00012 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Cruzamentos;;;;Crédito de COFINS x COFINS a recuperar: conta 5.3.01.01.00013 não está no balancete;Ajustar a regra (Editar regras).
+ATENÇÃO;Deduções de vendas;208 ICMS SOBRE VENDAS;4.1.03.01.00001;2.000,00;Natureza invertida: 2.000,00D (esperado C);Conferir o razão da conta.
+ATENÇÃO;Despesas;211 DESPESAS GERAIS;5.7.01.01.00001;2.100,00;Variação nova: mês 2.100,00 x mês anterior 0,00;Conferir o razão: lançamento em duplicidade, competência errada ou classificação.

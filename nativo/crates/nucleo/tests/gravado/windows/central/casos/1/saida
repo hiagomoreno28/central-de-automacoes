@@ -1,0 +1,1419 @@
+{
+ "catalogo": "{\n \"efd_contribuicoes\": {\n  \"nome\": \"EFD Contribuições\",\n  \"curto\": \"EFD Contrib.\",\n  \"area\": \"Fiscal\",\n  \"descricao\": \"TXT da apuração de PIS/COFINS a partir do recibo da EFD-Contribuições.\",\n  \"pasta\": \"Efd Contribuições\",\n  \"exe\": \"Automacao EFD Contribuicoes.exe\",\n  \"script\": \"automacao_efd_contribuicoes.py\",\n  \"historico\": \"efd_historico.json\",\n  \"motor\": \"rust\"\n },\n \"efd_icms\": {\n  \"nome\": \"EFD ICMS\",\n  \"area\": \"Fiscal\",\n  \"descricao\": \"TXT da apuração do ICMS (E110) por estabelecimento.\",\n  \"pasta\": \"Efd Icms\",\n  \"exe\": \"Automacao EFD ICMS.exe\",\n  \"script\": \"automacao_efd_icms.py\",\n  \"historico\": \"efd_icms_historico.json\",\n  \"motor\": \"rust\"\n },\n \"estoque\": {\n  \"nome\": \"Estoque\",\n  \"area\": \"Contábil\",\n  \"descricao\": \"TXT do estoque inicial e final com os valores digitados.\",\n  \"pasta\": \"Estoque\",\n  \"exe\": \"Automacao Estoque.exe\",\n  \"script\": \"automacao_estoque.py\",\n  \"historico\": \"estoque_historico.json\",\n  \"motor\": \"rust\"\n },\n \"rj\": {\n  \"nome\": \"Recuperação Judicial\",\n  \"curto\": \"RJ\",\n  \"area\": \"Contábil\",\n  \"descricao\": \"TXT dos pagamentos da RJ (planilha PRJ) e do deságio.\",\n  \"pasta\": \"Recuperação Judicial\",\n  \"exe\": \"Automacao RJ.exe\",\n  \"script\": \"automacao_rj.py\",\n  \"historico\": \"rj_historico.json\",\n  \"motor\": \"rust\"\n },\n \"importacao_extrato\": {\n  \"nome\": \"Importação de Extrato\",\n  \"curto\": \"Extratos\",\n  \"area\": \"Contábil\",\n  \"descricao\": \"TXT dos pagamentos e recebimentos do banco (Lançamentos BANCOS da empresa), conferido com o OFX.\",\n  \"pasta\": \"Importação de Extrato\",\n  \"exe\": \"\",\n  \"script\": \"\",\n  \"historico\": \"importacao_extrato_historico.json\",\n  \"motor\": \"rust\"\n },\n \"folha\": {\n  \"nome\": \"Relatórios da Folha\",\n  \"curto\": \"Folha\",\n  \"area\": \"Folha\",\n  \"descricao\": \"Tira os relatórios da folha no Domínio e salva em PDF.\",\n  \"pasta\": \"Folha\",\n  \"exe\": \"Automacao Folha.exe\",\n  \"script\": \"automacao_dominio_folha.py\",\n  \"motor\": \"rust\"\n },\n \"conferencia_folha\": {\n  \"nome\": \"Conferência da Folha\",\n  \"curto\": \"Conf. Folha\",\n  \"area\": \"Revisão\",\n  \"descricao\": \"Confere a integração da folha no balancete com os relatórios.\",\n  \"pasta\": \"Revisão/Folha\",\n  \"exe\": \"Conferencia Folha.exe\",\n  \"script\": \"conferencia_folha.py\",\n  \"motor\": \"rust\"\n },\n \"revisao_balancete\": {\n  \"nome\": \"Revisão do Balancete\",\n  \"curto\": \"Balancete\",\n  \"area\": \"Revisão\",\n  \"descricao\": \"Aponta o que conferir em fornecedores, bancos, despesas e cruzamentos.\",\n  \"pasta\": \"Revisão/Balancete\",\n  \"exe\": \"Revisao Balancete.exe\",\n  \"script\": \"revisao_balancete.py\",\n  \"motor\": \"rust\"\n },\n \"conciliacao_bancaria\": {\n  \"nome\": \"Conciliação Bancária\",\n  \"curto\": \"Concil. bancária\",\n  \"area\": \"Revisão\",\n  \"descricao\": \"Compara o saldo de cada dia do razão do banco com o extrato e aponta o dia da divergência.\",\n  \"pasta\": \"Revisão/conciliação bancaria\",\n  \"exe\": \"\",\n  \"script\": \"conciliacao_bancaria.py\",\n  \"motor\": \"rust\"\n },\n \"conciliacao_fornecedores\": {\n  \"nome\": \"Conciliação de Fornecedores\",\n  \"curto\": \"Fornecedores\",\n  \"area\": \"Revisão\",\n  \"descricao\": \"Confere o razão dos fornecedores e adiantamentos: saldo devedor, pagamento em duplicidade e nota antiga em aberto.\",\n  \"pasta\": \"Revisão/Fornecedores\",\n  \"exe\": \"\",\n  \"script\": \"\",\n  \"historico\": \"conciliacao_fornecedores_historico.json\",\n  \"motor\": \"rust\"\n },\n \"servicos_tomados\": {\n  \"nome\": \"Serviços Tomados\",\n  \"curto\": \"Serv. Tomados\",\n  \"area\": \"Revisão\",\n  \"descricao\": \"Confere as notas de serviço (PDF) da pasta do mês com a relação de serviços tomados do Domínio.\",\n  \"pasta\": \"Revisão/Serviços Tomados\",\n  \"exe\": \"\",\n  \"script\": \"conferencia_servicos.py\",\n  \"motor\": \"rust\"\n },\n \"revisao_fiscal\": {\n  \"nome\": \"Revisão Fiscal × Balancete\",\n  \"curto\": \"Fiscal × Bal.\",\n  \"area\": \"Revisão\",\n  \"descricao\": \"Confere a apuração das EFDs (ICMS e Contribuições) com as contas do balancete e se o imposto do mês anterior foi pago.\",\n  \"pasta\": \"Revisão/Fiscal\",\n  \"exe\": \"\",\n  \"script\": \"\",\n  \"historico\": \"revisao_fiscal_historico.json\",\n  \"motor\": \"rust\"\n }\n}\n",
+ "areas": [
+  "Fiscal",
+  "Contábil",
+  "Folha",
+  "Revisão"
+ ],
+ "max": 1000,
+ "validar": [
+  "o arquivo deve ser um objeto { ... }",
+  "\"automacoes\" deve ser um objeto { \"id\": { ... } }",
+  "\"automacoes\" deve ser um objeto { \"id\": { ... } }",
+  "\"empresas\" deve ser uma lista [ ... ]",
+  "automação \"folha\": deve ser um objeto { ... }",
+  null,
+  "automação \"folha\": precisa de \"nome\" (texto)",
+  "automação \"nova\": precisa de \"pasta\" (texto)",
+  null,
+  "empresa nº 1: precisa de \"nome\" (texto)",
+  "empresa nº 2: precisa de \"nome\" (texto)",
+  "empresa \"A\": \"automacoes\" deve ser lista e \"nomes\" objeto",
+  "empresa \"A\": \"automacoes\" deve ser lista e \"nomes\" objeto",
+  "empresa \"A\": \"automacoes\" deve ser lista e \"nomes\" objeto",
+  "empresa \"A\": \"pasta\" deve ser texto",
+  null
+ ],
+ "carregar": [
+  {
+   "cfg": {
+    "automacoes": {},
+    "empresas": []
+   },
+   "arquivo": "{\n \"automacoes\": {},\n \"empresas\": []\n}"
+  },
+  {
+   "cfg": {
+    "automacoes": {},
+    "empresas": []
+   },
+   "arquivo": "{\"automacoes\": {}, \"empresas\": []}"
+  },
+  {
+   "cfg": {
+    "empresas": [
+     {
+      "nome": "Ação"
+     }
+    ],
+    "automacoes": {}
+   },
+   "arquivo": "{\n \"empresas\": [\n  {\n   \"nome\": \"Ação\"\n  }\n ],\n \"automacoes\": {}\n}"
+  },
+  {
+   "cfg": {
+    "automacoes": {},
+    "empresas": []
+   },
+   "arquivo": "{\n \"automacoes\": {},\n \"empresas\": []\n}"
+  },
+  {
+   "erro": "o arquivo deve ser um objeto { ... }",
+   "arquivo": "[]"
+  },
+  {
+   "erro": "json",
+   "arquivo": "{ quebrado"
+  },
+  {
+   "cfg": {
+    "automacoes": {
+     "folha": {
+      "exe": "Outro.exe"
+     },
+     "nova": {
+      "nome": "Nova",
+      "pasta": "Nova"
+     },
+     "efd_icms": {
+      "historico": null
+     }
+    },
+    "empresas": []
+   },
+   "arquivo": "{\n \"automacoes\": {\n  \"folha\": {\n   \"exe\": \"Outro.exe\"\n  },\n  \"nova\": {\n   \"nome\": \"Nova\",\n   \"pasta\": \"Nova\"\n  },\n  \"efd_icms\": {\n   \"historico\": null\n  }\n },\n \"empresas\": []\n}"
+  },
+  {
+   "cfg": {
+    "automacoes": {
+     "folha": {
+      "exe": "Outro.exe"
+     }
+    },
+    "empresas": [],
+    "abas": false
+   },
+   "arquivo": "{\"automacoes\": {\"folha\": {\"exe\": \"Outro.exe\"}}, \"empresas\": [], \"abas\": false}"
+  }
+ ],
+ "catalogo_cfg": {
+  "efd_contribuicoes": {
+   "nome": "EFD Contribuições",
+   "curto": "EFD Contrib.",
+   "area": "Fiscal",
+   "descricao": "TXT da apuração de PIS/COFINS a partir do recibo da EFD-Contribuições.",
+   "pasta": "Efd Contribuições",
+   "exe": "Automacao EFD Contribuicoes.exe",
+   "script": "automacao_efd_contribuicoes.py",
+   "historico": "efd_historico.json",
+   "motor": "rust"
+  },
+  "efd_icms": {
+   "nome": "EFD ICMS",
+   "area": "Fiscal",
+   "descricao": "TXT da apuração do ICMS (E110) por estabelecimento.",
+   "pasta": "Efd Icms",
+   "exe": "Automacao EFD ICMS.exe",
+   "script": "automacao_efd_icms.py",
+   "historico": "efd_icms_historico.json",
+   "motor": "rust"
+  },
+  "estoque": {
+   "nome": "Estoque",
+   "area": "Contábil",
+   "descricao": "TXT do estoque inicial e final com os valores digitados.",
+   "pasta": "Estoque",
+   "exe": "Automacao Estoque.exe",
+   "script": "automacao_estoque.py",
+   "historico": "estoque_historico.json",
+   "motor": "rust"
+  },
+  "rj": {
+   "nome": "Recuperação Judicial",
+   "curto": "RJ",
+   "area": "Contábil",
+   "descricao": "TXT dos pagamentos da RJ (planilha PRJ) e do deságio.",
+   "pasta": "Recuperação Judicial",
+   "exe": "Automacao RJ.exe",
+   "script": "automacao_rj.py",
+   "historico": "rj_historico.json",
+   "motor": "rust"
+  },
+  "importacao_extrato": {
+   "nome": "Importação de Extrato",
+   "curto": "Extratos",
+   "area": "Contábil",
+   "descricao": "TXT dos pagamentos e recebimentos do banco (Lançamentos BANCOS da empresa), conferido com o OFX.",
+   "pasta": "Importação de Extrato",
+   "exe": "",
+   "script": "",
+   "historico": "importacao_extrato_historico.json",
+   "motor": "rust"
+  },
+  "folha": {
+   "nome": "Relatórios da Folha",
+   "curto": "Folha",
+   "area": "Folha",
+   "descricao": "Tira os relatórios da folha no Domínio e salva em PDF.",
+   "pasta": "Folha",
+   "exe": "Outro.exe",
+   "script": "automacao_dominio_folha.py",
+   "motor": "rust"
+  },
+  "conferencia_folha": {
+   "nome": "Conferência da Folha",
+   "curto": "Conf. Folha",
+   "area": "Revisão",
+   "descricao": "Confere a integração da folha no balancete com os relatórios.",
+   "pasta": "Revisão/Folha",
+   "exe": "Conferencia Folha.exe",
+   "script": "conferencia_folha.py",
+   "motor": "rust"
+  },
+  "revisao_balancete": {
+   "nome": "Revisão do Balancete",
+   "curto": "Balancete",
+   "area": "Revisão",
+   "descricao": "Aponta o que conferir em fornecedores, bancos, despesas e cruzamentos.",
+   "pasta": "Revisão/Balancete",
+   "exe": "Revisao Balancete.exe",
+   "script": "revisao_balancete.py",
+   "motor": "rust"
+  },
+  "conciliacao_bancaria": {
+   "nome": "Conciliação Bancária",
+   "curto": "Concil. bancária",
+   "area": "Revisão",
+   "descricao": "Compara o saldo de cada dia do razão do banco com o extrato e aponta o dia da divergência.",
+   "pasta": "Revisão/conciliação bancaria",
+   "exe": "",
+   "script": "conciliacao_bancaria.py",
+   "motor": "rust"
+  },
+  "conciliacao_fornecedores": {
+   "nome": "Conciliação de Fornecedores",
+   "curto": "Fornecedores",
+   "area": "Revisão",
+   "descricao": "Confere o razão dos fornecedores e adiantamentos: saldo devedor, pagamento em duplicidade e nota antiga em aberto.",
+   "pasta": "Revisão/Fornecedores",
+   "exe": "",
+   "script": "",
+   "historico": "conciliacao_fornecedores_historico.json",
+   "motor": "rust"
+  },
+  "servicos_tomados": {
+   "nome": "Serviços Tomados",
+   "curto": "Serv. Tomados",
+   "area": "Revisão",
+   "descricao": "Confere as notas de serviço (PDF) da pasta do mês com a relação de serviços tomados do Domínio.",
+   "pasta": "Revisão/Serviços Tomados",
+   "exe": "",
+   "script": "conferencia_servicos.py",
+   "motor": "rust"
+  },
+  "revisao_fiscal": {
+   "nome": "Revisão Fiscal × Balancete",
+   "curto": "Fiscal × Bal.",
+   "area": "Revisão",
+   "descricao": "Confere a apuração das EFDs (ICMS e Contribuições) com as contas do balancete e se o imposto do mês anterior foi pago.",
+   "pasta": "Revisão/Fiscal",
+   "exe": "",
+   "script": "",
+   "historico": "revisao_fiscal_historico.json",
+   "motor": "rust"
+  },
+  "sem_pasta": {
+   "nome": "Sem Pasta",
+   "pasta": "Não existe"
+  }
+ },
+ "empresas": [
+  {
+   "nome": "Cd Produtos (Norte Supermercados)",
+   "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0399 - CD Produtos Alimenticios Filial 0002 - 12111333000258\\Contabil",
+   "automacoes": [
+    "efd_contribuicoes",
+    "efd_icms",
+    "estoque",
+    "rj",
+    "folha",
+    "conferencia_folha",
+    "revisao_balancete",
+    "conciliacao_bancaria"
+   ],
+   "nomes": {
+    "efd_contribuicoes": "Cd Produtos",
+    "efd_icms": "Cd Produtos",
+    "estoque": "Cd Produtos",
+    "rj": "CD Produtos (Norte Supermercados)"
+   },
+   "cadastro": "⟦repo:json⟧\\cadastro\\empresas\\cd_produtos"
+  },
+  {
+   "nome": "Gabardine",
+   "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0137 - Gabardine Industria e Comercio de Moveis - 01111555000173\\Contabil",
+   "automacoes": [
+    "importacao_extrato"
+   ],
+   "nomes": {},
+   "cadastro": "⟦repo:json⟧\\cadastro\\empresas\\gabardine"
+  },
+  {
+   "nome": "Perrone Móveis",
+   "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0273 - Perrone Moveis e Estofados - 13111444000146\\Contabil",
+   "automacoes": [
+    "folha",
+    "revisao_balancete"
+   ],
+   "nomes": {},
+   "cadastro": "⟦repo:json⟧\\cadastro\\empresas\\perrone_moveis"
+  },
+  {
+   "nome": "Tecmobil",
+   "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0335 - Tecmobil do Brasil Industria e Comercio - 60111222000103\\Contabil",
+   "automacoes": [
+    "efd_contribuicoes",
+    "efd_icms",
+    "estoque",
+    "folha",
+    "conferencia_folha",
+    "revisao_balancete",
+    "conciliacao_bancaria",
+    "servicos_tomados"
+   ],
+   "nomes": {},
+   "cadastro": "⟦repo:json⟧\\cadastro\\empresas\\tecmobil"
+  },
+  {
+   "nome": "Perrone Móveis Filial",
+   "pasta": "",
+   "automacoes": [
+    "folha"
+   ],
+   "nomes": {},
+   "cadastro": null
+  },
+  {
+   "nome": "Só do Central",
+   "pasta": "⟦arg2:json⟧",
+   "automacoes": [
+    "estoque",
+    "folha"
+   ],
+   "nomes": {
+    "estoque": "SÓ DO CENTRAL LTDA"
+   },
+   "cadastro": null
+  },
+  {
+   "nome": "Sem pasta",
+   "pasta": "C:/não/existe",
+   "automacoes": [],
+   "nomes": {},
+   "cadastro": null
+  }
+ ],
+ "argumentos": [
+  {
+   "args": [
+    "--empresa",
+    "Cd Produtos (Norte Supermercados)",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\conciliação bancaria"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\conciliação bancaria"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Cd Produtos (Norte Supermercados)",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Fornecedores"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Fornecedores"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Cd Produtos (Norte Supermercados)",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Folha"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Folha"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Cd Produtos",
+    "--base",
+    "⟦repo:json⟧\\Efd Contribuições"
+   ],
+   "pasta": "⟦repo:json⟧\\Efd Contribuições"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Cd Produtos",
+    "--base",
+    "⟦repo:json⟧\\Efd Icms"
+   ],
+   "pasta": "⟦repo:json⟧\\Efd Icms"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Cd Produtos",
+    "--base",
+    "⟦repo:json⟧\\Estoque"
+   ],
+   "pasta": "⟦repo:json⟧\\Estoque"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Cd Produtos (Norte Supermercados)",
+    "--base",
+    "⟦repo:json⟧\\Folha"
+   ],
+   "pasta": "⟦repo:json⟧\\Folha"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Cd Produtos (Norte Supermercados)",
+    "--base",
+    "⟦repo:json⟧\\Importação de Extrato"
+   ],
+   "pasta": "⟦repo:json⟧\\Importação de Extrato"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Cd Produtos (Norte Supermercados)",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Balancete"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Balancete"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Cd Produtos (Norte Supermercados)",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Fiscal"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Fiscal"
+  },
+  {
+   "args": [
+    "--empresa",
+    "CD Produtos (Norte Supermercados)",
+    "--base",
+    "⟦repo:json⟧\\Recuperação Judicial"
+   ],
+   "pasta": "⟦repo:json⟧\\Recuperação Judicial"
+  },
+  {
+   "erro": "Pasta da automação Sem Pasta não encontrada:\n⟦repo:json⟧\\Não existe"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Cd Produtos (Norte Supermercados)",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Serviços Tomados"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Serviços Tomados"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Gabardine",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\conciliação bancaria"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\conciliação bancaria"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Gabardine",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Fornecedores"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Fornecedores"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Gabardine",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Folha"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Folha"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Gabardine",
+    "--base",
+    "⟦repo:json⟧\\Efd Contribuições"
+   ],
+   "pasta": "⟦repo:json⟧\\Efd Contribuições"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Gabardine",
+    "--base",
+    "⟦repo:json⟧\\Efd Icms"
+   ],
+   "pasta": "⟦repo:json⟧\\Efd Icms"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Gabardine",
+    "--base",
+    "⟦repo:json⟧\\Estoque"
+   ],
+   "pasta": "⟦repo:json⟧\\Estoque"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Gabardine",
+    "--base",
+    "⟦repo:json⟧\\Folha"
+   ],
+   "pasta": "⟦repo:json⟧\\Folha"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Gabardine",
+    "--base",
+    "⟦repo:json⟧\\Importação de Extrato"
+   ],
+   "pasta": "⟦repo:json⟧\\Importação de Extrato"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Gabardine",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Balancete"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Balancete"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Gabardine",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Fiscal"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Fiscal"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Gabardine",
+    "--base",
+    "⟦repo:json⟧\\Recuperação Judicial"
+   ],
+   "pasta": "⟦repo:json⟧\\Recuperação Judicial"
+  },
+  {
+   "erro": "Pasta da automação Sem Pasta não encontrada:\n⟦repo:json⟧\\Não existe"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Gabardine",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Serviços Tomados"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Serviços Tomados"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\conciliação bancaria"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\conciliação bancaria"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Fornecedores"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Fornecedores"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Folha"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Folha"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis",
+    "--base",
+    "⟦repo:json⟧\\Efd Contribuições"
+   ],
+   "pasta": "⟦repo:json⟧\\Efd Contribuições"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis",
+    "--base",
+    "⟦repo:json⟧\\Efd Icms"
+   ],
+   "pasta": "⟦repo:json⟧\\Efd Icms"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis",
+    "--base",
+    "⟦repo:json⟧\\Estoque"
+   ],
+   "pasta": "⟦repo:json⟧\\Estoque"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis",
+    "--base",
+    "⟦repo:json⟧\\Folha"
+   ],
+   "pasta": "⟦repo:json⟧\\Folha"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis",
+    "--base",
+    "⟦repo:json⟧\\Importação de Extrato"
+   ],
+   "pasta": "⟦repo:json⟧\\Importação de Extrato"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Balancete"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Balancete"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Fiscal"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Fiscal"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis",
+    "--base",
+    "⟦repo:json⟧\\Recuperação Judicial"
+   ],
+   "pasta": "⟦repo:json⟧\\Recuperação Judicial"
+  },
+  {
+   "erro": "Pasta da automação Sem Pasta não encontrada:\n⟦repo:json⟧\\Não existe"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Serviços Tomados"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Serviços Tomados"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Tecmobil",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\conciliação bancaria"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\conciliação bancaria"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Tecmobil",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Fornecedores"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Fornecedores"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Tecmobil",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Folha"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Folha"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Tecmobil",
+    "--base",
+    "⟦repo:json⟧\\Efd Contribuições"
+   ],
+   "pasta": "⟦repo:json⟧\\Efd Contribuições"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Tecmobil",
+    "--base",
+    "⟦repo:json⟧\\Efd Icms"
+   ],
+   "pasta": "⟦repo:json⟧\\Efd Icms"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Tecmobil",
+    "--base",
+    "⟦repo:json⟧\\Estoque"
+   ],
+   "pasta": "⟦repo:json⟧\\Estoque"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Tecmobil",
+    "--base",
+    "⟦repo:json⟧\\Folha"
+   ],
+   "pasta": "⟦repo:json⟧\\Folha"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Tecmobil",
+    "--base",
+    "⟦repo:json⟧\\Importação de Extrato"
+   ],
+   "pasta": "⟦repo:json⟧\\Importação de Extrato"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Tecmobil",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Balancete"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Balancete"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Tecmobil",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Fiscal"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Fiscal"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Tecmobil",
+    "--base",
+    "⟦repo:json⟧\\Recuperação Judicial"
+   ],
+   "pasta": "⟦repo:json⟧\\Recuperação Judicial"
+  },
+  {
+   "erro": "Pasta da automação Sem Pasta não encontrada:\n⟦repo:json⟧\\Não existe"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Tecmobil",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Serviços Tomados"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Serviços Tomados"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis Filial",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\conciliação bancaria"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\conciliação bancaria"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis Filial",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Fornecedores"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Fornecedores"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis Filial",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Folha"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Folha"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis Filial",
+    "--base",
+    "⟦repo:json⟧\\Efd Contribuições"
+   ],
+   "pasta": "⟦repo:json⟧\\Efd Contribuições"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis Filial",
+    "--base",
+    "⟦repo:json⟧\\Efd Icms"
+   ],
+   "pasta": "⟦repo:json⟧\\Efd Icms"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis Filial",
+    "--base",
+    "⟦repo:json⟧\\Estoque"
+   ],
+   "pasta": "⟦repo:json⟧\\Estoque"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis Filial",
+    "--base",
+    "⟦repo:json⟧\\Folha"
+   ],
+   "pasta": "⟦repo:json⟧\\Folha"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis Filial",
+    "--base",
+    "⟦repo:json⟧\\Importação de Extrato"
+   ],
+   "pasta": "⟦repo:json⟧\\Importação de Extrato"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis Filial",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Balancete"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Balancete"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis Filial",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Fiscal"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Fiscal"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis Filial",
+    "--base",
+    "⟦repo:json⟧\\Recuperação Judicial"
+   ],
+   "pasta": "⟦repo:json⟧\\Recuperação Judicial"
+  },
+  {
+   "erro": "Pasta da automação Sem Pasta não encontrada:\n⟦repo:json⟧\\Não existe"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Perrone Móveis Filial",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Serviços Tomados"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Serviços Tomados"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Só do Central",
+    "--pasta",
+    "⟦arg2:json⟧",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\conciliação bancaria"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\conciliação bancaria"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Só do Central",
+    "--pasta",
+    "⟦arg2:json⟧",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Fornecedores"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Fornecedores"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Só do Central",
+    "--pasta",
+    "⟦arg2:json⟧",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Folha"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Folha"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Só do Central",
+    "--pasta",
+    "⟦arg2:json⟧",
+    "--base",
+    "⟦repo:json⟧\\Efd Contribuições"
+   ],
+   "pasta": "⟦repo:json⟧\\Efd Contribuições"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Só do Central",
+    "--pasta",
+    "⟦arg2:json⟧",
+    "--base",
+    "⟦repo:json⟧\\Efd Icms"
+   ],
+   "pasta": "⟦repo:json⟧\\Efd Icms"
+  },
+  {
+   "args": [
+    "--empresa",
+    "SÓ DO CENTRAL LTDA",
+    "--pasta",
+    "⟦arg2:json⟧",
+    "--base",
+    "⟦repo:json⟧\\Estoque"
+   ],
+   "pasta": "⟦repo:json⟧\\Estoque"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Só do Central",
+    "--pasta",
+    "⟦arg2:json⟧",
+    "--base",
+    "⟦repo:json⟧\\Folha"
+   ],
+   "pasta": "⟦repo:json⟧\\Folha"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Só do Central",
+    "--pasta",
+    "⟦arg2:json⟧",
+    "--base",
+    "⟦repo:json⟧\\Importação de Extrato"
+   ],
+   "pasta": "⟦repo:json⟧\\Importação de Extrato"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Só do Central",
+    "--pasta",
+    "⟦arg2:json⟧",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Balancete"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Balancete"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Só do Central",
+    "--pasta",
+    "⟦arg2:json⟧",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Fiscal"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Fiscal"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Só do Central",
+    "--pasta",
+    "⟦arg2:json⟧",
+    "--base",
+    "⟦repo:json⟧\\Recuperação Judicial"
+   ],
+   "pasta": "⟦repo:json⟧\\Recuperação Judicial"
+  },
+  {
+   "erro": "Pasta da automação Sem Pasta não encontrada:\n⟦repo:json⟧\\Não existe"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Só do Central",
+    "--pasta",
+    "⟦arg2:json⟧",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Serviços Tomados"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Serviços Tomados"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Sem pasta",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\conciliação bancaria"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\conciliação bancaria"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Sem pasta",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Fornecedores"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Fornecedores"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Sem pasta",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Folha"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Folha"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Sem pasta",
+    "--base",
+    "⟦repo:json⟧\\Efd Contribuições"
+   ],
+   "pasta": "⟦repo:json⟧\\Efd Contribuições"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Sem pasta",
+    "--base",
+    "⟦repo:json⟧\\Efd Icms"
+   ],
+   "pasta": "⟦repo:json⟧\\Efd Icms"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Sem pasta",
+    "--base",
+    "⟦repo:json⟧\\Estoque"
+   ],
+   "pasta": "⟦repo:json⟧\\Estoque"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Sem pasta",
+    "--base",
+    "⟦repo:json⟧\\Folha"
+   ],
+   "pasta": "⟦repo:json⟧\\Folha"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Sem pasta",
+    "--base",
+    "⟦repo:json⟧\\Importação de Extrato"
+   ],
+   "pasta": "⟦repo:json⟧\\Importação de Extrato"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Sem pasta",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Balancete"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Balancete"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Sem pasta",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Fiscal"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Fiscal"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Sem pasta",
+    "--base",
+    "⟦repo:json⟧\\Recuperação Judicial"
+   ],
+   "pasta": "⟦repo:json⟧\\Recuperação Judicial"
+  },
+  {
+   "erro": "Pasta da automação Sem Pasta não encontrada:\n⟦repo:json⟧\\Não existe"
+  },
+  {
+   "args": [
+    "--empresa",
+    "Sem pasta",
+    "--base",
+    "⟦repo:json⟧\\Revisão\\Serviços Tomados"
+   ],
+   "pasta": "⟦repo:json⟧\\Revisão\\Serviços Tomados"
+  }
+ ],
+ "registros": [
+  [],
+  [],
+  [],
+  [
+   {
+    "automacao": "folha",
+    "empresa": "X",
+    "quando": "2026-10-01 08:00",
+    "obs": "ç"
+   }
+  ]
+ ],
+ "historico": "{\n \"registros\": [\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 04:04\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 05:05\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 06:06\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 07:07\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 08:08\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 09:09\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 10:10\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 11:11\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 12:12\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 13:13\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 14:14\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 15:15\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 16:16\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 17:17\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 18:18\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 19:19\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 20:20\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 21:21\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 22:22\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 23:23\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 00:24\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 01:25\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 02:26\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 03:27\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 04:28\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 05:29\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 06:30\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 07:31\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 08:32\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 09:33\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 10:34\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 11:35\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 12:36\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 13:37\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 14:38\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 15:39\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 16:40\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 17:41\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 18:42\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 19:43\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 20:44\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 21:45\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 22:46\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 23:47\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 00:48\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 01:49\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 02:50\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 03:51\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 04:52\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 05:53\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 06:54\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 07:55\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 08:56\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 09:57\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 10:58\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 11:59\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 12:00\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 13:01\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 14:02\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 15:03\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 16:04\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 17:05\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 18:06\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 19:07\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 20:08\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 21:09\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 22:10\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 23:11\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 00:12\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 01:13\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 02:14\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 03:15\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 04:16\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 05:17\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 06:18\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 07:19\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 08:20\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 09:21\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 10:22\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 11:23\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 12:24\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 13:25\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 14:26\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 15:27\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 16:28\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 17:29\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 18:30\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 19:31\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 20:32\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 21:33\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 22:34\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 23:35\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 00:36\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 01:37\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 02:38\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 03:39\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 04:40\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 05:41\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 06:42\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 07:43\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 08:44\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 09:45\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 10:46\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 11:47\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 12:48\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 13:49\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 14:50\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 15:51\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 16:52\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 17:53\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 18:54\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 19:55\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 20:56\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 21:57\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 22:58\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 23:59\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 00:00\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 01:01\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 02:02\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 03:03\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 04:04\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 05:05\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 06:06\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 07:07\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 08:08\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 09:09\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 10:10\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 11:11\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 12:12\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 13:13\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 14:14\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 15:15\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 16:16\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 17:17\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 18:18\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 19:19\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 20:20\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 21:21\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 22:22\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 23:23\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 00:24\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 01:25\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 02:26\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 03:27\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 04:28\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 05:29\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 06:30\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 07:31\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 08:32\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 09:33\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 10:34\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 11:35\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 12:36\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 13:37\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 14:38\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 15:39\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 16:40\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 17:41\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 18:42\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 19:43\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 20:44\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 21:45\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 22:46\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 23:47\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 00:48\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 01:49\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 02:50\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 03:51\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 04:52\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 05:53\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 06:54\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 07:55\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 08:56\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 09:57\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 10:58\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 11:59\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 12:00\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 13:01\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 14:02\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 15:03\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 16:04\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 17:05\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 18:06\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 19:07\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 20:08\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 21:09\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 22:10\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 23:11\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 00:12\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 01:13\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 02:14\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 03:15\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 04:16\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 05:17\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 06:18\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 07:19\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 08:20\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 09:21\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 10:22\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 11:23\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 12:24\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 13:25\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 14:26\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 15:27\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 16:28\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 17:29\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 18:30\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 19:31\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 20:32\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 21:33\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 22:34\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 23:35\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 00:36\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 01:37\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 02:38\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 03:39\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 04:40\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 05:41\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 06:42\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 07:43\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 08:44\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 09:45\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 10:46\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 11:47\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 12:48\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 13:49\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 14:50\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 15:51\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 16:52\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 17:53\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 18:54\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 19:55\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 20:56\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 21:57\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 22:58\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 23:59\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 00:00\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 01:01\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 02:02\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 03:03\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 04:04\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 05:05\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 06:06\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 07:07\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 08:08\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 09:09\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 10:10\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 11:11\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 12:12\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 13:13\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 14:14\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 15:15\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 16:16\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 17:17\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 18:18\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 19:19\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 20:20\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 21:21\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 22:22\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 23:23\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 00:24\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 01:25\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 02:26\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 03:27\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 04:28\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 05:29\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 06:30\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 07:31\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 08:32\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 09:33\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 10:34\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 11:35\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 12:36\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 13:37\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 14:38\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 15:39\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 16:40\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 17:41\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 18:42\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 19:43\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 20:44\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 21:45\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 22:46\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 23:47\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 00:48\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 01:49\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 02:50\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 03:51\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 04:52\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 05:53\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 06:54\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 07:55\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 08:56\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 09:57\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 10:58\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 11:59\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 12:00\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 13:01\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 14:02\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 15:03\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 16:04\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 17:05\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 18:06\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 19:07\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 20:08\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 21:09\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 22:10\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 23:11\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 00:12\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 01:13\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 02:14\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 03:15\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 04:16\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 05:17\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 06:18\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 07:19\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 08:20\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 09:21\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 10:22\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 11:23\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 12:24\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 13:25\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 14:26\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 15:27\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 16:28\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 17:29\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 18:30\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 19:31\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 20:32\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 21:33\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 22:34\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 23:35\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 00:36\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 01:37\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 02:38\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 03:39\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 04:40\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 05:41\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 06:42\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 07:43\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 08:44\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 09:45\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 10:46\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 11:47\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 12:48\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 13:49\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 14:50\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 15:51\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 16:52\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 17:53\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 18:54\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 19:55\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 20:56\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 21:57\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 22:58\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 23:59\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 00:00\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 01:01\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 02:02\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 03:03\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 04:04\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 05:05\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 06:06\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 07:07\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 08:08\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 09:09\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 10:10\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 11:11\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 12:12\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 13:13\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 14:14\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 15:15\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 16:16\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 17:17\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 18:18\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 19:19\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 20:20\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 21:21\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 22:22\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 23:23\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 00:24\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 01:25\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 02:26\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 03:27\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 04:28\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 05:29\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 06:30\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 07:31\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 08:32\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 09:33\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 10:34\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 11:35\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 12:36\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 13:37\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 14:38\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 15:39\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 16:40\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 17:41\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 18:42\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 19:43\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 20:44\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 21:45\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 22:46\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 23:47\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 00:48\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 01:49\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 02:50\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 03:51\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 04:52\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 05:53\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 06:54\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 07:55\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 08:56\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 09:57\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 10:58\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 11:59\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 12:00\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 13:01\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 14:02\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 15:03\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 16:04\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 17:05\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 18:06\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 19:07\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 20:08\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 21:09\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 22:10\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 23:11\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 00:12\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 01:13\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 02:14\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 03:15\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 04:16\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 05:17\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 06:18\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 07:19\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 08:20\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 09:21\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 10:22\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 11:23\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 12:24\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 13:25\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 14:26\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 15:27\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 16:28\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 17:29\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 18:30\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 19:31\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 20:32\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 21:33\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 22:34\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 23:35\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 00:36\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 01:37\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 02:38\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 03:39\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 04:40\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 05:41\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 06:42\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 07:43\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 08:44\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 09:45\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 10:46\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 11:47\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 12:48\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 13:49\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 14:50\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 15:51\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 16:52\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 17:53\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 18:54\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 19:55\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 20:56\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 21:57\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 22:58\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 23:59\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 00:00\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 01:01\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 02:02\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 03:03\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 04:04\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 05:05\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 06:06\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 07:07\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 08:08\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 09:09\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 10:10\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 11:11\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 12:12\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 13:13\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 14:14\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 15:15\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 16:16\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 17:17\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 18:18\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 19:19\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 20:20\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 21:21\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 22:22\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 23:23\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 00:24\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 01:25\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 02:26\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 03:27\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 04:28\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 05:29\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 06:30\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 07:31\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 08:32\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 09:33\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 10:34\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 11:35\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 12:36\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 13:37\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 14:38\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 15:39\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 16:40\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 17:41\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 18:42\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 19:43\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 20:44\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 21:45\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 22:46\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 23:47\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 00:48\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 01:49\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 02:50\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 03:51\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 04:52\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 05:53\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 06:54\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 07:55\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 08:56\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 09:57\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 10:58\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 11:59\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 12:00\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 13:01\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 14:02\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 15:03\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 16:04\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 17:05\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 18:06\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 19:07\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 20:08\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 21:09\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 22:10\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 23:11\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 00:12\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 01:13\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 02:14\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 03:15\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 04:16\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 05:17\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 06:18\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 07:19\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 08:20\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 09:21\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 10:22\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 11:23\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 12:24\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 13:25\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 14:26\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 15:27\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 16:28\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 17:29\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 18:30\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 19:31\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 20:32\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 21:33\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 22:34\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 23:35\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 00:36\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 01:37\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 02:38\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 03:39\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 04:40\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 05:41\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 06:42\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 07:43\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 08:44\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 09:45\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 10:46\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 11:47\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 12:48\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 13:49\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 14:50\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 15:51\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 16:52\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 17:53\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 18:54\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 19:55\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 20:56\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 21:57\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 22:58\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 23:59\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 00:00\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 01:01\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 02:02\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 03:03\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 04:04\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 05:05\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 06:06\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 07:07\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 08:08\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 09:09\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 10:10\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 11:11\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 12:12\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 13:13\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 14:14\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 15:15\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 16:16\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 17:17\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 18:18\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 19:19\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 20:20\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 21:21\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 22:22\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 23:23\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 00:24\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 01:25\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 02:26\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 03:27\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 04:28\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 05:29\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 06:30\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 07:31\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 08:32\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 09:33\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 10:34\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 11:35\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 12:36\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 13:37\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 14:38\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 15:39\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 16:40\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 17:41\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 18:42\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 19:43\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 20:44\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 21:45\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 22:46\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 23:47\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 00:48\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 01:49\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 02:50\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 03:51\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 04:52\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 05:53\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 06:54\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 07:55\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 08:56\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 09:57\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 10:58\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 11:59\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 12:00\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 13:01\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 14:02\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 15:03\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 16:04\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 17:05\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 18:06\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 19:07\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 20:08\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 21:09\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 22:10\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 23:11\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 00:12\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 01:13\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 02:14\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 03:15\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 04:16\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 05:17\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 06:18\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 07:19\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 08:20\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 09:21\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 10:22\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 11:23\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 12:24\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 13:25\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 14:26\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 15:27\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 16:28\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 17:29\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 18:30\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 19:31\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 20:32\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 21:33\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 22:34\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 23:35\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 00:36\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 01:37\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 02:38\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 03:39\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 04:40\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 05:41\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 06:42\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 07:43\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 08:44\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 09:45\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 10:46\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 11:47\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 12:48\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 13:49\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 14:50\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 15:51\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 16:52\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 17:53\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 18:54\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 19:55\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 20:56\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 21:57\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 22:58\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 23:59\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 00:00\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 01:01\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 02:02\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 03:03\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 04:04\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 05:05\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 06:06\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 07:07\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 08:08\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 09:09\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 10:10\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 11:11\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 12:12\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 13:13\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 14:14\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 15:15\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 16:16\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 17:17\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 18:18\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 19:19\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 20:20\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 21:21\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 22:22\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 23:23\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 00:24\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 01:25\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 02:26\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 03:27\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 04:28\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 05:29\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 06:30\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 07:31\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 08:32\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 09:33\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 10:34\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 11:35\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 12:36\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 13:37\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 14:38\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 15:39\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 16:40\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 17:41\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 18:42\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 19:43\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 20:44\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 21:45\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 22:46\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 23:47\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 00:48\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 01:49\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 02:50\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 03:51\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 04:52\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 05:53\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 06:54\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 07:55\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 08:56\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 09:57\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 10:58\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 11:59\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 12:00\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 13:01\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 14:02\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 15:03\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 16:04\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 17:05\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 18:06\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 19:07\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 20:08\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 21:09\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 22:10\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 23:11\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 00:12\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 01:13\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 02:14\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 03:15\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 04:16\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 05:17\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 06:18\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 07:19\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 08:20\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 09:21\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 10:22\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 11:23\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 12:24\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 13:25\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 14:26\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 15:27\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 16:28\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 17:29\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 18:30\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 19:31\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 20:32\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 21:33\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 22:34\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 23:35\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 00:36\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 01:37\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 02:38\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 03:39\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 04:40\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 05:41\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 06:42\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 07:43\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 08:44\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 09:45\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 10:46\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 11:47\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 12:48\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 13:49\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 14:50\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 15:51\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 16:52\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 17:53\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 18:54\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 19:55\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 20:56\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 21:57\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 22:58\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 23:59\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 00:00\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 01:01\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 02:02\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 03:03\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 04:04\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 05:05\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 06:06\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 07:07\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 08:08\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 09:09\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 10:10\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 11:11\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 12:12\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 13:13\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 14:14\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 15:15\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 16:16\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 17:17\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 18:18\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 19:19\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 20:20\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 21:21\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 22:22\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 23:23\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 00:24\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 01:25\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 02:26\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 03:27\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 04:28\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 05:29\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 06:30\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 07:31\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 08:32\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 09:33\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 10:34\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 11:35\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 12:36\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 13:37\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 14:38\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 15:39\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 16:40\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 17:41\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 18:42\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 19:43\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 20:44\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 21:45\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 22:46\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 23:47\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 00:48\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 01:49\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 02:50\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 03:51\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 04:52\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 05:53\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 06:54\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 07:55\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 08:56\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 09:57\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 10:58\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 11:59\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 12:00\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 13:01\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 14:02\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 15:03\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 16:04\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 17:05\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 18:06\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 19:07\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 20:08\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 21:09\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 22:10\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 23:11\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 00:12\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 01:13\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 02:14\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 03:15\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 04:16\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 05:17\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 06:18\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 07:19\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 08:20\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 09:21\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 10:22\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 11:23\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 12:24\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 13:25\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 14:26\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 15:27\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 16:28\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 17:29\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 18:30\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 19:31\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 20:32\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 21:33\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 22:34\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 23:35\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 00:36\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 01:37\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 02:38\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 03:39\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 04:40\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 05:41\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 06:42\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 07:43\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 08:44\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 09:45\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 10:46\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 11:47\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 12:48\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 13:49\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 14:50\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 15:51\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 16:52\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 17:53\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 18:54\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 19:55\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 20:56\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 21:57\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 22:58\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 23:59\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 00:00\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 01:01\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 02:02\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 03:03\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 04:04\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 05:05\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 06:06\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 07:07\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 08:08\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 09:09\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 10:10\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 11:11\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 12:12\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 13:13\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 14:14\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-24 15:15\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-25 16:16\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-26 17:17\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-27 18:18\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-28 19:19\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-01 20:20\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-02 21:21\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-03 22:22\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-04 23:23\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-05 00:24\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-06 01:25\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-07 02:26\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-08 03:27\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-09 04:28\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-10 05:29\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-11 06:30\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-12 07:31\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-13 08:32\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-14 09:33\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-15 10:34\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-16 11:35\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 2\",\n   \"quando\": \"2026-10-17 12:36\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 3\",\n   \"quando\": \"2026-10-18 13:37\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 4\",\n   \"quando\": \"2026-10-19 14:38\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 5\",\n   \"quando\": \"2026-10-20 15:39\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 6\",\n   \"quando\": \"2026-10-21 16:40\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 0\",\n   \"quando\": \"2026-10-22 17:41\"\n  },\n  {\n   \"automacao\": \"estoque\",\n   \"empresa\": \"Empresa 1\",\n   \"quando\": \"2026-10-23 18:42\"\n  },\n  {\n   \"automacao\": \"folha\",\n   \"empresa\": \"Perrone Móveis\",\n   \"quando\": \"2026-11-05 09:07\"\n  }\n ]\n}",
+ "competencia_do_dia": [
+  "09/2026",
+  "12/2025",
+  "11/2026",
+  "01/2027"
+ ],
+ "mudar_competencia": [
+  "08/2026",
+  "10/2026",
+  "12/2025",
+  "01/2027",
+  "12/2024",
+  "12/2028"
+ ],
+ "historicos": {
+  "efd_contribuicoes": {},
+  "efd_icms": {},
+  "estoque": {
+   "Cd Produtos - Agrolar": {
+    "09/2026": {
+     "estoque_inicial": 1122893.24,
+     "estoque_final": 996843.82,
+     "itens": 7070,
+     "arquivo": "Estoque Agrolar Mat. Construção  30-09.xls",
+     "txt": "C:\\Users\\conta\\Consultor Tributario\\Arquivos - Contato\\Departamento Contabil\\Empresas\\Lucro Real\\Cd Produtos ( Norte Supermercados)\\2026\\09-2026\\IMPORTAÇÃO\\202 - Estoque Agrolar - 202609.txt",
+     "gerado_em": "20/10/2026 23:58"
+    }
+   },
+   "Cd Produtos - Supermercado": {
+    "09/2026": {
+     "estoque_inicial": 1978643.49,
+     "estoque_final": 2006238.23,
+     "itens": 8754,
+     "arquivo": "Estoque Supermercado 30-09.xlsx",
+     "txt": "C:\\Users\\conta\\Consultor Tributario\\Arquivos - Contato\\Departamento Contabil\\Empresas\\Lucro Real\\Cd Produtos ( Norte Supermercados)\\2026\\09-2026\\IMPORTAÇÃO\\202 - Estoque Supermercado - 202609.txt",
+     "gerado_em": "20/10/2026 23:59"
+    }
+   }
+  },
+  "rj": {
+   "CD Produtos (Norte Supermercados)": {
+    "09/2026": {
+     "credores": 21,
+     "total_pagamentos": 21336.42,
+     "total_juros": 4861.48,
+     "total_desagio": 51445.98,
+     "arquivo": "PRJ.xlsx",
+     "txt": "C:\\Users\\conta\\Consultor Tributario\\Arquivos - Contato\\Departamento Contabil\\Empresas\\Lucro Real\\Cd Produtos ( Norte Supermercados)\\2026\\09-2026\\IMPORTAÇÃO\\RJ.txt",
+     "gerado_em": "21/10/2026 07:32"
+    }
+   }
+  },
+  "importacao_extrato": {},
+  "folha": {},
+  "conferencia_folha": {},
+  "revisao_balancete": {},
+  "conciliacao_bancaria": {},
+  "conciliacao_fornecedores": {},
+  "servicos_tomados": {},
+  "revisao_fiscal": {},
+  "sem_pasta": {}
+ },
+ "situacao": {
+  "09/2026": {
+   "Cd Produtos (Norte Supermercados)": {
+    "efd_contribuicoes": false,
+    "efd_icms": false,
+    "estoque": false,
+    "rj": true,
+    "folha": false,
+    "conferencia_folha": false,
+    "revisao_balancete": false,
+    "conciliacao_bancaria": false
+   },
+   "Gabardine": {
+    "importacao_extrato": false
+   },
+   "Perrone Móveis": {
+    "folha": false,
+    "revisao_balancete": false
+   },
+   "Tecmobil": {
+    "efd_contribuicoes": false,
+    "efd_icms": false,
+    "estoque": false,
+    "folha": false,
+    "conferencia_folha": false,
+    "revisao_balancete": false,
+    "conciliacao_bancaria": false,
+    "servicos_tomados": false
+   },
+   "Perrone Móveis Filial": {
+    "folha": false
+   },
+   "Só do Central": {
+    "estoque": true,
+    "folha": true
+   },
+   "Sem pasta": {}
+  },
+  "10/2026": {
+   "Cd Produtos (Norte Supermercados)": {
+    "efd_contribuicoes": false,
+    "efd_icms": false,
+    "estoque": false,
+    "rj": false,
+    "folha": false,
+    "conferencia_folha": false,
+    "revisao_balancete": false,
+    "conciliacao_bancaria": false
+   },
+   "Gabardine": {
+    "importacao_extrato": false
+   },
+   "Perrone Móveis": {
+    "folha": false,
+    "revisao_balancete": false
+   },
+   "Tecmobil": {
+    "efd_contribuicoes": false,
+    "efd_icms": false,
+    "estoque": false,
+    "folha": false,
+    "conferencia_folha": false,
+    "revisao_balancete": false,
+    "conciliacao_bancaria": false,
+    "servicos_tomados": false
+   },
+   "Perrone Móveis Filial": {
+    "folha": false
+   },
+   "Só do Central": {
+    "estoque": false,
+    "folha": true
+   },
+   "Sem pasta": {}
+  },
+  "12/2025": {
+   "Cd Produtos (Norte Supermercados)": {
+    "efd_contribuicoes": false,
+    "efd_icms": false,
+    "estoque": false,
+    "rj": false,
+    "folha": false,
+    "conferencia_folha": false,
+    "revisao_balancete": false,
+    "conciliacao_bancaria": false
+   },
+   "Gabardine": {
+    "importacao_extrato": false
+   },
+   "Perrone Móveis": {
+    "folha": false,
+    "revisao_balancete": false
+   },
+   "Tecmobil": {
+    "efd_contribuicoes": false,
+    "efd_icms": false,
+    "estoque": false,
+    "folha": false,
+    "conferencia_folha": false,
+    "revisao_balancete": false,
+    "conciliacao_bancaria": false,
+    "servicos_tomados": false
+   },
+   "Perrone Móveis Filial": {
+    "folha": false
+   },
+   "Só do Central": {
+    "estoque": false,
+    "folha": false
+   },
+   "Sem pasta": {}
+  },
+  "08/2026": {
+   "Cd Produtos (Norte Supermercados)": {
+    "efd_contribuicoes": false,
+    "efd_icms": false,
+    "estoque": false,
+    "rj": false,
+    "folha": false,
+    "conferencia_folha": false,
+    "revisao_balancete": false,
+    "conciliacao_bancaria": false
+   },
+   "Gabardine": {
+    "importacao_extrato": false
+   },
+   "Perrone Móveis": {
+    "folha": false,
+    "revisao_balancete": false
+   },
+   "Tecmobil": {
+    "efd_contribuicoes": false,
+    "efd_icms": false,
+    "estoque": false,
+    "folha": false,
+    "conferencia_folha": false,
+    "revisao_balancete": false,
+    "conciliacao_bancaria": false,
+    "servicos_tomados": false
+   },
+   "Perrone Móveis Filial": {
+    "folha": false
+   },
+   "Só do Central": {
+    "estoque": false,
+    "folha": true
+   },
+   "Sem pasta": {}
+  }
+ },
+ "recentes": [
+  [
+   [
+    "nada",
+    "Tecmobil",
+    "2026-10-02 08:00"
+   ]
+  ],
+  [
+   [
+    "nada",
+    "Tecmobil",
+    "2026-10-02 08:00"
+   ],
+   [
+    "efd_icms",
+    "Tecmobil",
+    5
+   ],
+   [
+    "estoque",
+    "Perrone Móveis",
+    "2026-10-20 14:30"
+   ]
+  ],
+  [
+   [
+    "nada",
+    "Tecmobil",
+    "2026-10-02 08:00"
+   ],
+   [
+    "efd_icms",
+    "Tecmobil",
+    5
+   ],
+   [
+    "estoque",
+    "Perrone Móveis",
+    "2026-10-20 14:30"
+   ],
+   [
+    "rj",
+    "Tecmobil",
+    "2026-01-15 10:00"
+   ],
+   [
+    "folha",
+    "Só do Central",
+    "2026-11-01 00:00"
+   ]
+  ]
+ ],
+ "pendencias": [
+  [
+   "Perrone Móveis",
+   "revisao_balancete"
+  ],
+  [
+   "Empresa (com) parênteses",
+   "folha"
+  ],
+  [
+   "Empresa (com) parênteses",
+   "estoque"
+  ]
+ ],
+ "nome_curto": [
+  "Cd Produtos",
+  "(Só parênteses)",
+  "Tecmobil",
+  "Sem"
+ ]
+}

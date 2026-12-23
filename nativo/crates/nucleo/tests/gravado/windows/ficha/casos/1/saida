@@ -1,0 +1,3895 @@
+{
+ "fichas": {
+  "alfa": {
+   "id": "alfa",
+   "nome": "Alfa Comércio Ltda.",
+   "codigo_dominio": 77,
+   "pasta": "C:\\Alfa",
+   "cnpj": "11.111.111/0001-11",
+   "filial": 77,
+   "automacoes": [
+    "efd_contribuicoes",
+    "efd_icms",
+    "estoque",
+    "rj",
+    "revisao_balancete",
+    "conferencia_folha",
+    "conciliacao_bancaria",
+    "folha",
+    "servicos_tomados",
+    "inexistente"
+   ],
+   "marcadores": [
+    "ipi",
+    "rj"
+   ],
+   "contas": {
+    "cofins_recuperar": "116",
+    "cofins_sobre_compras": "",
+    "cofins_sobre_vendas": "3195",
+    "cofins_recolher": "90",
+    "pis_sobre_vendas": "2241",
+    "pis_recolher": "81",
+    "pis_recuperar": "",
+    "pis_sobre_compras": "",
+    "icms_recuperar": "300",
+    "icms_sobre_compras": "302",
+    "icms_recolher": "303",
+    "icms_sobre_vendas": "",
+    "ipi_recuperar": "310",
+    "ipi_sobre_compras": "",
+    "ipi_recolher": "",
+    "ipi_sobre_vendas": "",
+    "estoque_inicial": "502",
+    "estoque@loja": "501",
+    "estoque_final": "503",
+    "estoque_inicial_extra": "504",
+    "estoque@matriz": "500"
+   },
+   "lancamentos": {
+    "efd_contribuicoes": [
+     {
+      "id": "cofins_credito",
+      "nome": "COFINS: crédito",
+      "quando": null,
+      "historico_geral": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "cofins_recuperar",
+      "credito": "cofins_sobre_compras"
+     },
+     {
+      "id": "cofins_apurada",
+      "nome": "COFINS: a recolher",
+      "quando": null,
+      "historico_geral": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "cofins_sobre_vendas",
+      "credito": "cofins_recolher"
+     },
+     {
+      "id": "cofins_descontado",
+      "nome": "COFINS: compensação",
+      "quando": null,
+      "historico_geral": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "cofins_recolher",
+      "credito": "cofins_recuperar"
+     },
+     {
+      "id": "cofins_deducoes",
+      "nome": "COFINS: outras deduções",
+      "quando": null,
+      "historico_geral": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "cofins_recolher",
+      "credito": "cofins_sobre_compras"
+     },
+     {
+      "id": "pis_apurada",
+      "nome": "PIS: a recolher",
+      "quando": null,
+      "historico_geral": "PERFIL {empresa} {filial} {cnpj} {mm}/{aaaa}",
+      "historico": "PERFIL {empresa} {filial} {cnpj} {mm}/{aaaa}",
+      "ligado": true,
+      "debito": "pis_sobre_vendas",
+      "credito": "pis_recolher"
+     },
+     {
+      "id": "pis_descontado",
+      "nome": "PIS: compensação",
+      "quando": null,
+      "historico_geral": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "pis_recolher",
+      "credito": "pis_recuperar"
+     },
+     {
+      "id": "pis_deducoes",
+      "nome": "PIS: outras deduções",
+      "quando": null,
+      "historico_geral": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "pis_recolher",
+      "credito": "pis_sobre_compras"
+     },
+     {
+      "id": "extra",
+      "nome": "extra",
+      "quando": null,
+      "historico_geral": "EXTRA {codigo}",
+      "historico": "EXTRA {codigo}",
+      "ligado": true,
+      "debito": null,
+      "credito": "pis_recolher"
+     }
+    ],
+    "efd_icms": [
+     {
+      "id": "creditos",
+      "nome": "ICMS: créditos",
+      "quando": null,
+      "historico_geral": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+      "historico": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+      "ligado": true,
+      "debito": "icms_recuperar",
+      "credito": "icms_sobre_compras"
+     },
+     {
+      "id": "estorno_cred",
+      "nome": "ICMS: estorno de crédito",
+      "quando": null,
+      "historico_geral": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+      "historico": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+      "ligado": false,
+      "debito": "icms_sobre_compras",
+      "credito": "icms_recuperar"
+     },
+     {
+      "id": "compensado",
+      "nome": "ICMS: compensação",
+      "quando": null,
+      "historico_geral": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "historico": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "ligado": true,
+      "debito": "icms_recolher",
+      "credito": "icms_recuperar"
+     },
+     {
+      "id": "debitos",
+      "nome": "ICMS: a recolher",
+      "quando": null,
+      "historico_geral": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "historico": "DÉBITOS {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "icms_sobre_vendas",
+      "credito": "icms_recolher"
+     },
+     {
+      "id": "ipi_creditos",
+      "nome": "IPI: créditos",
+      "quando": "ipi",
+      "historico_geral": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+      "historico": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+      "ligado": true,
+      "debito": "ipi_recuperar",
+      "credito": "ipi_sobre_compras"
+     },
+     {
+      "id": "ipi_compensado",
+      "nome": "IPI: compensação",
+      "quando": "ipi",
+      "historico_geral": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "historico": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "ligado": true,
+      "debito": "ipi_recolher",
+      "credito": "ipi_recuperar"
+     },
+     {
+      "id": "ipi_debitos",
+      "nome": "IPI: a recolher",
+      "quando": "ipi",
+      "historico_geral": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "historico": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "ligado": true,
+      "debito": "ipi_sobre_vendas",
+      "credito": "ipi_recolher"
+     }
+    ],
+    "estoque": [
+     {
+      "id": "loja/inicial",
+      "nome": "Loja: Estoque inicial",
+      "quando": null,
+      "ligado": true,
+      "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+      "papel_debito": "estoque_inicial",
+      "papel_debito_geral": "estoque_inicial",
+      "debito": "estoque_inicial",
+      "papel_credito": "estoque",
+      "papel_credito_geral": "estoque",
+      "credito": "estoque@loja"
+     },
+     {
+      "id": "loja/final",
+      "nome": "Loja: Estoque final",
+      "quando": null,
+      "ligado": true,
+      "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+      "historico": "FINAL {inventario} {competencia}",
+      "papel_debito": "estoque",
+      "papel_debito_geral": "estoque",
+      "debito": "estoque@loja",
+      "papel_credito": "estoque_final",
+      "papel_credito_geral": "estoque_final",
+      "credito": "estoque_final"
+     },
+     {
+      "id": "extra/inicial",
+      "nome": "Extra: Estoque inicial",
+      "quando": null,
+      "ligado": true,
+      "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+      "papel_debito": "estoque_inicial_extra",
+      "papel_debito_geral": "estoque_inicial",
+      "debito": "estoque_inicial_extra",
+      "papel_credito": "estoque",
+      "papel_credito_geral": "estoque",
+      "credito": "estoque@matriz"
+     },
+     {
+      "id": "extra/final",
+      "nome": "Extra: Estoque final",
+      "quando": null,
+      "ligado": false,
+      "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+      "papel_debito": "estoque",
+      "papel_debito_geral": "estoque",
+      "debito": "estoque@matriz",
+      "papel_credito": "estoque_final",
+      "papel_credito_geral": "estoque_final",
+      "credito": "estoque_final"
+     },
+     {
+      "id": "ipi/inicial",
+      "nome": "Só com IPI: Estoque inicial",
+      "quando": null,
+      "ligado": true,
+      "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+      "papel_debito": "estoque_inicial",
+      "papel_debito_geral": "estoque_inicial",
+      "debito": "estoque_inicial",
+      "papel_credito": "estoque",
+      "papel_credito_geral": "estoque",
+      "credito": "estoque@matriz"
+     },
+     {
+      "id": "ipi/final",
+      "nome": "Só com IPI: Estoque final",
+      "quando": null,
+      "ligado": true,
+      "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+      "papel_debito": "estoque",
+      "papel_debito_geral": "estoque",
+      "debito": "estoque@matriz",
+      "papel_credito": "estoque_final",
+      "papel_credito_geral": "estoque_final",
+      "credito": "estoque_final"
+     },
+     {
+      "id": "nunca/inicial",
+      "nome": "Nunca: Estoque inicial",
+      "quando": null,
+      "ligado": true,
+      "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+      "papel_debito": "estoque_inicial",
+      "papel_debito_geral": "estoque_inicial",
+      "debito": "estoque_inicial",
+      "papel_credito": "estoque",
+      "papel_credito_geral": "estoque",
+      "credito": "estoque@matriz"
+     },
+     {
+      "id": "nunca/final",
+      "nome": "Nunca: Estoque final",
+      "quando": null,
+      "ligado": true,
+      "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+      "papel_debito": "estoque",
+      "papel_debito_geral": "estoque",
+      "debito": "estoque@matriz",
+      "papel_credito": "estoque_final",
+      "papel_credito_geral": "estoque_final",
+      "credito": "estoque_final"
+     }
+    ]
+   },
+   "matriz": "matriz",
+   "modelos_estoque": [
+    {
+     "id": "inicial",
+     "nome": "Estoque inicial",
+     "valor": "inicial",
+     "debito": "{estoque_inicial}",
+     "credito": "{estoque}",
+     "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}"
+    },
+    {
+     "id": "final",
+     "nome": "Estoque final",
+     "valor": "final",
+     "debito": "{estoque}",
+     "credito": "{estoque_final}",
+     "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}"
+    }
+   ],
+   "inventarios": [
+    {
+     "id": "loja",
+     "nome": "Loja",
+     "estabelecimento": "loja",
+     "filial": "",
+     "padrao": false
+    },
+    {
+     "id": "extra",
+     "nome": "Extra",
+     "estabelecimento": "matriz",
+     "filial": "",
+     "padrao": false
+    },
+    {
+     "id": "ipi",
+     "nome": "Só com IPI",
+     "estabelecimento": "matriz",
+     "filial": 77,
+     "padrao": false
+    },
+    {
+     "id": "nunca",
+     "nome": "Nunca",
+     "estabelecimento": "matriz",
+     "filial": 77,
+     "padrao": false
+    }
+   ]
+  },
+  "beta_id": {
+   "erro": "'id'"
+  },
+  "cd_produtos": {
+   "id": "cd_produtos",
+   "nome": "Cd Produtos (Norte Supermercados)",
+   "codigo_dominio": "202",
+   "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0399 - CD Produtos Alimenticios Filial 0002 - 12111333000258\\Contabil",
+   "cnpj": "12.111.333/0001-77",
+   "filial": "202",
+   "automacoes": [
+    "efd_contribuicoes",
+    "efd_icms",
+    "estoque",
+    "rj",
+    "folha",
+    "conferencia_folha",
+    "revisao_balancete",
+    "conciliacao_bancaria"
+   ],
+   "marcadores": [
+    "rj",
+    "consolidado",
+    "apuracao_trimestral",
+    "supermercado"
+   ],
+   "contas": {
+    "cofins_recuperar": "116",
+    "cofins_sobre_compras": "3194",
+    "cofins_sobre_vendas": "2242",
+    "cofins_recolher": "1772",
+    "pis_recuperar": "115",
+    "pis_sobre_compras": "3193",
+    "pis_sobre_vendas": "2241",
+    "pis_recolher": "81",
+    "icms_recuperar": "119",
+    "icms_sobre_compras": "2260",
+    "icms_recolher": "80",
+    "icms_sobre_vendas": "2240",
+    "ipi_recuperar": "",
+    "ipi_sobre_compras": "",
+    "ipi_recolher": "",
+    "ipi_sobre_vendas": "",
+    "estoque_inicial": "3212",
+    "estoque@agrolar": "3245",
+    "estoque_final": "3213",
+    "estoque@matriz": "2246"
+   },
+   "lancamentos": {
+    "efd_contribuicoes": [
+     {
+      "id": "cofins_credito",
+      "nome": "COFINS: crédito",
+      "quando": null,
+      "historico_geral": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "cofins_recuperar",
+      "credito": "cofins_sobre_compras"
+     },
+     {
+      "id": "cofins_apurada",
+      "nome": "COFINS: a recolher",
+      "quando": null,
+      "historico_geral": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "cofins_sobre_vendas",
+      "credito": "cofins_recolher"
+     },
+     {
+      "id": "cofins_descontado",
+      "nome": "COFINS: compensação",
+      "quando": null,
+      "historico_geral": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "cofins_recolher",
+      "credito": "cofins_recuperar"
+     },
+     {
+      "id": "cofins_deducoes",
+      "nome": "COFINS: outras deduções",
+      "quando": null,
+      "historico_geral": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "cofins_recolher",
+      "credito": "cofins_sobre_compras"
+     },
+     {
+      "id": "pis_credito",
+      "nome": "PIS: crédito",
+      "quando": null,
+      "historico_geral": "PROVISÃO PIS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "PROVISÃO PIS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "pis_recuperar",
+      "credito": "pis_sobre_compras"
+     },
+     {
+      "id": "pis_apurada",
+      "nome": "PIS: a recolher",
+      "quando": null,
+      "historico_geral": "PROVISÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "PROVISÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "pis_sobre_vendas",
+      "credito": "pis_recolher"
+     },
+     {
+      "id": "pis_descontado",
+      "nome": "PIS: compensação",
+      "quando": null,
+      "historico_geral": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "pis_recolher",
+      "credito": "pis_recuperar"
+     },
+     {
+      "id": "pis_deducoes",
+      "nome": "PIS: outras deduções",
+      "quando": null,
+      "historico_geral": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "pis_recolher",
+      "credito": "pis_sobre_compras"
+     }
+    ],
+    "efd_icms": [
+     {
+      "id": "creditos",
+      "nome": "ICMS: créditos",
+      "quando": null,
+      "historico_geral": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+      "historico": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+      "ligado": true,
+      "debito": "icms_recuperar",
+      "credito": "icms_sobre_compras"
+     },
+     {
+      "id": "estorno_cred",
+      "nome": "ICMS: estorno de crédito",
+      "quando": null,
+      "historico_geral": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+      "historico": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+      "ligado": true,
+      "debito": "icms_sobre_compras",
+      "credito": "icms_recuperar"
+     },
+     {
+      "id": "compensado",
+      "nome": "ICMS: compensação",
+      "quando": null,
+      "historico_geral": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "historico": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "ligado": true,
+      "debito": "icms_recolher",
+      "credito": "icms_recuperar"
+     },
+     {
+      "id": "debitos",
+      "nome": "ICMS: a recolher",
+      "quando": null,
+      "historico_geral": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "historico": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "ligado": true,
+      "debito": "icms_sobre_vendas",
+      "credito": "icms_recolher"
+     },
+     {
+      "id": "ipi_creditos",
+      "nome": "IPI: créditos",
+      "quando": "ipi",
+      "historico_geral": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+      "historico": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+      "ligado": false,
+      "debito": "ipi_recuperar",
+      "credito": "ipi_sobre_compras"
+     },
+     {
+      "id": "ipi_compensado",
+      "nome": "IPI: compensação",
+      "quando": "ipi",
+      "historico_geral": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "historico": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "ligado": false,
+      "debito": "ipi_recolher",
+      "credito": "ipi_recuperar"
+     },
+     {
+      "id": "ipi_debitos",
+      "nome": "IPI: a recolher",
+      "quando": "ipi",
+      "historico_geral": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "historico": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "ligado": false,
+      "debito": "ipi_sobre_vendas",
+      "credito": "ipi_recolher"
+     }
+    ],
+    "estoque": [
+     {
+      "id": "agrolar/inicial",
+      "nome": "Agrolar: Estoque inicial",
+      "quando": null,
+      "ligado": true,
+      "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+      "papel_debito": "estoque_inicial",
+      "papel_debito_geral": "estoque_inicial",
+      "debito": "estoque_inicial",
+      "papel_credito": "estoque",
+      "papel_credito_geral": "estoque",
+      "credito": "estoque@agrolar"
+     },
+     {
+      "id": "agrolar/final",
+      "nome": "Agrolar: Estoque final",
+      "quando": null,
+      "ligado": true,
+      "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+      "papel_debito": "estoque",
+      "papel_debito_geral": "estoque",
+      "debito": "estoque@agrolar",
+      "papel_credito": "estoque_final",
+      "papel_credito_geral": "estoque_final",
+      "credito": "estoque_final"
+     },
+     {
+      "id": "supermercado/inicial",
+      "nome": "Supermercado: Estoque inicial",
+      "quando": null,
+      "ligado": true,
+      "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+      "papel_debito": "estoque_inicial",
+      "papel_debito_geral": "estoque_inicial",
+      "debito": "estoque_inicial",
+      "papel_credito": "estoque",
+      "papel_credito_geral": "estoque",
+      "credito": "estoque@matriz"
+     },
+     {
+      "id": "supermercado/final",
+      "nome": "Supermercado: Estoque final",
+      "quando": null,
+      "ligado": true,
+      "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+      "papel_debito": "estoque",
+      "papel_debito_geral": "estoque",
+      "debito": "estoque@matriz",
+      "papel_credito": "estoque_final",
+      "papel_credito_geral": "estoque_final",
+      "credito": "estoque_final"
+     }
+    ]
+   },
+   "matriz": "matriz",
+   "modelos_estoque": [
+    {
+     "id": "inicial",
+     "nome": "Estoque inicial",
+     "valor": "inicial",
+     "debito": "{estoque_inicial}",
+     "credito": "{estoque}",
+     "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}"
+    },
+    {
+     "id": "final",
+     "nome": "Estoque final",
+     "valor": "final",
+     "debito": "{estoque}",
+     "credito": "{estoque_final}",
+     "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}"
+    }
+   ],
+   "inventarios": [
+    {
+     "id": "agrolar",
+     "nome": "Agrolar",
+     "estabelecimento": "agrolar",
+     "filial": "204",
+     "padrao": false
+    },
+    {
+     "id": "supermercado",
+     "nome": "Supermercado",
+     "estabelecimento": "matriz",
+     "filial": "202",
+     "padrao": false
+    }
+   ]
+  },
+  "gabardine": {
+   "id": "gabardine",
+   "nome": "Gabardine",
+   "codigo_dominio": "215",
+   "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0137 - Gabardine Industria e Comercio de Moveis - 01111555000173\\Contabil",
+   "cnpj": "01.111.555/0001-73",
+   "filial": "215",
+   "automacoes": [
+    "importacao_extrato"
+   ],
+   "marcadores": [
+    "industria"
+   ],
+   "contas": {
+    "cofins_recuperar": "",
+    "cofins_sobre_compras": "",
+    "cofins_sobre_vendas": "",
+    "cofins_recolher": "",
+    "pis_recuperar": "",
+    "pis_sobre_compras": "",
+    "pis_sobre_vendas": "",
+    "pis_recolher": "",
+    "icms_recuperar": "",
+    "icms_sobre_compras": "",
+    "icms_recolher": "",
+    "icms_sobre_vendas": "",
+    "ipi_recuperar": "",
+    "ipi_sobre_compras": "",
+    "ipi_recolher": "",
+    "ipi_sobre_vendas": "",
+    "estoque_inicial": "",
+    "estoque": "",
+    "estoque_final": ""
+   },
+   "lancamentos": {
+    "efd_contribuicoes": [
+     {
+      "id": "cofins_credito",
+      "nome": "COFINS: crédito",
+      "quando": null,
+      "historico_geral": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "cofins_recuperar",
+      "credito": "cofins_sobre_compras"
+     },
+     {
+      "id": "cofins_apurada",
+      "nome": "COFINS: a recolher",
+      "quando": null,
+      "historico_geral": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "cofins_sobre_vendas",
+      "credito": "cofins_recolher"
+     },
+     {
+      "id": "cofins_descontado",
+      "nome": "COFINS: compensação",
+      "quando": null,
+      "historico_geral": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "cofins_recolher",
+      "credito": "cofins_recuperar"
+     },
+     {
+      "id": "cofins_deducoes",
+      "nome": "COFINS: outras deduções",
+      "quando": null,
+      "historico_geral": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "cofins_recolher",
+      "credito": "cofins_sobre_compras"
+     },
+     {
+      "id": "pis_credito",
+      "nome": "PIS: crédito",
+      "quando": null,
+      "historico_geral": "PROVISÃO PIS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "PROVISÃO PIS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "pis_recuperar",
+      "credito": "pis_sobre_compras"
+     },
+     {
+      "id": "pis_apurada",
+      "nome": "PIS: a recolher",
+      "quando": null,
+      "historico_geral": "PROVISÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "PROVISÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "pis_sobre_vendas",
+      "credito": "pis_recolher"
+     },
+     {
+      "id": "pis_descontado",
+      "nome": "PIS: compensação",
+      "quando": null,
+      "historico_geral": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "pis_recolher",
+      "credito": "pis_recuperar"
+     },
+     {
+      "id": "pis_deducoes",
+      "nome": "PIS: outras deduções",
+      "quando": null,
+      "historico_geral": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "pis_recolher",
+      "credito": "pis_sobre_compras"
+     }
+    ],
+    "efd_icms": [
+     {
+      "id": "creditos",
+      "nome": "ICMS: créditos",
+      "quando": null,
+      "historico_geral": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+      "historico": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+      "ligado": true,
+      "debito": "icms_recuperar",
+      "credito": "icms_sobre_compras"
+     },
+     {
+      "id": "estorno_cred",
+      "nome": "ICMS: estorno de crédito",
+      "quando": null,
+      "historico_geral": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+      "historico": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+      "ligado": true,
+      "debito": "icms_sobre_compras",
+      "credito": "icms_recuperar"
+     },
+     {
+      "id": "compensado",
+      "nome": "ICMS: compensação",
+      "quando": null,
+      "historico_geral": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "historico": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "ligado": true,
+      "debito": "icms_recolher",
+      "credito": "icms_recuperar"
+     },
+     {
+      "id": "debitos",
+      "nome": "ICMS: a recolher",
+      "quando": null,
+      "historico_geral": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "historico": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "ligado": true,
+      "debito": "icms_sobre_vendas",
+      "credito": "icms_recolher"
+     },
+     {
+      "id": "ipi_creditos",
+      "nome": "IPI: créditos",
+      "quando": "ipi",
+      "historico_geral": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+      "historico": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+      "ligado": false,
+      "debito": "ipi_recuperar",
+      "credito": "ipi_sobre_compras"
+     },
+     {
+      "id": "ipi_compensado",
+      "nome": "IPI: compensação",
+      "quando": "ipi",
+      "historico_geral": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "historico": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "ligado": false,
+      "debito": "ipi_recolher",
+      "credito": "ipi_recuperar"
+     },
+     {
+      "id": "ipi_debitos",
+      "nome": "IPI: a recolher",
+      "quando": "ipi",
+      "historico_geral": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "historico": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "ligado": false,
+      "debito": "ipi_sobre_vendas",
+      "credito": "ipi_recolher"
+     }
+    ],
+    "estoque": [
+     {
+      "id": "estoque/inicial",
+      "nome": "Estoque: Estoque inicial",
+      "quando": null,
+      "ligado": true,
+      "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+      "papel_debito": "estoque_inicial",
+      "papel_debito_geral": "estoque_inicial",
+      "debito": "estoque_inicial",
+      "papel_credito": "estoque",
+      "papel_credito_geral": "estoque",
+      "credito": "estoque"
+     },
+     {
+      "id": "estoque/final",
+      "nome": "Estoque: Estoque final",
+      "quando": null,
+      "ligado": true,
+      "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+      "papel_debito": "estoque",
+      "papel_debito_geral": "estoque",
+      "debito": "estoque",
+      "papel_credito": "estoque_final",
+      "papel_credito_geral": "estoque_final",
+      "credito": "estoque_final"
+     }
+    ]
+   },
+   "matriz": "matriz",
+   "modelos_estoque": [
+    {
+     "id": "inicial",
+     "nome": "Estoque inicial",
+     "valor": "inicial",
+     "debito": "{estoque_inicial}",
+     "credito": "{estoque}",
+     "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}"
+    },
+    {
+     "id": "final",
+     "nome": "Estoque final",
+     "valor": "final",
+     "debito": "{estoque}",
+     "credito": "{estoque_final}",
+     "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}"
+    }
+   ],
+   "inventarios": [
+    {
+     "id": "estoque",
+     "nome": "Estoque",
+     "estabelecimento": "matriz",
+     "filial": "215",
+     "padrao": true
+    }
+   ]
+  },
+  "perrone_moveis": {
+   "id": "perrone_moveis",
+   "nome": "Perrone Móveis",
+   "codigo_dominio": "",
+   "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0273 - Perrone Moveis e Estofados - 13111444000146\\Contabil",
+   "cnpj": "",
+   "filial": "",
+   "automacoes": [
+    "folha",
+    "revisao_balancete"
+   ],
+   "marcadores": [],
+   "contas": {
+    "cofins_recuperar": "",
+    "cofins_sobre_compras": "",
+    "cofins_sobre_vendas": "",
+    "cofins_recolher": "",
+    "pis_recuperar": "",
+    "pis_sobre_compras": "",
+    "pis_sobre_vendas": "",
+    "pis_recolher": "",
+    "icms_recuperar": "",
+    "icms_sobre_compras": "",
+    "icms_recolher": "",
+    "icms_sobre_vendas": "",
+    "ipi_recuperar": "",
+    "ipi_sobre_compras": "",
+    "ipi_recolher": "",
+    "ipi_sobre_vendas": "",
+    "estoque_inicial": "",
+    "estoque": "",
+    "estoque_final": ""
+   },
+   "lancamentos": {
+    "efd_contribuicoes": [
+     {
+      "id": "cofins_credito",
+      "nome": "COFINS: crédito",
+      "quando": null,
+      "historico_geral": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "cofins_recuperar",
+      "credito": "cofins_sobre_compras"
+     },
+     {
+      "id": "cofins_apurada",
+      "nome": "COFINS: a recolher",
+      "quando": null,
+      "historico_geral": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "cofins_sobre_vendas",
+      "credito": "cofins_recolher"
+     },
+     {
+      "id": "cofins_descontado",
+      "nome": "COFINS: compensação",
+      "quando": null,
+      "historico_geral": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "cofins_recolher",
+      "credito": "cofins_recuperar"
+     },
+     {
+      "id": "cofins_deducoes",
+      "nome": "COFINS: outras deduções",
+      "quando": null,
+      "historico_geral": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "cofins_recolher",
+      "credito": "cofins_sobre_compras"
+     },
+     {
+      "id": "pis_credito",
+      "nome": "PIS: crédito",
+      "quando": null,
+      "historico_geral": "PROVISÃO PIS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "PROVISÃO PIS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "pis_recuperar",
+      "credito": "pis_sobre_compras"
+     },
+     {
+      "id": "pis_apurada",
+      "nome": "PIS: a recolher",
+      "quando": null,
+      "historico_geral": "PROVISÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "PROVISÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "pis_sobre_vendas",
+      "credito": "pis_recolher"
+     },
+     {
+      "id": "pis_descontado",
+      "nome": "PIS: compensação",
+      "quando": null,
+      "historico_geral": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "pis_recolher",
+      "credito": "pis_recuperar"
+     },
+     {
+      "id": "pis_deducoes",
+      "nome": "PIS: outras deduções",
+      "quando": null,
+      "historico_geral": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": true,
+      "debito": "pis_recolher",
+      "credito": "pis_sobre_compras"
+     }
+    ],
+    "efd_icms": [
+     {
+      "id": "creditos",
+      "nome": "ICMS: créditos",
+      "quando": null,
+      "historico_geral": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+      "historico": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+      "ligado": true,
+      "debito": "icms_recuperar",
+      "credito": "icms_sobre_compras"
+     },
+     {
+      "id": "estorno_cred",
+      "nome": "ICMS: estorno de crédito",
+      "quando": null,
+      "historico_geral": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+      "historico": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+      "ligado": true,
+      "debito": "icms_sobre_compras",
+      "credito": "icms_recuperar"
+     },
+     {
+      "id": "compensado",
+      "nome": "ICMS: compensação",
+      "quando": null,
+      "historico_geral": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "historico": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "ligado": true,
+      "debito": "icms_recolher",
+      "credito": "icms_recuperar"
+     },
+     {
+      "id": "debitos",
+      "nome": "ICMS: a recolher",
+      "quando": null,
+      "historico_geral": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "historico": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "ligado": true,
+      "debito": "icms_sobre_vendas",
+      "credito": "icms_recolher"
+     },
+     {
+      "id": "ipi_creditos",
+      "nome": "IPI: créditos",
+      "quando": "ipi",
+      "historico_geral": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+      "historico": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+      "ligado": false,
+      "debito": "ipi_recuperar",
+      "credito": "ipi_sobre_compras"
+     },
+     {
+      "id": "ipi_compensado",
+      "nome": "IPI: compensação",
+      "quando": "ipi",
+      "historico_geral": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "historico": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "ligado": false,
+      "debito": "ipi_recolher",
+      "credito": "ipi_recuperar"
+     },
+     {
+      "id": "ipi_debitos",
+      "nome": "IPI: a recolher",
+      "quando": "ipi",
+      "historico_geral": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "historico": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "ligado": false,
+      "debito": "ipi_sobre_vendas",
+      "credito": "ipi_recolher"
+     }
+    ],
+    "estoque": [
+     {
+      "id": "estoque/inicial",
+      "nome": "Estoque: Estoque inicial",
+      "quando": null,
+      "ligado": true,
+      "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+      "papel_debito": "estoque_inicial",
+      "papel_debito_geral": "estoque_inicial",
+      "debito": "estoque_inicial",
+      "papel_credito": "estoque",
+      "papel_credito_geral": "estoque",
+      "credito": "estoque"
+     },
+     {
+      "id": "estoque/final",
+      "nome": "Estoque: Estoque final",
+      "quando": null,
+      "ligado": true,
+      "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+      "papel_debito": "estoque",
+      "papel_debito_geral": "estoque",
+      "debito": "estoque",
+      "papel_credito": "estoque_final",
+      "papel_credito_geral": "estoque_final",
+      "credito": "estoque_final"
+     }
+    ]
+   },
+   "matriz": "matriz",
+   "modelos_estoque": [
+    {
+     "id": "inicial",
+     "nome": "Estoque inicial",
+     "valor": "inicial",
+     "debito": "{estoque_inicial}",
+     "credito": "{estoque}",
+     "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}"
+    },
+    {
+     "id": "final",
+     "nome": "Estoque final",
+     "valor": "final",
+     "debito": "{estoque}",
+     "credito": "{estoque_final}",
+     "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}"
+    }
+   ],
+   "inventarios": [
+    {
+     "id": "estoque",
+     "nome": "Estoque",
+     "estabelecimento": "matriz",
+     "filial": "",
+     "padrao": true
+    }
+   ]
+  },
+  "tecmobil": {
+   "id": "tecmobil",
+   "nome": "Tecmobil",
+   "codigo_dominio": "212",
+   "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0335 - Tecmobil do Brasil Industria e Comercio - 60111222000103\\Contabil",
+   "cnpj": "60.111.222/0001-03",
+   "filial": "212",
+   "automacoes": [
+    "efd_contribuicoes",
+    "efd_icms",
+    "estoque",
+    "folha",
+    "conferencia_folha",
+    "revisao_balancete",
+    "conciliacao_bancaria",
+    "servicos_tomados"
+   ],
+   "marcadores": [
+    "rj",
+    "ipi",
+    "industria"
+   ],
+   "contas": {
+    "cofins_recuperar": "385",
+    "cofins_sobre_compras": "3051",
+    "cofins_sobre_vendas": "2830",
+    "cofins_recolher": "1552",
+    "pis_recuperar": "384",
+    "pis_sobre_compras": "3050",
+    "pis_sobre_vendas": "2829",
+    "pis_recolher": "1556",
+    "icms_recuperar": "382",
+    "icms_sobre_compras": "3097",
+    "icms_recolher": "1541",
+    "icms_sobre_vendas": "2827",
+    "ipi_recuperar": "381",
+    "ipi_sobre_compras": "3098",
+    "ipi_recolher": "1543",
+    "ipi_sobre_vendas": "2826",
+    "estoque_inicial": "3091",
+    "estoque": "504",
+    "estoque_final": "3099",
+    "estoque_inicial_produto_acabado": "5048",
+    "estoque_produto_acabado": "510",
+    "estoque_final_produto_acabado": "3631"
+   },
+   "lancamentos": {
+    "efd_contribuicoes": [
+     {
+      "id": "cofins_credito",
+      "nome": "COFINS: crédito",
+      "quando": null,
+      "historico_geral": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "VALOR CRÉDITO COFINS REF {competencia}",
+      "ligado": true,
+      "debito": "cofins_recuperar",
+      "credito": "cofins_sobre_compras"
+     },
+     {
+      "id": "cofins_apurada",
+      "nome": "COFINS: a recolher",
+      "quando": null,
+      "historico_geral": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "VALOR RECOLHER COFINS REF {competencia}",
+      "ligado": true,
+      "debito": "cofins_sobre_vendas",
+      "credito": "cofins_recolher"
+     },
+     {
+      "id": "cofins_descontado",
+      "nome": "COFINS: compensação",
+      "quando": null,
+      "historico_geral": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "VALOR COMPENSAÇÃO COFINS REF {competencia}",
+      "ligado": true,
+      "debito": "cofins_recolher",
+      "credito": "cofins_recuperar"
+     },
+     {
+      "id": "cofins_deducoes",
+      "nome": "COFINS: outras deduções",
+      "quando": null,
+      "historico_geral": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": false,
+      "debito": "cofins_recolher",
+      "credito": "cofins_sobre_compras"
+     },
+     {
+      "id": "pis_credito",
+      "nome": "PIS: crédito",
+      "quando": null,
+      "historico_geral": "PROVISÃO PIS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "VALOR CRÉDITO PIS {competencia}",
+      "ligado": true,
+      "debito": "pis_recuperar",
+      "credito": "pis_sobre_compras"
+     },
+     {
+      "id": "pis_apurada",
+      "nome": "PIS: a recolher",
+      "quando": null,
+      "historico_geral": "PROVISÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "VALOR RECOLHER PIS {competencia}",
+      "ligado": true,
+      "debito": "pis_sobre_vendas",
+      "credito": "pis_recolher"
+     },
+     {
+      "id": "pis_descontado",
+      "nome": "PIS: compensação",
+      "quando": null,
+      "historico_geral": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "VALOR COMPENSAÇÃO PIS {competencia}",
+      "ligado": true,
+      "debito": "pis_recolher",
+      "credito": "pis_recuperar"
+     },
+     {
+      "id": "pis_deducoes",
+      "nome": "PIS: outras deduções",
+      "quando": null,
+      "historico_geral": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "historico": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+      "ligado": false,
+      "debito": "pis_recolher",
+      "credito": "pis_sobre_compras"
+     }
+    ],
+    "efd_icms": [
+     {
+      "id": "creditos",
+      "nome": "ICMS: créditos",
+      "quando": null,
+      "historico_geral": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+      "historico": "VALOR REF CRÉDITO ICMS {competencia}",
+      "ligado": true,
+      "debito": "icms_recuperar",
+      "credito": "icms_sobre_compras"
+     },
+     {
+      "id": "estorno_cred",
+      "nome": "ICMS: estorno de crédito",
+      "quando": null,
+      "historico_geral": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+      "historico": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+      "ligado": true,
+      "debito": "icms_sobre_compras",
+      "credito": "icms_recuperar"
+     },
+     {
+      "id": "compensado",
+      "nome": "ICMS: compensação",
+      "quando": null,
+      "historico_geral": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "historico": "VALOR REF COMPENSAÇÃO ICMS {competencia}",
+      "ligado": true,
+      "debito": "icms_recolher",
+      "credito": "icms_recuperar"
+     },
+     {
+      "id": "debitos",
+      "nome": "ICMS: a recolher",
+      "quando": null,
+      "historico_geral": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "historico": "VALOR REF RECOLHER ICMS {competencia}",
+      "ligado": true,
+      "debito": "icms_sobre_vendas",
+      "credito": "icms_recolher"
+     },
+     {
+      "id": "ipi_creditos",
+      "nome": "IPI: créditos",
+      "quando": "ipi",
+      "historico_geral": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+      "historico": "VALOR REF CRÉDITO IPI S/COMPRAS {competencia}",
+      "ligado": true,
+      "debito": "ipi_recuperar",
+      "credito": "ipi_sobre_compras"
+     },
+     {
+      "id": "ipi_compensado",
+      "nome": "IPI: compensação",
+      "quando": "ipi",
+      "historico_geral": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "historico": "VALOR REF COMPENSAÇÃO IPI {competencia}",
+      "ligado": true,
+      "debito": "ipi_recolher",
+      "credito": "ipi_recuperar"
+     },
+     {
+      "id": "ipi_debitos",
+      "nome": "IPI: a recolher",
+      "quando": "ipi",
+      "historico_geral": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+      "historico": "VALOR REF RECOLHER IPI {competencia}",
+      "ligado": true,
+      "debito": "ipi_sobre_vendas",
+      "credito": "ipi_recolher"
+     }
+    ],
+    "estoque": [
+     {
+      "id": "materia_prima/inicial",
+      "nome": "Matéria-prima: Estoque inicial",
+      "quando": null,
+      "ligado": true,
+      "historico_geral": "APURAÇÃO DE ESTOQUE - ESTOQUE INICIAL {competencia}",
+      "historico": "APURAÇÃO DE ESTOQUE - ESTOQUE INICIAL {competencia}",
+      "papel_debito": "estoque_inicial",
+      "papel_debito_geral": "estoque_inicial",
+      "debito": "estoque_inicial",
+      "papel_credito": "estoque",
+      "papel_credito_geral": "estoque",
+      "credito": "estoque"
+     },
+     {
+      "id": "materia_prima/final",
+      "nome": "Matéria-prima: Estoque final",
+      "quando": null,
+      "ligado": true,
+      "historico_geral": "APURAÇÃO DE ESTOQUE - ESTOQUE FINAL {competencia}",
+      "historico": "APURAÇÃO DE ESTOQUE - ESTOQUE FINAL {competencia}",
+      "papel_debito": "estoque",
+      "papel_debito_geral": "estoque",
+      "debito": "estoque",
+      "papel_credito": "estoque_final",
+      "papel_credito_geral": "estoque_final",
+      "credito": "estoque_final"
+     },
+     {
+      "id": "produto_acabado/inicial",
+      "nome": "Produto Acabado: Estoque inicial",
+      "quando": null,
+      "ligado": true,
+      "historico_geral": "APURAÇÃO DE ESTOQUE - ESTOQUE INICIAL {competencia}",
+      "historico": "APURAÇÃO DE ESTOQUE - ESTOQUE INICIAL {competencia}",
+      "papel_debito": "estoque_inicial_produto_acabado",
+      "papel_debito_geral": "estoque_inicial",
+      "debito": "estoque_inicial_produto_acabado",
+      "papel_credito": "estoque_produto_acabado",
+      "papel_credito_geral": "estoque",
+      "credito": "estoque_produto_acabado"
+     },
+     {
+      "id": "produto_acabado/final",
+      "nome": "Produto Acabado: Estoque final",
+      "quando": null,
+      "ligado": true,
+      "historico_geral": "APURAÇÃO DE ESTOQUE - ESTOQUE FINAL {competencia}",
+      "historico": "APURAÇÃO DE ESTOQUE - ESTOQUE FINAL {competencia}",
+      "papel_debito": "estoque_produto_acabado",
+      "papel_debito_geral": "estoque",
+      "debito": "estoque_produto_acabado",
+      "papel_credito": "estoque_final_produto_acabado",
+      "papel_credito_geral": "estoque_final",
+      "credito": "estoque_final_produto_acabado"
+     }
+    ]
+   },
+   "matriz": "matriz",
+   "modelos_estoque": [
+    {
+     "id": "inicial",
+     "nome": "Estoque inicial",
+     "valor": "inicial",
+     "debito": "{estoque_inicial}",
+     "credito": "{estoque}",
+     "historico": "APURAÇÃO DE ESTOQUE - ESTOQUE INICIAL {competencia}"
+    },
+    {
+     "id": "final",
+     "nome": "Estoque final",
+     "valor": "final",
+     "debito": "{estoque}",
+     "credito": "{estoque_final}",
+     "historico": "APURAÇÃO DE ESTOQUE - ESTOQUE FINAL {competencia}"
+    }
+   ],
+   "inventarios": [
+    {
+     "id": "materia_prima",
+     "nome": "Matéria-prima",
+     "estabelecimento": "matriz",
+     "filial": "212",
+     "padrao": false
+    },
+    {
+     "id": "produto_acabado",
+     "nome": "Produto Acabado",
+     "estabelecimento": "matriz",
+     "filial": "212",
+     "padrao": false
+    }
+   ]
+  }
+ },
+ "nova": {
+  "id": null,
+  "nome": "",
+  "codigo_dominio": "",
+  "pasta": "",
+  "cnpj": "",
+  "filial": "",
+  "automacoes": [
+   "efd_contribuicoes",
+   "efd_icms"
+  ],
+  "marcadores": [],
+  "contas": {
+   "cofins_recuperar": "",
+   "cofins_sobre_compras": "",
+   "cofins_sobre_vendas": "",
+   "cofins_recolher": "",
+   "pis_recuperar": "",
+   "pis_sobre_compras": "",
+   "pis_sobre_vendas": "",
+   "pis_recolher": "",
+   "icms_recuperar": "",
+   "icms_sobre_compras": "",
+   "icms_recolher": "",
+   "icms_sobre_vendas": "",
+   "ipi_recuperar": "",
+   "ipi_sobre_compras": "",
+   "ipi_recolher": "",
+   "ipi_sobre_vendas": "",
+   "estoque_inicial": "",
+   "estoque": "",
+   "estoque_final": ""
+  },
+  "lancamentos": {
+   "efd_contribuicoes": [
+    {
+     "id": "cofins_credito",
+     "nome": "COFINS: crédito",
+     "quando": null,
+     "historico_geral": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+     "historico": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+     "ligado": true,
+     "debito": "cofins_recuperar",
+     "credito": "cofins_sobre_compras"
+    },
+    {
+     "id": "cofins_apurada",
+     "nome": "COFINS: a recolher",
+     "quando": null,
+     "historico_geral": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+     "historico": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+     "ligado": true,
+     "debito": "cofins_sobre_vendas",
+     "credito": "cofins_recolher"
+    },
+    {
+     "id": "cofins_descontado",
+     "nome": "COFINS: compensação",
+     "quando": null,
+     "historico_geral": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+     "historico": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+     "ligado": true,
+     "debito": "cofins_recolher",
+     "credito": "cofins_recuperar"
+    },
+    {
+     "id": "cofins_deducoes",
+     "nome": "COFINS: outras deduções",
+     "quando": null,
+     "historico_geral": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+     "historico": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+     "ligado": true,
+     "debito": "cofins_recolher",
+     "credito": "cofins_sobre_compras"
+    },
+    {
+     "id": "pis_credito",
+     "nome": "PIS: crédito",
+     "quando": null,
+     "historico_geral": "PROVISÃO PIS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+     "historico": "PROVISÃO PIS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+     "ligado": true,
+     "debito": "pis_recuperar",
+     "credito": "pis_sobre_compras"
+    },
+    {
+     "id": "pis_apurada",
+     "nome": "PIS: a recolher",
+     "quando": null,
+     "historico_geral": "PROVISÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+     "historico": "PROVISÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+     "ligado": true,
+     "debito": "pis_sobre_vendas",
+     "credito": "pis_recolher"
+    },
+    {
+     "id": "pis_descontado",
+     "nome": "PIS: compensação",
+     "quando": null,
+     "historico_geral": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+     "historico": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+     "ligado": true,
+     "debito": "pis_recolher",
+     "credito": "pis_recuperar"
+    },
+    {
+     "id": "pis_deducoes",
+     "nome": "PIS: outras deduções",
+     "quando": null,
+     "historico_geral": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+     "historico": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+     "ligado": true,
+     "debito": "pis_recolher",
+     "credito": "pis_sobre_compras"
+    }
+   ],
+   "efd_icms": [
+    {
+     "id": "creditos",
+     "nome": "ICMS: créditos",
+     "quando": null,
+     "historico_geral": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+     "historico": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+     "ligado": true,
+     "debito": "icms_recuperar",
+     "credito": "icms_sobre_compras"
+    },
+    {
+     "id": "estorno_cred",
+     "nome": "ICMS: estorno de crédito",
+     "quando": null,
+     "historico_geral": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+     "historico": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+     "ligado": true,
+     "debito": "icms_sobre_compras",
+     "credito": "icms_recuperar"
+    },
+    {
+     "id": "compensado",
+     "nome": "ICMS: compensação",
+     "quando": null,
+     "historico_geral": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+     "historico": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+     "ligado": true,
+     "debito": "icms_recolher",
+     "credito": "icms_recuperar"
+    },
+    {
+     "id": "debitos",
+     "nome": "ICMS: a recolher",
+     "quando": null,
+     "historico_geral": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+     "historico": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+     "ligado": true,
+     "debito": "icms_sobre_vendas",
+     "credito": "icms_recolher"
+    },
+    {
+     "id": "ipi_creditos",
+     "nome": "IPI: créditos",
+     "quando": "ipi",
+     "historico_geral": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+     "historico": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+     "ligado": false,
+     "debito": "ipi_recuperar",
+     "credito": "ipi_sobre_compras"
+    },
+    {
+     "id": "ipi_compensado",
+     "nome": "IPI: compensação",
+     "quando": "ipi",
+     "historico_geral": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+     "historico": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+     "ligado": false,
+     "debito": "ipi_recolher",
+     "credito": "ipi_recuperar"
+    },
+    {
+     "id": "ipi_debitos",
+     "nome": "IPI: a recolher",
+     "quando": "ipi",
+     "historico_geral": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+     "historico": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+     "ligado": false,
+     "debito": "ipi_sobre_vendas",
+     "credito": "ipi_recolher"
+    }
+   ],
+   "estoque": [
+    {
+     "id": "estoque/inicial",
+     "nome": "Estoque: Estoque inicial",
+     "quando": null,
+     "ligado": true,
+     "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+     "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+     "papel_debito": "estoque_inicial",
+     "papel_debito_geral": "estoque_inicial",
+     "debito": "estoque_inicial",
+     "papel_credito": "estoque",
+     "papel_credito_geral": "estoque",
+     "credito": "estoque"
+    },
+    {
+     "id": "estoque/final",
+     "nome": "Estoque: Estoque final",
+     "quando": null,
+     "ligado": true,
+     "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+     "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+     "papel_debito": "estoque",
+     "papel_debito_geral": "estoque",
+     "debito": "estoque",
+     "papel_credito": "estoque_final",
+     "papel_credito_geral": "estoque_final",
+     "credito": "estoque_final"
+    }
+   ]
+  },
+  "matriz": "matriz",
+  "modelos_estoque": [
+   {
+    "id": "inicial",
+    "nome": "Estoque inicial",
+    "valor": "inicial",
+    "debito": "{estoque_inicial}",
+    "credito": "{estoque}",
+    "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}"
+   },
+   {
+    "id": "final",
+    "nome": "Estoque final",
+    "valor": "final",
+    "debito": "{estoque}",
+    "credito": "{estoque_final}",
+    "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}"
+   }
+  ],
+  "inventarios": [
+   {
+    "id": "estoque",
+    "nome": "Estoque",
+    "estabelecimento": "matriz",
+    "filial": "",
+    "padrao": true
+   }
+  ]
+ },
+ "salvar": [
+  {
+   "pasta": "tecmobil",
+   "ficha": {
+    "id": "tecmobil",
+    "nome": "Tecmobil",
+    "codigo_dominio": "77",
+    "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0335 - Tecmobil do Brasil Industria e Comercio - 60111222000103\\Contabil",
+    "cnpj": "12.345.678/0001-90",
+    "filial": "212",
+    "automacoes": [
+     "efd_contribuicoes",
+     "efd_icms",
+     "estoque",
+     "folha",
+     "conferencia_folha",
+     "revisao_balancete",
+     "conciliacao_bancaria",
+     "servicos_tomados"
+    ],
+    "marcadores": [
+     "rj",
+     "ipi",
+     "industria"
+    ],
+    "contas": {
+     "cofins_recuperar": "9999",
+     "cofins_sobre_compras": "",
+     "cofins_sobre_vendas": "2830",
+     "cofins_recolher": "1552",
+     "pis_recuperar": "384",
+     "pis_sobre_compras": "3050",
+     "pis_sobre_vendas": "2829",
+     "pis_recolher": "1556",
+     "icms_recuperar": "382",
+     "icms_sobre_compras": "3097",
+     "icms_recolher": "1541",
+     "icms_sobre_vendas": "2827",
+     "ipi_recuperar": "381",
+     "ipi_sobre_compras": "3098",
+     "ipi_recolher": "1543",
+     "ipi_sobre_vendas": "2826",
+     "estoque_inicial": "3091",
+     "estoque": "504",
+     "estoque_final": "3099",
+     "estoque_inicial_produto_acabado": "5048",
+     "estoque_produto_acabado": "510",
+     "estoque_final_produto_acabado": "3631"
+    },
+    "lancamentos": {
+     "efd_contribuicoes": [
+      {
+       "id": "cofins_credito",
+       "nome": "COFINS: crédito",
+       "quando": null,
+       "historico_geral": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "VALOR CRÉDITO COFINS REF {competencia}",
+       "ligado": false,
+       "debito": "cofins_recuperar",
+       "credito": "cofins_sobre_compras"
+      },
+      {
+       "id": "cofins_apurada",
+       "nome": "COFINS: a recolher",
+       "quando": null,
+       "historico_geral": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "VALOR RECOLHER COFINS REF {competencia}",
+       "ligado": true,
+       "debito": "cofins_sobre_vendas",
+       "credito": "cofins_recolher"
+      },
+      {
+       "id": "cofins_descontado",
+       "nome": "COFINS: compensação",
+       "quando": null,
+       "historico_geral": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "VALOR COMPENSAÇÃO COFINS REF {competencia}",
+       "ligado": true,
+       "debito": "cofins_recolher",
+       "credito": "cofins_recuperar"
+      },
+      {
+       "id": "cofins_deducoes",
+       "nome": "COFINS: outras deduções",
+       "quando": null,
+       "historico_geral": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": false,
+       "debito": "cofins_recolher",
+       "credito": "cofins_sobre_compras"
+      },
+      {
+       "id": "pis_credito",
+       "nome": "PIS: crédito",
+       "quando": null,
+       "historico_geral": "PROVISÃO PIS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "VALOR CRÉDITO PIS {competencia}",
+       "ligado": true,
+       "debito": "pis_recuperar",
+       "credito": "pis_sobre_compras"
+      },
+      {
+       "id": "pis_apurada",
+       "nome": "PIS: a recolher",
+       "quando": null,
+       "historico_geral": "PROVISÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "VALOR RECOLHER PIS {competencia}",
+       "ligado": true,
+       "debito": "pis_sobre_vendas",
+       "credito": "pis_recolher"
+      },
+      {
+       "id": "pis_descontado",
+       "nome": "PIS: compensação",
+       "quando": null,
+       "historico_geral": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "VALOR COMPENSAÇÃO PIS {competencia}",
+       "ligado": true,
+       "debito": "pis_recolher",
+       "credito": "pis_recuperar"
+      },
+      {
+       "id": "pis_deducoes",
+       "nome": "PIS: outras deduções",
+       "quando": null,
+       "historico_geral": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": false,
+       "debito": "pis_recolher",
+       "credito": "pis_sobre_compras"
+      }
+     ],
+     "efd_icms": [
+      {
+       "id": "creditos",
+       "nome": "ICMS: créditos",
+       "quando": null,
+       "historico_geral": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "historico": "VALOR REF CRÉDITO ICMS {competencia}",
+       "ligado": true,
+       "debito": "icms_recuperar",
+       "credito": "icms_sobre_compras"
+      },
+      {
+       "id": "estorno_cred",
+       "nome": "ICMS: estorno de crédito",
+       "quando": null,
+       "historico_geral": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+       "historico": "Custom {mm}/{aaaa}",
+       "ligado": true,
+       "debito": "icms_sobre_compras",
+       "credito": "icms_recuperar"
+      },
+      {
+       "id": "compensado",
+       "nome": "ICMS: compensação",
+       "quando": null,
+       "historico_geral": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "VALOR REF COMPENSAÇÃO ICMS {competencia}",
+       "ligado": true,
+       "debito": "icms_recolher",
+       "credito": "icms_recuperar"
+      },
+      {
+       "id": "debitos",
+       "nome": "ICMS: a recolher",
+       "quando": null,
+       "historico_geral": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "VALOR REF RECOLHER ICMS {competencia}",
+       "ligado": true,
+       "debito": "icms_sobre_vendas",
+       "credito": "icms_recolher"
+      },
+      {
+       "id": "ipi_creditos",
+       "nome": "IPI: créditos",
+       "quando": "ipi",
+       "historico_geral": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "historico": "VALOR REF CRÉDITO IPI S/COMPRAS {competencia}",
+       "ligado": true,
+       "debito": "ipi_recuperar",
+       "credito": "ipi_sobre_compras"
+      },
+      {
+       "id": "ipi_compensado",
+       "nome": "IPI: compensação",
+       "quando": "ipi",
+       "historico_geral": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "VALOR REF COMPENSAÇÃO IPI {competencia}",
+       "ligado": true,
+       "debito": "ipi_recolher",
+       "credito": "ipi_recuperar"
+      },
+      {
+       "id": "ipi_debitos",
+       "nome": "IPI: a recolher",
+       "quando": "ipi",
+       "historico_geral": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "VALOR REF RECOLHER IPI {competencia}",
+       "ligado": true,
+       "debito": "ipi_sobre_vendas",
+       "credito": "ipi_recolher"
+      }
+     ],
+     "estoque": [
+      {
+       "id": "materia_prima/inicial",
+       "nome": "Matéria-prima: Estoque inicial",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE - ESTOQUE INICIAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE - ESTOQUE INICIAL {competencia}",
+       "papel_debito": "estoque_inicial",
+       "papel_debito_geral": "estoque_inicial",
+       "debito": "estoque_inicial",
+       "papel_credito": "estoque",
+       "papel_credito_geral": "estoque",
+       "credito": "estoque"
+      },
+      {
+       "id": "materia_prima/final",
+       "nome": "Matéria-prima: Estoque final",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE - ESTOQUE FINAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE - ESTOQUE FINAL {competencia}",
+       "papel_debito": "estoque",
+       "papel_debito_geral": "estoque",
+       "debito": "estoque",
+       "papel_credito": "estoque_final",
+       "papel_credito_geral": "estoque_final",
+       "credito": "estoque_final"
+      },
+      {
+       "id": "produto_acabado/inicial",
+       "nome": "Produto Acabado: Estoque inicial",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE - ESTOQUE INICIAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE - ESTOQUE INICIAL {competencia}",
+       "papel_debito": "estoque_inicial_produto_acabado",
+       "papel_debito_geral": "estoque_inicial",
+       "debito": "estoque_inicial_produto_acabado",
+       "papel_credito": "estoque_produto_acabado",
+       "papel_credito_geral": "estoque",
+       "credito": "estoque_produto_acabado"
+      },
+      {
+       "id": "produto_acabado/final",
+       "nome": "Produto Acabado: Estoque final",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE - ESTOQUE FINAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE - ESTOQUE FINAL {competencia}",
+       "papel_debito": "estoque_produto_acabado",
+       "papel_debito_geral": "estoque",
+       "debito": "estoque_produto_acabado",
+       "papel_credito": "estoque_final_produto_acabado",
+       "papel_credito_geral": "estoque_final",
+       "credito": "estoque_final_produto_acabado"
+      }
+     ]
+    },
+    "matriz": "matriz",
+    "modelos_estoque": [
+     {
+      "id": "inicial",
+      "nome": "Estoque inicial",
+      "valor": "inicial",
+      "debito": "{estoque_inicial}",
+      "credito": "{estoque}",
+      "historico": "APURAÇÃO DE ESTOQUE - ESTOQUE INICIAL {competencia}"
+     },
+     {
+      "id": "final",
+      "nome": "Estoque final",
+      "valor": "final",
+      "debito": "{estoque}",
+      "credito": "{estoque_final}",
+      "historico": "APURAÇÃO DE ESTOQUE - ESTOQUE FINAL {competencia}"
+     }
+    ],
+    "inventarios": [
+     {
+      "id": "materia_prima",
+      "nome": "Matéria-prima",
+      "estabelecimento": "matriz",
+      "filial": "212",
+      "padrao": false
+     },
+     {
+      "id": "produto_acabado",
+      "nome": "Produto Acabado",
+      "estabelecimento": "matriz",
+      "filial": "212",
+      "padrao": false
+     }
+    ]
+   }
+  },
+  {
+   "pasta": "cd_produtos",
+   "ficha": {
+    "id": "cd_produtos",
+    "nome": "Cd Produtos (Norte Supermercados)",
+    "codigo_dominio": "202",
+    "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0399 - CD Produtos Alimenticios Filial 0002 - 12111333000258\\Contabil",
+    "cnpj": "12.111.333/0001-77",
+    "filial": "202",
+    "automacoes": [
+     "efd_contribuicoes",
+     "efd_icms",
+     "estoque",
+     "rj",
+     "folha",
+     "conferencia_folha",
+     "revisao_balancete",
+     "conciliacao_bancaria"
+    ],
+    "marcadores": [
+     "rj",
+     "consolidado",
+     "apuracao_trimestral",
+     "supermercado"
+    ],
+    "contas": {
+     "cofins_recuperar": "1",
+     "cofins_sobre_compras": "3194",
+     "cofins_sobre_vendas": "2242",
+     "cofins_recolher": "333",
+     "pis_recuperar": "115",
+     "pis_sobre_compras": "3193",
+     "pis_sobre_vendas": "2241",
+     "pis_recolher": "81",
+     "icms_recuperar": "119",
+     "icms_sobre_compras": "2260",
+     "icms_recolher": "80",
+     "icms_sobre_vendas": "2240",
+     "ipi_recuperar": "",
+     "ipi_sobre_compras": "",
+     "ipi_recolher": "",
+     "ipi_sobre_vendas": "",
+     "estoque_inicial": "3212",
+     "estoque@agrolar": "3245",
+     "estoque_final": "3213",
+     "estoque@matriz": "2246",
+     "estoque_inicial_produto_acabado": "",
+     "estoque_produto_acabado": "",
+     "estoque_final_produto_acabado": ""
+    },
+    "lancamentos": {
+     "efd_contribuicoes": [
+      {
+       "id": "cofins_credito",
+       "nome": "COFINS: crédito",
+       "quando": null,
+       "historico_geral": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_recuperar",
+       "credito": "cofins_sobre_compras"
+      },
+      {
+       "id": "cofins_apurada",
+       "nome": "COFINS: a recolher",
+       "quando": null,
+       "historico_geral": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_sobre_vendas",
+       "credito": "cofins_recolher"
+      },
+      {
+       "id": "cofins_descontado",
+       "nome": "COFINS: compensação",
+       "quando": null,
+       "historico_geral": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_recolher",
+       "credito": "cofins_recuperar"
+      },
+      {
+       "id": "cofins_deducoes",
+       "nome": "COFINS: outras deduções",
+       "quando": null,
+       "historico_geral": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_recolher",
+       "credito": "cofins_sobre_compras"
+      },
+      {
+       "id": "pis_credito",
+       "nome": "PIS: crédito",
+       "quando": null,
+       "historico_geral": "PROVISÃO PIS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "PROVISÃO PIS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "pis_recuperar",
+       "credito": "pis_sobre_compras"
+      },
+      {
+       "id": "pis_apurada",
+       "nome": "PIS: a recolher",
+       "quando": null,
+       "historico_geral": "PROVISÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "PROVISÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "pis_sobre_vendas",
+       "credito": "pis_recolher"
+      },
+      {
+       "id": "pis_descontado",
+       "nome": "PIS: compensação",
+       "quando": null,
+       "historico_geral": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "pis_recolher",
+       "credito": "pis_recuperar"
+      },
+      {
+       "id": "pis_deducoes",
+       "nome": "PIS: outras deduções",
+       "quando": null,
+       "historico_geral": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "pis_recolher",
+       "credito": "pis_sobre_compras"
+      }
+     ],
+     "efd_icms": [
+      {
+       "id": "creditos",
+       "nome": "ICMS: créditos",
+       "quando": null,
+       "historico_geral": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "historico": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "ligado": true,
+       "debito": "icms_recuperar",
+       "credito": "icms_sobre_compras"
+      },
+      {
+       "id": "estorno_cred",
+       "nome": "ICMS: estorno de crédito",
+       "quando": null,
+       "historico_geral": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+       "historico": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+       "ligado": true,
+       "debito": "icms_sobre_compras",
+       "credito": "icms_recuperar"
+      },
+      {
+       "id": "compensado",
+       "nome": "ICMS: compensação",
+       "quando": null,
+       "historico_geral": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "ligado": true,
+       "debito": "icms_recolher",
+       "credito": "icms_recuperar"
+      },
+      {
+       "id": "debitos",
+       "nome": "ICMS: a recolher",
+       "quando": null,
+       "historico_geral": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "ligado": true,
+       "debito": "icms_sobre_vendas",
+       "credito": "icms_recolher"
+      },
+      {
+       "id": "ipi_creditos",
+       "nome": "IPI: créditos",
+       "quando": "ipi",
+       "historico_geral": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "historico": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "ligado": false,
+       "debito": "ipi_recuperar",
+       "credito": "ipi_sobre_compras"
+      },
+      {
+       "id": "ipi_compensado",
+       "nome": "IPI: compensação",
+       "quando": "ipi",
+       "historico_geral": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "ligado": false,
+       "debito": "ipi_recolher",
+       "credito": "ipi_recuperar"
+      },
+      {
+       "id": "ipi_debitos",
+       "nome": "IPI: a recolher",
+       "quando": "ipi",
+       "historico_geral": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "ligado": false,
+       "debito": "ipi_sobre_vendas",
+       "credito": "ipi_recolher"
+      }
+     ],
+     "estoque": [
+      {
+       "id": "agrolar/inicial",
+       "nome": "Agrolar: Estoque inicial",
+       "quando": null,
+       "ligado": false,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "historico": "Inventário {competencia}",
+       "papel_debito": "estoque_inicial",
+       "papel_debito_geral": "estoque_inicial",
+       "debito": "estoque_inicial",
+       "papel_credito": "estoque",
+       "papel_credito_geral": "estoque",
+       "credito": "estoque@agrolar"
+      },
+      {
+       "id": "agrolar/final",
+       "nome": "Agrolar: Estoque final",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "papel_debito": "estoque",
+       "papel_debito_geral": "estoque",
+       "debito": "estoque@agrolar",
+       "papel_credito": "estoque_final",
+       "papel_credito_geral": "estoque_final",
+       "credito": "estoque_final"
+      },
+      {
+       "id": "supermercado/inicial",
+       "nome": "Supermercado: Estoque inicial",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "papel_debito": "estoque_inicial",
+       "papel_debito_geral": "estoque_inicial",
+       "debito": "estoque_inicial",
+       "papel_credito": "estoque",
+       "papel_credito_geral": "estoque",
+       "credito": "estoque@matriz"
+      },
+      {
+       "id": "supermercado/final",
+       "nome": "Supermercado: Estoque final",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "papel_debito": "estoque",
+       "papel_debito_geral": "estoque",
+       "debito": "estoque@matriz",
+       "papel_credito": "estoque_final",
+       "papel_credito_geral": "estoque_final",
+       "credito": "estoque_final"
+      },
+      {
+       "id": "produto_acabado/inicial",
+       "nome": "Produto acabado: Estoque inicial",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "papel_debito": "estoque_inicial_produto_acabado",
+       "papel_debito_geral": "estoque_inicial",
+       "debito": "estoque_inicial_produto_acabado",
+       "papel_credito": "estoque_produto_acabado",
+       "papel_credito_geral": "estoque",
+       "credito": "estoque_produto_acabado"
+      },
+      {
+       "id": "produto_acabado/final",
+       "nome": "Produto acabado: Estoque final",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "papel_debito": "estoque_produto_acabado",
+       "papel_debito_geral": "estoque",
+       "debito": "estoque_produto_acabado",
+       "papel_credito": "estoque_final_produto_acabado",
+       "papel_credito_geral": "estoque_final",
+       "credito": "estoque_final_produto_acabado"
+      }
+     ]
+    },
+    "matriz": "matriz",
+    "modelos_estoque": [
+     {
+      "id": "inicial",
+      "nome": "Estoque inicial",
+      "valor": "inicial",
+      "debito": "{estoque_inicial}",
+      "credito": "{estoque}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}"
+     },
+     {
+      "id": "final",
+      "nome": "Estoque final",
+      "valor": "final",
+      "debito": "{estoque}",
+      "credito": "{estoque_final}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}"
+     }
+    ],
+    "inventarios": [
+     {
+      "id": "agrolar",
+      "nome": "Agrolar",
+      "estabelecimento": "agrolar",
+      "filial": "204",
+      "padrao": false
+     },
+     {
+      "id": "supermercado",
+      "nome": "Supermercado",
+      "estabelecimento": "matriz",
+      "filial": "202",
+      "padrao": false
+     },
+     {
+      "id": "produto_acabado",
+      "nome": "Produto acabado",
+      "estabelecimento": "matriz",
+      "filial": "202",
+      "padrao": false
+     }
+    ]
+   }
+  },
+  {
+   "pasta": "perrone_moveis",
+   "ficha": {
+    "id": "perrone_moveis",
+    "nome": "Perrone Móveis",
+    "codigo_dominio": "",
+    "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0273 - Perrone Moveis e Estofados - 13111444000146\\Contabil",
+    "cnpj": "",
+    "filial": "2",
+    "automacoes": [
+     "folha",
+     "estoque",
+     "efd_icms"
+    ],
+    "marcadores": [],
+    "contas": {
+     "cofins_recuperar": "",
+     "cofins_sobre_compras": "",
+     "cofins_sobre_vendas": "",
+     "cofins_recolher": "",
+     "pis_recuperar": "",
+     "pis_sobre_compras": "",
+     "pis_sobre_vendas": "",
+     "pis_recolher": "",
+     "icms_recuperar": "",
+     "icms_sobre_compras": "",
+     "icms_recolher": "",
+     "icms_sobre_vendas": "",
+     "ipi_recuperar": "",
+     "ipi_sobre_compras": "",
+     "ipi_recolher": "",
+     "ipi_sobre_vendas": "",
+     "estoque_inicial": "",
+     "estoque": "",
+     "estoque_final": ""
+    },
+    "lancamentos": {
+     "efd_contribuicoes": [
+      {
+       "id": "cofins_credito",
+       "nome": "COFINS: crédito",
+       "quando": null,
+       "historico_geral": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_recuperar",
+       "credito": "cofins_sobre_compras"
+      },
+      {
+       "id": "cofins_apurada",
+       "nome": "COFINS: a recolher",
+       "quando": null,
+       "historico_geral": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_sobre_vendas",
+       "credito": "cofins_recolher"
+      },
+      {
+       "id": "cofins_descontado",
+       "nome": "COFINS: compensação",
+       "quando": null,
+       "historico_geral": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_recolher",
+       "credito": "cofins_recuperar"
+      },
+      {
+       "id": "cofins_deducoes",
+       "nome": "COFINS: outras deduções",
+       "quando": null,
+       "historico_geral": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_recolher",
+       "credito": "cofins_sobre_compras"
+      },
+      {
+       "id": "pis_credito",
+       "nome": "PIS: crédito",
+       "quando": null,
+       "historico_geral": "PROVISÃO PIS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "PROVISÃO PIS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "pis_recuperar",
+       "credito": "pis_sobre_compras"
+      },
+      {
+       "id": "pis_apurada",
+       "nome": "PIS: a recolher",
+       "quando": null,
+       "historico_geral": "PROVISÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "PROVISÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "pis_sobre_vendas",
+       "credito": "pis_recolher"
+      },
+      {
+       "id": "pis_descontado",
+       "nome": "PIS: compensação",
+       "quando": null,
+       "historico_geral": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "pis_recolher",
+       "credito": "pis_recuperar"
+      },
+      {
+       "id": "pis_deducoes",
+       "nome": "PIS: outras deduções",
+       "quando": null,
+       "historico_geral": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "pis_recolher",
+       "credito": "pis_sobre_compras"
+      }
+     ],
+     "efd_icms": [
+      {
+       "id": "creditos",
+       "nome": "ICMS: créditos",
+       "quando": null,
+       "historico_geral": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "historico": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "ligado": true,
+       "debito": "icms_recuperar",
+       "credito": "icms_sobre_compras"
+      },
+      {
+       "id": "estorno_cred",
+       "nome": "ICMS: estorno de crédito",
+       "quando": null,
+       "historico_geral": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+       "historico": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+       "ligado": true,
+       "debito": "icms_sobre_compras",
+       "credito": "icms_recuperar"
+      },
+      {
+       "id": "compensado",
+       "nome": "ICMS: compensação",
+       "quando": null,
+       "historico_geral": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "ligado": true,
+       "debito": "icms_recolher",
+       "credito": "icms_recuperar"
+      },
+      {
+       "id": "debitos",
+       "nome": "ICMS: a recolher",
+       "quando": null,
+       "historico_geral": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "ligado": true,
+       "debito": "icms_sobre_vendas",
+       "credito": "icms_recolher"
+      },
+      {
+       "id": "ipi_creditos",
+       "nome": "IPI: créditos",
+       "quando": "ipi",
+       "historico_geral": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "historico": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "ligado": false,
+       "debito": "ipi_recuperar",
+       "credito": "ipi_sobre_compras"
+      },
+      {
+       "id": "ipi_compensado",
+       "nome": "IPI: compensação",
+       "quando": "ipi",
+       "historico_geral": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "ligado": false,
+       "debito": "ipi_recolher",
+       "credito": "ipi_recuperar"
+      },
+      {
+       "id": "ipi_debitos",
+       "nome": "IPI: a recolher",
+       "quando": "ipi",
+       "historico_geral": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "ligado": false,
+       "debito": "ipi_sobre_vendas",
+       "credito": "ipi_recolher"
+      }
+     ],
+     "estoque": [
+      {
+       "id": "estoque/inicial",
+       "nome": "Estoque: Estoque inicial",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "papel_debito": "estoque_inicial",
+       "papel_debito_geral": "estoque_inicial",
+       "debito": "estoque_inicial",
+       "papel_credito": "estoque",
+       "papel_credito_geral": "estoque",
+       "credito": "estoque"
+      },
+      {
+       "id": "estoque/final",
+       "nome": "Estoque: Estoque final",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "papel_debito": "estoque",
+       "papel_debito_geral": "estoque",
+       "debito": "estoque",
+       "papel_credito": "estoque_final",
+       "papel_credito_geral": "estoque_final",
+       "credito": "estoque_final"
+      }
+     ]
+    },
+    "matriz": "matriz",
+    "modelos_estoque": [
+     {
+      "id": "inicial",
+      "nome": "Estoque inicial",
+      "valor": "inicial",
+      "debito": "{estoque_inicial}",
+      "credito": "{estoque}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}"
+     },
+     {
+      "id": "final",
+      "nome": "Estoque final",
+      "valor": "final",
+      "debito": "{estoque}",
+      "credito": "{estoque_final}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}"
+     }
+    ],
+    "inventarios": [
+     {
+      "id": "estoque",
+      "nome": "Estoque",
+      "estabelecimento": "matriz",
+      "filial": "2",
+      "padrao": true
+     }
+    ]
+   }
+  },
+  {
+   "pasta": "alfa",
+   "ficha": {
+    "id": "alfa",
+    "nome": "Alfa Comércio Ltda.",
+    "codigo_dominio": "77",
+    "pasta": "C:\\Alfa",
+    "cnpj": "11.111.111/0001-11",
+    "filial": "77",
+    "automacoes": [
+     "efd_contribuicoes",
+     "efd_icms",
+     "estoque",
+     "rj",
+     "revisao_balancete",
+     "conferencia_folha",
+     "conciliacao_bancaria",
+     "folha",
+     "servicos_tomados",
+     "inexistente"
+    ],
+    "marcadores": [
+     "ipi",
+     "rj"
+    ],
+    "contas": {
+     "cofins_recuperar": "",
+     "cofins_sobre_compras": "",
+     "cofins_sobre_vendas": "4321",
+     "cofins_recolher": "90",
+     "pis_sobre_vendas": "2241",
+     "pis_recolher": "81",
+     "pis_recuperar": "",
+     "pis_sobre_compras": "",
+     "icms_recuperar": "300",
+     "icms_sobre_compras": "302",
+     "icms_recolher": "303",
+     "icms_sobre_vendas": "",
+     "ipi_recuperar": "310",
+     "ipi_sobre_compras": "",
+     "ipi_recolher": "",
+     "ipi_sobre_vendas": "",
+     "estoque_inicial": "502",
+     "estoque@loja": "501",
+     "estoque_final": "503",
+     "estoque_inicial_extra": "504",
+     "estoque@matriz": "500"
+    },
+    "lancamentos": {
+     "efd_contribuicoes": [
+      {
+       "id": "cofins_credito",
+       "nome": "COFINS: crédito",
+       "quando": null,
+       "historico_geral": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_recuperar",
+       "credito": "cofins_sobre_compras"
+      },
+      {
+       "id": "cofins_apurada",
+       "nome": "COFINS: a recolher",
+       "quando": null,
+       "historico_geral": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_sobre_vendas",
+       "credito": "cofins_recolher"
+      },
+      {
+       "id": "cofins_descontado",
+       "nome": "COFINS: compensação",
+       "quando": null,
+       "historico_geral": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_recolher",
+       "credito": "cofins_recuperar"
+      },
+      {
+       "id": "cofins_deducoes",
+       "nome": "COFINS: outras deduções",
+       "quando": null,
+       "historico_geral": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_recolher",
+       "credito": "cofins_sobre_compras"
+      },
+      {
+       "id": "pis_apurada",
+       "nome": "PIS: a recolher",
+       "quando": null,
+       "historico_geral": "PERFIL {empresa} {filial} {cnpj} {mm}/{aaaa}",
+       "historico": "PERFIL {empresa} {filial} {cnpj} {mm}/{aaaa}",
+       "ligado": true,
+       "debito": "pis_sobre_vendas",
+       "credito": "pis_recolher"
+      },
+      {
+       "id": "pis_descontado",
+       "nome": "PIS: compensação",
+       "quando": null,
+       "historico_geral": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "pis_recolher",
+       "credito": "pis_recuperar"
+      },
+      {
+       "id": "pis_deducoes",
+       "nome": "PIS: outras deduções",
+       "quando": null,
+       "historico_geral": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "pis_recolher",
+       "credito": "pis_sobre_compras"
+      },
+      {
+       "id": "extra",
+       "nome": "extra",
+       "quando": null,
+       "historico_geral": "EXTRA {codigo}",
+       "historico": "EXTRA {codigo}",
+       "ligado": true,
+       "debito": null,
+       "credito": "pis_recolher"
+      }
+     ],
+     "efd_icms": [
+      {
+       "id": "creditos",
+       "nome": "ICMS: créditos",
+       "quando": null,
+       "historico_geral": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "historico": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "ligado": false,
+       "debito": "icms_recuperar",
+       "credito": "icms_sobre_compras"
+      },
+      {
+       "id": "estorno_cred",
+       "nome": "ICMS: estorno de crédito",
+       "quando": null,
+       "historico_geral": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+       "historico": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+       "ligado": false,
+       "debito": "icms_sobre_compras",
+       "credito": "icms_recuperar"
+      },
+      {
+       "id": "compensado",
+       "nome": "ICMS: compensação",
+       "quando": null,
+       "historico_geral": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "ligado": true,
+       "debito": "icms_recolher",
+       "credito": "icms_recuperar"
+      },
+      {
+       "id": "debitos",
+       "nome": "ICMS: a recolher",
+       "quando": null,
+       "historico_geral": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "DÉBITOS {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "icms_sobre_vendas",
+       "credito": "icms_recolher"
+      },
+      {
+       "id": "ipi_creditos",
+       "nome": "IPI: créditos",
+       "quando": "ipi",
+       "historico_geral": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "historico": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "ligado": true,
+       "debito": "ipi_recuperar",
+       "credito": "ipi_sobre_compras"
+      },
+      {
+       "id": "ipi_compensado",
+       "nome": "IPI: compensação",
+       "quando": "ipi",
+       "historico_geral": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "ligado": true,
+       "debito": "ipi_recolher",
+       "credito": "ipi_recuperar"
+      },
+      {
+       "id": "ipi_debitos",
+       "nome": "IPI: a recolher",
+       "quando": "ipi",
+       "historico_geral": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "ligado": true,
+       "debito": "ipi_sobre_vendas",
+       "credito": "ipi_recolher"
+      }
+     ],
+     "estoque": [
+      {
+       "id": "loja/inicial",
+       "nome": "Loja: Estoque inicial",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "papel_debito": "estoque_inicial",
+       "papel_debito_geral": "estoque_inicial",
+       "debito": "estoque_inicial",
+       "papel_credito": "estoque",
+       "papel_credito_geral": "estoque",
+       "credito": "estoque@loja"
+      },
+      {
+       "id": "loja/final",
+       "nome": "Loja: Estoque final",
+       "quando": null,
+       "ligado": false,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "historico": "FINAL {inventario} {competencia}",
+       "papel_debito": "estoque",
+       "papel_debito_geral": "estoque",
+       "debito": "estoque@loja",
+       "papel_credito": "estoque_final",
+       "papel_credito_geral": "estoque_final",
+       "credito": "estoque_final"
+      },
+      {
+       "id": "extra/inicial",
+       "nome": "Extra: Estoque inicial",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "papel_debito": "estoque_inicial_extra",
+       "papel_debito_geral": "estoque_inicial",
+       "debito": "estoque_inicial_extra",
+       "papel_credito": "estoque",
+       "papel_credito_geral": "estoque",
+       "credito": "estoque@matriz"
+      },
+      {
+       "id": "extra/final",
+       "nome": "Extra: Estoque final",
+       "quando": null,
+       "ligado": false,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "papel_debito": "estoque",
+       "papel_debito_geral": "estoque",
+       "debito": "estoque@matriz",
+       "papel_credito": "estoque_final",
+       "papel_credito_geral": "estoque_final",
+       "credito": "estoque_final"
+      },
+      {
+       "id": "ipi/inicial",
+       "nome": "Só com IPI: Estoque inicial",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "papel_debito": "estoque_inicial",
+       "papel_debito_geral": "estoque_inicial",
+       "debito": "estoque_inicial",
+       "papel_credito": "estoque",
+       "papel_credito_geral": "estoque",
+       "credito": "estoque@matriz"
+      },
+      {
+       "id": "ipi/final",
+       "nome": "Só com IPI: Estoque final",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "papel_debito": "estoque",
+       "papel_debito_geral": "estoque",
+       "debito": "estoque@matriz",
+       "papel_credito": "estoque_final",
+       "papel_credito_geral": "estoque_final",
+       "credito": "estoque_final"
+      },
+      {
+       "id": "nunca/inicial",
+       "nome": "Nunca: Estoque inicial",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "papel_debito": "estoque_inicial",
+       "papel_debito_geral": "estoque_inicial",
+       "debito": "estoque_inicial",
+       "papel_credito": "estoque",
+       "papel_credito_geral": "estoque",
+       "credito": "estoque@matriz"
+      },
+      {
+       "id": "nunca/final",
+       "nome": "Nunca: Estoque final",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "papel_debito": "estoque",
+       "papel_debito_geral": "estoque",
+       "debito": "estoque@matriz",
+       "papel_credito": "estoque_final",
+       "papel_credito_geral": "estoque_final",
+       "credito": "estoque_final"
+      }
+     ]
+    },
+    "matriz": "matriz",
+    "modelos_estoque": [
+     {
+      "id": "inicial",
+      "nome": "Estoque inicial",
+      "valor": "inicial",
+      "debito": "{estoque_inicial}",
+      "credito": "{estoque}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}"
+     },
+     {
+      "id": "final",
+      "nome": "Estoque final",
+      "valor": "final",
+      "debito": "{estoque}",
+      "credito": "{estoque_final}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}"
+     }
+    ],
+    "inventarios": [
+     {
+      "id": "loja",
+      "nome": "Loja",
+      "estabelecimento": "loja",
+      "filial": "",
+      "padrao": false
+     },
+     {
+      "id": "extra",
+      "nome": "Extra",
+      "estabelecimento": "matriz",
+      "filial": "",
+      "padrao": false
+     },
+     {
+      "id": "ipi",
+      "nome": "Só com IPI",
+      "estabelecimento": "matriz",
+      "filial": "77",
+      "padrao": false
+     },
+     {
+      "id": "nunca",
+      "nome": "Nunca",
+      "estabelecimento": "matriz",
+      "filial": "77",
+      "padrao": false
+     }
+    ]
+   }
+  },
+  {
+   "erro": "Informe o nome da empresa."
+  },
+  {
+   "pasta": "nova_empresa_teste_ltda",
+   "ficha": {
+    "id": "nova_empresa_teste_ltda",
+    "nome": "Nova Empresa Teste LTDA",
+    "codigo_dominio": "123",
+    "pasta": "C:/Clientes/Nova",
+    "cnpj": "1",
+    "filial": "",
+    "automacoes": [
+     "efd_contribuicoes",
+     "efd_icms"
+    ],
+    "marcadores": [],
+    "contas": {
+     "cofins_recuperar": "100",
+     "cofins_sobre_compras": "200",
+     "cofins_sobre_vendas": "",
+     "cofins_recolher": "",
+     "pis_recuperar": "",
+     "pis_sobre_compras": "",
+     "pis_sobre_vendas": "",
+     "pis_recolher": "",
+     "icms_recuperar": "",
+     "icms_sobre_compras": "",
+     "icms_recolher": "",
+     "icms_sobre_vendas": "",
+     "ipi_recuperar": "",
+     "ipi_sobre_compras": "",
+     "ipi_recolher": "",
+     "ipi_sobre_vendas": "",
+     "estoque_inicial": "",
+     "estoque": "",
+     "estoque_final": ""
+    },
+    "lancamentos": {
+     "efd_contribuicoes": [
+      {
+       "id": "cofins_credito",
+       "nome": "COFINS: crédito",
+       "quando": null,
+       "historico_geral": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_recuperar",
+       "credito": "cofins_sobre_compras"
+      },
+      {
+       "id": "cofins_apurada",
+       "nome": "COFINS: a recolher",
+       "quando": null,
+       "historico_geral": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_sobre_vendas",
+       "credito": "cofins_recolher"
+      },
+      {
+       "id": "cofins_descontado",
+       "nome": "COFINS: compensação",
+       "quando": null,
+       "historico_geral": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_recolher",
+       "credito": "cofins_recuperar"
+      },
+      {
+       "id": "cofins_deducoes",
+       "nome": "COFINS: outras deduções",
+       "quando": null,
+       "historico_geral": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_recolher",
+       "credito": "cofins_sobre_compras"
+      },
+      {
+       "id": "pis_credito",
+       "nome": "PIS: crédito",
+       "quando": null,
+       "historico_geral": "PROVISÃO PIS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "PROVISÃO PIS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "pis_recuperar",
+       "credito": "pis_sobre_compras"
+      },
+      {
+       "id": "pis_apurada",
+       "nome": "PIS: a recolher",
+       "quando": null,
+       "historico_geral": "PROVISÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "PROVISÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "pis_sobre_vendas",
+       "credito": "pis_recolher"
+      },
+      {
+       "id": "pis_descontado",
+       "nome": "PIS: compensação",
+       "quando": null,
+       "historico_geral": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "pis_recolher",
+       "credito": "pis_recuperar"
+      },
+      {
+       "id": "pis_deducoes",
+       "nome": "PIS: outras deduções",
+       "quando": null,
+       "historico_geral": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "pis_recolher",
+       "credito": "pis_sobre_compras"
+      }
+     ],
+     "efd_icms": [
+      {
+       "id": "creditos",
+       "nome": "ICMS: créditos",
+       "quando": null,
+       "historico_geral": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "historico": "Outro",
+       "ligado": false,
+       "debito": "icms_recuperar",
+       "credito": "icms_sobre_compras"
+      },
+      {
+       "id": "estorno_cred",
+       "nome": "ICMS: estorno de crédito",
+       "quando": null,
+       "historico_geral": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+       "historico": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+       "ligado": true,
+       "debito": "icms_sobre_compras",
+       "credito": "icms_recuperar"
+      },
+      {
+       "id": "compensado",
+       "nome": "ICMS: compensação",
+       "quando": null,
+       "historico_geral": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "ligado": true,
+       "debito": "icms_recolher",
+       "credito": "icms_recuperar"
+      },
+      {
+       "id": "debitos",
+       "nome": "ICMS: a recolher",
+       "quando": null,
+       "historico_geral": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "ligado": true,
+       "debito": "icms_sobre_vendas",
+       "credito": "icms_recolher"
+      },
+      {
+       "id": "ipi_creditos",
+       "nome": "IPI: créditos",
+       "quando": "ipi",
+       "historico_geral": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "historico": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "ligado": false,
+       "debito": "ipi_recuperar",
+       "credito": "ipi_sobre_compras"
+      },
+      {
+       "id": "ipi_compensado",
+       "nome": "IPI: compensação",
+       "quando": "ipi",
+       "historico_geral": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "ligado": false,
+       "debito": "ipi_recolher",
+       "credito": "ipi_recuperar"
+      },
+      {
+       "id": "ipi_debitos",
+       "nome": "IPI: a recolher",
+       "quando": "ipi",
+       "historico_geral": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "ligado": false,
+       "debito": "ipi_sobre_vendas",
+       "credito": "ipi_recolher"
+      }
+     ],
+     "estoque": [
+      {
+       "id": "estoque/inicial",
+       "nome": "Estoque: Estoque inicial",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "papel_debito": "estoque_inicial",
+       "papel_debito_geral": "estoque_inicial",
+       "debito": "estoque_inicial",
+       "papel_credito": "estoque",
+       "papel_credito_geral": "estoque",
+       "credito": "estoque"
+      },
+      {
+       "id": "estoque/final",
+       "nome": "Estoque: Estoque final",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "papel_debito": "estoque",
+       "papel_debito_geral": "estoque",
+       "debito": "estoque",
+       "papel_credito": "estoque_final",
+       "papel_credito_geral": "estoque_final",
+       "credito": "estoque_final"
+      }
+     ]
+    },
+    "matriz": "matriz",
+    "modelos_estoque": [
+     {
+      "id": "inicial",
+      "nome": "Estoque inicial",
+      "valor": "inicial",
+      "debito": "{estoque_inicial}",
+      "credito": "{estoque}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}"
+     },
+     {
+      "id": "final",
+      "nome": "Estoque final",
+      "valor": "final",
+      "debito": "{estoque}",
+      "credito": "{estoque_final}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}"
+     }
+    ],
+    "inventarios": [
+     {
+      "id": "estoque",
+      "nome": "Estoque",
+      "estabelecimento": "matriz",
+      "filial": "",
+      "padrao": true
+     }
+    ]
+   }
+  },
+  {
+   "erro": "A empresa \"TECMOBIL\" já está no cadastro (tecmobil)."
+  },
+  {
+   "erro": "Informe o nome da empresa."
+  },
+  {
+   "pasta": "cd_produtos",
+   "ficha": {
+    "id": "cd_produtos",
+    "nome": "Cd Produtos (Norte Supermercados)",
+    "codigo_dominio": "202",
+    "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0399 - CD Produtos Alimenticios Filial 0002 - 12111333000258\\Contabil",
+    "cnpj": "12.111.333/0001-77",
+    "filial": "202",
+    "automacoes": [
+     "efd_contribuicoes",
+     "efd_icms",
+     "estoque",
+     "rj",
+     "folha",
+     "conferencia_folha",
+     "revisao_balancete",
+     "conciliacao_bancaria"
+    ],
+    "marcadores": [
+     "rj",
+     "consolidado",
+     "apuracao_trimestral",
+     "supermercado"
+    ],
+    "contas": {
+     "cofins_recuperar": "1",
+     "cofins_sobre_compras": "3194",
+     "cofins_sobre_vendas": "2242",
+     "cofins_recolher": "333",
+     "pis_recuperar": "115",
+     "pis_sobre_compras": "3193",
+     "pis_sobre_vendas": "2241",
+     "pis_recolher": "81",
+     "icms_recuperar": "119",
+     "icms_sobre_compras": "2260",
+     "icms_recolher": "80",
+     "icms_sobre_vendas": "2240",
+     "ipi_recuperar": "",
+     "ipi_sobre_compras": "",
+     "ipi_recolher": "",
+     "ipi_sobre_vendas": "",
+     "estoque_inicial": "3212",
+     "estoque@agrolar": "3245",
+     "estoque_final": "3213",
+     "estoque@matriz": "2246",
+     "estoque_inicial_produto_acabado": "",
+     "estoque_produto_acabado": "",
+     "estoque_final_produto_acabado": "",
+     "estoque_inicial_estoque": "",
+     "estoque_estoque": "",
+     "estoque_final_estoque": ""
+    },
+    "lancamentos": {
+     "efd_contribuicoes": [
+      {
+       "id": "cofins_credito",
+       "nome": "COFINS: crédito",
+       "quando": null,
+       "historico_geral": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_recuperar",
+       "credito": "cofins_sobre_compras"
+      },
+      {
+       "id": "cofins_apurada",
+       "nome": "COFINS: a recolher",
+       "quando": null,
+       "historico_geral": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_sobre_vendas",
+       "credito": "cofins_recolher"
+      },
+      {
+       "id": "cofins_descontado",
+       "nome": "COFINS: compensação",
+       "quando": null,
+       "historico_geral": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_recolher",
+       "credito": "cofins_recuperar"
+      },
+      {
+       "id": "cofins_deducoes",
+       "nome": "COFINS: outras deduções",
+       "quando": null,
+       "historico_geral": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_recolher",
+       "credito": "cofins_sobre_compras"
+      },
+      {
+       "id": "pis_credito",
+       "nome": "PIS: crédito",
+       "quando": null,
+       "historico_geral": "PROVISÃO PIS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "PROVISÃO PIS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "pis_recuperar",
+       "credito": "pis_sobre_compras"
+      },
+      {
+       "id": "pis_apurada",
+       "nome": "PIS: a recolher",
+       "quando": null,
+       "historico_geral": "PROVISÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "PROVISÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "pis_sobre_vendas",
+       "credito": "pis_recolher"
+      },
+      {
+       "id": "pis_descontado",
+       "nome": "PIS: compensação",
+       "quando": null,
+       "historico_geral": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "pis_recolher",
+       "credito": "pis_recuperar"
+      },
+      {
+       "id": "pis_deducoes",
+       "nome": "PIS: outras deduções",
+       "quando": null,
+       "historico_geral": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "pis_recolher",
+       "credito": "pis_sobre_compras"
+      }
+     ],
+     "efd_icms": [
+      {
+       "id": "creditos",
+       "nome": "ICMS: créditos",
+       "quando": null,
+       "historico_geral": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "historico": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "ligado": true,
+       "debito": "icms_recuperar",
+       "credito": "icms_sobre_compras"
+      },
+      {
+       "id": "estorno_cred",
+       "nome": "ICMS: estorno de crédito",
+       "quando": null,
+       "historico_geral": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+       "historico": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+       "ligado": true,
+       "debito": "icms_sobre_compras",
+       "credito": "icms_recuperar"
+      },
+      {
+       "id": "compensado",
+       "nome": "ICMS: compensação",
+       "quando": null,
+       "historico_geral": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "ligado": true,
+       "debito": "icms_recolher",
+       "credito": "icms_recuperar"
+      },
+      {
+       "id": "debitos",
+       "nome": "ICMS: a recolher",
+       "quando": null,
+       "historico_geral": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "ligado": true,
+       "debito": "icms_sobre_vendas",
+       "credito": "icms_recolher"
+      },
+      {
+       "id": "ipi_creditos",
+       "nome": "IPI: créditos",
+       "quando": "ipi",
+       "historico_geral": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "historico": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "ligado": false,
+       "debito": "ipi_recuperar",
+       "credito": "ipi_sobre_compras"
+      },
+      {
+       "id": "ipi_compensado",
+       "nome": "IPI: compensação",
+       "quando": "ipi",
+       "historico_geral": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "ligado": false,
+       "debito": "ipi_recolher",
+       "credito": "ipi_recuperar"
+      },
+      {
+       "id": "ipi_debitos",
+       "nome": "IPI: a recolher",
+       "quando": "ipi",
+       "historico_geral": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "ligado": false,
+       "debito": "ipi_sobre_vendas",
+       "credito": "ipi_recolher"
+      }
+     ],
+     "estoque": [
+      {
+       "id": "agrolar/inicial",
+       "nome": "Agrolar: Estoque inicial",
+       "quando": null,
+       "ligado": false,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "historico": "Inventário {competencia}",
+       "papel_debito": "estoque_inicial",
+       "papel_debito_geral": "estoque_inicial",
+       "debito": "estoque_inicial",
+       "papel_credito": "estoque",
+       "papel_credito_geral": "estoque",
+       "credito": "estoque@agrolar"
+      },
+      {
+       "id": "agrolar/final",
+       "nome": "Agrolar: Estoque final",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "papel_debito": "estoque",
+       "papel_debito_geral": "estoque",
+       "debito": "estoque@agrolar",
+       "papel_credito": "estoque_final",
+       "papel_credito_geral": "estoque_final",
+       "credito": "estoque_final"
+      },
+      {
+       "id": "supermercado/inicial",
+       "nome": "Supermercado: Estoque inicial",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "papel_debito": "estoque_inicial",
+       "papel_debito_geral": "estoque_inicial",
+       "debito": "estoque_inicial",
+       "papel_credito": "estoque",
+       "papel_credito_geral": "estoque",
+       "credito": "estoque@matriz"
+      },
+      {
+       "id": "supermercado/final",
+       "nome": "Supermercado: Estoque final",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "papel_debito": "estoque",
+       "papel_debito_geral": "estoque",
+       "debito": "estoque@matriz",
+       "papel_credito": "estoque_final",
+       "papel_credito_geral": "estoque_final",
+       "credito": "estoque_final"
+      },
+      {
+       "id": "produto_acabado/inicial",
+       "nome": "Produto acabado: Estoque inicial",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "papel_debito": "estoque_inicial_produto_acabado",
+       "papel_debito_geral": "estoque_inicial",
+       "debito": "estoque_inicial_produto_acabado",
+       "papel_credito": "estoque_produto_acabado",
+       "papel_credito_geral": "estoque",
+       "credito": "estoque_produto_acabado"
+      },
+      {
+       "id": "produto_acabado/final",
+       "nome": "Produto acabado: Estoque final",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "papel_debito": "estoque_produto_acabado",
+       "papel_debito_geral": "estoque",
+       "debito": "estoque_produto_acabado",
+       "papel_credito": "estoque_final_produto_acabado",
+       "papel_credito_geral": "estoque_final",
+       "credito": "estoque_final_produto_acabado"
+      },
+      {
+       "id": "estoque/inicial",
+       "nome": "Estoque: Estoque inicial",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "papel_debito": "estoque_inicial_estoque",
+       "papel_debito_geral": "estoque_inicial",
+       "debito": "estoque_inicial_estoque",
+       "papel_credito": "estoque_estoque",
+       "papel_credito_geral": "estoque",
+       "credito": "estoque_estoque"
+      },
+      {
+       "id": "estoque/final",
+       "nome": "Estoque: Estoque final",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "papel_debito": "estoque_estoque",
+       "papel_debito_geral": "estoque",
+       "debito": "estoque_estoque",
+       "papel_credito": "estoque_final_estoque",
+       "papel_credito_geral": "estoque_final",
+       "credito": "estoque_final_estoque"
+      }
+     ]
+    },
+    "matriz": "matriz",
+    "modelos_estoque": [
+     {
+      "id": "inicial",
+      "nome": "Estoque inicial",
+      "valor": "inicial",
+      "debito": "{estoque_inicial}",
+      "credito": "{estoque}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}"
+     },
+     {
+      "id": "final",
+      "nome": "Estoque final",
+      "valor": "final",
+      "debito": "{estoque}",
+      "credito": "{estoque_final}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}"
+     }
+    ],
+    "inventarios": [
+     {
+      "id": "agrolar",
+      "nome": "Agrolar",
+      "estabelecimento": "agrolar",
+      "filial": "204",
+      "padrao": false
+     },
+     {
+      "id": "supermercado",
+      "nome": "Supermercado",
+      "estabelecimento": "matriz",
+      "filial": "202",
+      "padrao": false
+     },
+     {
+      "id": "produto_acabado",
+      "nome": "Produto acabado",
+      "estabelecimento": "matriz",
+      "filial": "202",
+      "padrao": false
+     },
+     {
+      "id": "estoque",
+      "nome": "Estoque",
+      "estabelecimento": "matriz",
+      "filial": "202",
+      "padrao": false
+     }
+    ]
+   }
+  },
+  {
+   "erro": "O inventário \"estoque\" já existe."
+  },
+  {
+   "erro": "Informe o nome do inventário."
+  },
+  {
+   "pasta": "nova_empresa_teste_ltda",
+   "ficha": {
+    "id": "nova_empresa_teste_ltda",
+    "nome": "Nova Empresa Teste LTDA",
+    "codigo_dominio": "123",
+    "pasta": "C:/Clientes/Nova",
+    "cnpj": "1",
+    "filial": "",
+    "automacoes": [
+     "estoque"
+    ],
+    "marcadores": [],
+    "contas": {
+     "cofins_recuperar": "100",
+     "cofins_sobre_compras": "200",
+     "cofins_sobre_vendas": "",
+     "cofins_recolher": "",
+     "pis_recuperar": "",
+     "pis_sobre_compras": "55",
+     "pis_sobre_vendas": "",
+     "pis_recolher": "",
+     "icms_recuperar": "",
+     "icms_sobre_compras": "",
+     "icms_recolher": "",
+     "icms_sobre_vendas": "",
+     "ipi_recuperar": "",
+     "ipi_sobre_compras": "",
+     "ipi_recolher": "",
+     "ipi_sobre_vendas": "",
+     "estoque_inicial": "",
+     "estoque": "",
+     "estoque_final": "",
+     "estoque_inicial_materia_prima": "",
+     "estoque_materia_prima": "",
+     "estoque_final_materia_prima": ""
+    },
+    "lancamentos": {
+     "efd_contribuicoes": [
+      {
+       "id": "cofins_credito",
+       "nome": "COFINS: crédito",
+       "quando": null,
+       "historico_geral": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_recuperar",
+       "credito": "cofins_sobre_compras"
+      },
+      {
+       "id": "cofins_apurada",
+       "nome": "COFINS: a recolher",
+       "quando": null,
+       "historico_geral": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_sobre_vendas",
+       "credito": "cofins_recolher"
+      },
+      {
+       "id": "cofins_descontado",
+       "nome": "COFINS: compensação",
+       "quando": null,
+       "historico_geral": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "COMPENSAÇÃO COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_recolher",
+       "credito": "cofins_recuperar"
+      },
+      {
+       "id": "cofins_deducoes",
+       "nome": "COFINS: outras deduções",
+       "quando": null,
+       "historico_geral": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "cofins_recolher",
+       "credito": "cofins_sobre_compras"
+      },
+      {
+       "id": "pis_credito",
+       "nome": "PIS: crédito",
+       "quando": null,
+       "historico_geral": "PROVISÃO PIS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "PROVISÃO PIS A COMPENSAR COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "pis_recuperar",
+       "credito": "pis_sobre_compras"
+      },
+      {
+       "id": "pis_apurada",
+       "nome": "PIS: a recolher",
+       "quando": null,
+       "historico_geral": "PROVISÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "PROVISÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "pis_sobre_vendas",
+       "credito": "pis_recolher"
+      },
+      {
+       "id": "pis_descontado",
+       "nome": "PIS: compensação",
+       "quando": null,
+       "historico_geral": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "pis_recolher",
+       "credito": "pis_recuperar"
+      },
+      {
+       "id": "pis_deducoes",
+       "nome": "PIS: outras deduções",
+       "quando": null,
+       "historico_geral": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "historico": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} {estabelecimento} {filial}",
+       "ligado": true,
+       "debito": "pis_recolher",
+       "credito": "pis_sobre_compras"
+      }
+     ],
+     "efd_icms": [
+      {
+       "id": "creditos",
+       "nome": "ICMS: créditos",
+       "quando": null,
+       "historico_geral": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "historico": "Outro",
+       "ligado": false,
+       "debito": "icms_recuperar",
+       "credito": "icms_sobre_compras"
+      },
+      {
+       "id": "estorno_cred",
+       "nome": "ICMS: estorno de crédito",
+       "quando": null,
+       "historico_geral": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+       "historico": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} {estabelecimento}",
+       "ligado": true,
+       "debito": "icms_sobre_compras",
+       "credito": "icms_recuperar"
+      },
+      {
+       "id": "compensado",
+       "nome": "ICMS: compensação",
+       "quando": null,
+       "historico_geral": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "ligado": true,
+       "debito": "icms_recolher",
+       "credito": "icms_recuperar"
+      },
+      {
+       "id": "debitos",
+       "nome": "ICMS: a recolher",
+       "quando": null,
+       "historico_geral": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "ligado": true,
+       "debito": "icms_sobre_vendas",
+       "credito": "icms_recolher"
+      },
+      {
+       "id": "ipi_creditos",
+       "nome": "IPI: créditos",
+       "quando": "ipi",
+       "historico_geral": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "historico": "PROVISÃO DE CREDITOS IPI A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}",
+       "ligado": false,
+       "debito": "ipi_recuperar",
+       "credito": "ipi_sobre_compras"
+      },
+      {
+       "id": "ipi_compensado",
+       "nome": "IPI: compensação",
+       "quando": "ipi",
+       "historico_geral": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "APURAÇAO IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "ligado": false,
+       "debito": "ipi_recolher",
+       "credito": "ipi_recuperar"
+      },
+      {
+       "id": "ipi_debitos",
+       "nome": "IPI: a recolher",
+       "quando": "ipi",
+       "historico_geral": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "historico": "PROVISÃO DE DEBITOS IPI A RECOLHER COMP. {mm}-{aaaa} {estabelecimento} {filial} CNPJ {cnpj}",
+       "ligado": false,
+       "debito": "ipi_sobre_vendas",
+       "credito": "ipi_recolher"
+      }
+     ],
+     "estoque": [
+      {
+       "id": "estoque/inicial",
+       "nome": "Estoque: Estoque inicial",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "papel_debito": "estoque_inicial",
+       "papel_debito_geral": "estoque_inicial",
+       "debito": "estoque_inicial",
+       "papel_credito": "estoque",
+       "papel_credito_geral": "estoque",
+       "credito": "estoque"
+      },
+      {
+       "id": "estoque/final",
+       "nome": "Estoque: Estoque final",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "papel_debito": "estoque",
+       "papel_debito_geral": "estoque",
+       "debito": "estoque",
+       "papel_credito": "estoque_final",
+       "papel_credito_geral": "estoque_final",
+       "credito": "estoque_final"
+      },
+      {
+       "id": "materia_prima/inicial",
+       "nome": "Matéria-prima: Estoque inicial",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+       "papel_debito": "estoque_inicial_materia_prima",
+       "papel_debito_geral": "estoque_inicial",
+       "debito": "estoque_inicial_materia_prima",
+       "papel_credito": "estoque_materia_prima",
+       "papel_credito_geral": "estoque",
+       "credito": "estoque_materia_prima"
+      },
+      {
+       "id": "materia_prima/final",
+       "nome": "Matéria-prima: Estoque final",
+       "quando": null,
+       "ligado": true,
+       "historico_geral": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+       "papel_debito": "estoque_materia_prima",
+       "papel_debito_geral": "estoque",
+       "debito": "estoque_materia_prima",
+       "papel_credito": "estoque_final_materia_prima",
+       "papel_credito_geral": "estoque_final",
+       "credito": "estoque_final_materia_prima"
+      }
+     ]
+    },
+    "matriz": "matriz",
+    "modelos_estoque": [
+     {
+      "id": "inicial",
+      "nome": "Estoque inicial",
+      "valor": "inicial",
+      "debito": "{estoque_inicial}",
+      "credito": "{estoque}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}"
+     },
+     {
+      "id": "final",
+      "nome": "Estoque final",
+      "valor": "final",
+      "debito": "{estoque}",
+      "credito": "{estoque_final}",
+      "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}"
+     }
+    ],
+    "inventarios": [
+     {
+      "id": "estoque",
+      "nome": "Estoque",
+      "estabelecimento": "matriz",
+      "filial": "",
+      "padrao": false
+     },
+     {
+      "id": "materia_prima",
+      "nome": "Matéria-prima",
+      "estabelecimento": "matriz",
+      "filial": "",
+      "padrao": false
+     }
+    ]
+   }
+  }
+ ]
+}

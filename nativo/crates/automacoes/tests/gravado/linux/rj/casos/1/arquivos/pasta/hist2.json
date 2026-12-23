@@ -1,0 +1,13 @@
+{
+ "CD Produtos (Norte Supermercados)": {
+  "01/2027": {
+   "credores": 1,
+   "total_pagamentos": 150.0,
+   "total_juros": 50.0,
+   "total_desagio": 5529.03,
+   "arquivo": "PRJ.xlsx",
+   "txt": "clientes/cr/2027/1-2027/IMPORTAÇÃO/RJ.txt",
+   "gerado_em": "26/10/2026 10:00"
+  }
+ }
+}

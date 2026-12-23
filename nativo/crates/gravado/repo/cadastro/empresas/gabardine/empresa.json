@@ -1,0 +1,22 @@
+{
+ "id": "gabardine",
+ "nome": "Gabardine",
+ "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0137 - Gabardine Industria e Comercio de Moveis - 01111555000173\\Contabil",
+ "marcadores": [
+  "industria"
+ ],
+ "automacoes": [
+  "importacao_extrato"
+ ],
+ "_obs": "Gabardine Indústria e Comércio de Móveis (grupo Tecmobil). Código 215 no Domínio e 3 no sistema da empresa (coluna E do Lançamentos BANCOS). Contas dos fornecedores e plano vindos das planilhas Gera TXT de 09/2026 (Itaú e Santander), 03/12/2026.",
+ "codigo_dominio": "215",
+ "estabelecimentos": [
+  {
+   "id": "matriz",
+   "nome": "MATRIZ",
+   "cnpj": "01.111.555/0001-73",
+   "matriz": true,
+   "filial": "215"
+  }
+ ]
+}

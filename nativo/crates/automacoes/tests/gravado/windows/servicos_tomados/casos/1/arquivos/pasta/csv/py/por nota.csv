@@ -1,0 +1,35 @@
+﻿Arquivo;Situação;Modelo;Prestador;CNPJ prestador;Número;Emissão;Valor serviço;ISS;ISS retido;Retenções federais;Valor Domínio;Observação
+fiorino.pdf;DIVERGENTE;teste;FIORINO HOTEL LTDA;3;6184;;380,00;;Não;0,00;338,00;valor: nota 380,00 x Domínio 338,00
+melro.pdf;DIVERGENTE;teste;MELRO & MELRO LTDA;2;3812;;12.221,24;244,42;Sim;0,00;12.221,24;ISS retido: nota 244,42 x Domínio 0,00
+mercadopago.pdf;DIVERGENTE;teste;MERCADO PAGO INSTITUICAO DE PAGAMENTO LTDA;10.333.444/0001-00;16011019;;802,04;;Não;0,00;802,04;número: nota 16011019 x Domínio 160110019
+galena 696.pdf;NÃO LANÇADA;teste;GALENA E SILVA - AFIACAO DE FERRAMENTAS LTDA;1;696;;6.027,00;;Não;0,00;;o Domínio tem deste fornecedor a nota 613, que não está na pasta
+DIADEMAS 691.pdf;NÃO CONFERIDA;;;;;;;;;;;
+scan 0691 b.jpeg;NÃO CONFERIDA;;;;;;;;;;;
+x 5.pdf;NÃO CONFERIDA;;;;;;;;;;;
+ebazar.pdf;CONFERIDA;teste;EBAZAR.COM.BR.LTDA;03.333.222/0001-14;9722504;;4.667,97;;Não;0,00;4.667,97;
+feira.pdf;CONFERIDA;teste;LUV ENERGY GESTAO EMPRESARIAL LTDA;4;2026000005953;;4.393,04;;Não;270,17;4.393,04;
+sem nome.pdf;CONFERIDA;teste;;5;33;;109,54;;Não;0,00;109,54;
+;SEM ARQUIVO;;GALENA E SILVA - AFIACAO DE FERRAMENTAS LTDA;;613;02/08/2026;;;;;6.544,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;GN VIRTUAL SITES E SISTEMAS WEB SOCIEDADE UNIPESSOAL LTDA;;299;20/08/2026;;;;;80,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;MOPE TRANSFORMADORES EIRELI ME;;936;20/08/2026;;;;;2.986,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;GN VIRTUAL SITES E SISTEMAS WEB SOCIEDADE UNIPESSOAL LTDA;;311;21/08/2026;;;;;808,40;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;DIADEMAS TREINAMENTOS E DESENVOLVIMENTOS EMPRESARIAIS LTDA;;691;17/08/2026;;;;;7.500,00;talvez DIADEMAS 691.pdf, scan 0691 b.jpeg (não lido)
+;SEM ARQUIVO;;FIORINO HOTEL LTDA;;6528;17/08/2026;;;;;700,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;HB INSTALACAO, SEGURANCA E MONITORAMENTO EIRELI;;312;18/08/2026;;;;;427,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;EBAZAR.COM.BR. LTDA;;2659821;20/08/2026;;;;;1.390,47;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;V GONCALVES LEAO;;40;12/08/2026;;;;;125,07;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;66.333.000 LEONIDAS OLIVEIRA SILVA;;9;01/08/2026;;;;;565,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;E ANSELMO DE SOUZA NETO REP COMERCIAL LTDA;;34;12/08/2026;;;;;501,59;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;V.S. DE SOUZA CONSULTORIA;;450;12/08/2026;;;;;75,75;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;J R DOMINGOS & DOMINGOS LTDA;;1;03/08/2026;;;;;333,92;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;IRMAOS PAIVA REPRESENTACOES COMERCIAIS LTDA;;32;06/08/2026;;;;;2.743,82;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;MARCELO SANTANA LOPES -REPRESENTAÇÃO - ME;;4;05/08/2026;;;;;159,49;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;GPX DA INDUSTRIA INDICADORES LTDA;;519;05/08/2026;;;;;3.027,23;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;UMAP.ME TECNOLOGIA S.A.;;4839;05/08/2026;;;;;1.958,28;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;GUARIDAS GESTAO EMPRESARIAL LTDA;;124;04/08/2026;;;;;9.588,60;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;LUCIANA DE OLIVEIRA ELIZA 00000000191;;53;03/08/2026;;;;;5.000,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;67.333.555 MARISA BARBOSAS GARCIAS;;5;10/08/2026;;;;;3.500,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;ESTRELADA TECH LTDA;;1892;10/08/2026;;;;;1.400,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;FIORINO HOTEL LTDA;;6468;14/08/2026;;;;;169,00;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;FLAMA SERVICOS DIGITAIS LTDA;;444076;12/08/2026;;;;;12,90;na relação do Domínio sem arquivo na pasta
+;SEM ARQUIVO;;FLAMA SERVICOS DE TECNOLOGIA LTDA;;168884;12/08/2026;;;;;11,90;na relação do Domínio sem arquivo na pasta

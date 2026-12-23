@@ -1,0 +1,15 @@
+{
+ "_obs": "Até a v3.2 os valores vinham das planilhas 'Estoque Agrolar*.xls*' (coluna F com código na B) e 'Estoque Supermercado*.xls*' (coluna Ct Compra do RP One). Desde a v3.3 são digitados na automação.",
+ "inventarios": [
+  {
+   "id": "agrolar",
+   "nome": "Agrolar",
+   "estabelecimento": "agrolar"
+  },
+  {
+   "id": "supermercado",
+   "nome": "Supermercado",
+   "estabelecimento": "matriz"
+  }
+ ]
+}

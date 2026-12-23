@@ -1,0 +1,21 @@
+{
+ "id": "nova_empresa",
+ "nome": "Nome da Empresa",
+ "nomes": {},
+ "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0000 - Nome da Empresa - 00000000000100\\Contabil",
+ "codigo_dominio": "000",
+ "estabelecimentos": [
+  {
+   "id": "matriz",
+   "nome": "MATRIZ",
+   "cnpj": "00.000.000/0001-00",
+   "filial": "000",
+   "matriz": true
+  }
+ ],
+ "marcadores": [],
+ "automacoes": [
+  "efd_contribuicoes",
+  "efd_icms"
+ ]
+}

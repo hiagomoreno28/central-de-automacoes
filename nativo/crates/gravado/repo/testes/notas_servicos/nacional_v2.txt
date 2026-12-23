@@ -1,0 +1,58 @@
+DANFSev2.0 Município:Votuporanga-SP
+DocumentoAuxiliardaNFS-e AmbienteGerador:2
+TipodeAmbiente:1
+CHAVEDEACESSODANFS-e
+35571052207222444000110000000000031126082773459089
+NÚMERODANFS-e COMPETÊNCIADANFS-e DATAEHORADAEMISSÃODANFS-e
+311 21/08/2026 24/08/202609:46:36
+NÚMERODADPS SÉRIEDADPS DATAEHORADAEMISSÃODADPS
+253 70000 24/08/202609:46:36 AautenticidadedestaNFS-epodeserverificada
+pelaleituradestecódigoQRoupelaconsultada
+EMITENTEDANFS-e SITUAÇÃODANFS-e FINALIDADE chavedeacessonoportalnacionaldaNFS-e
+Prestador NFS-eGerada -
+PRESTADOR/FORNECEDOR CNPJ/CPF/NIF IndicadorMunicipal(Inscrição) Telefone
+07.222.444/0001-10 11000000 (17)3000-0000
+Nome/NomeEmpresarial Município/SiglaUF CódigoIBGE/CEP
+GNVIRTUALSITESESISTEMASWEBSOCIEDADEUNIPESSOALLTDA Votuporanga/SP 35.57105/15.505-000
+Endereço E-mail
+RUAMONTEVERDE,1000,4ANDAR-SALA42,PATRIMONIOVELHO gnvirtual@gnvirtual.com
+SimplesNacionalnaDatadeCompetência RegimedeApuraçãoTributáriapeloSN
+Optante-MicroempresaouEmpresade... RegimedeapuraçãodostributosfederaisemunicipalpeloSimplesNacional
+TOMADOR/ADQUIRENTE CNPJ/CPF/NIF IndicadorMunicipal(Inscrição) Telefone
+60.111.222/0001-03 - -
+Nome/NomeEmpresarial Município/SiglaUF CódigoIBGE/CEP
+TECMOBILDOBRASILINDUSTRIAECOMERCIODEMOVEISLTDA-EM FlorestaGrande/SP 35.99907/15.990-001
+RECUPERACAOJUDICIAL
+Endereço E-mail
+AVMANOELDEOLIVEIRA,1000,CENTRO -
+DESTINATÁRIODAOPERAÇÃONÃOIDENTIFICADONANFS-e
+INTERMEDIÁRIODAOPERAÇÃONÃOIDENTIFICADONANFS-e
+SERVIÇOPRESTADO CódigodeTributaçãoNacional/Municipal CódigodaNBS LocaldaPrestação/SiglaUF/País
+01.04.01/- 1.1508.00.00 Votuporanga/SP/-
+Elaboraçãodeprogramasdecomputadores,inclusivedejogoseletrônicos,independentementedaarquiteturaconstrutivadamáquinaemqueoprogramaseráexecutado,incl...
+DescriçãodoServiço
+Manutencaosistemaonline
+TRIBUTAÇÃOMUNICIPAL(ISSQN) TipodeTributaçãodoISSQN Município/SiglaUF/PaísdeIncidênciadoISSQN
+OperaçãoTributável Votuporanga/SP/-
+BCISSQN AlíquotaAplicada RetençãodoISSQN ISSQNApurado
+- - NãoRetido -
+TRIBUTAÇÃOFEDERAL(EXCETOCBS) IRRF ContribuiçãoPrevidenciária-Retida ContribuiçõesSociais-Retidas
+- - -
+PIS-DébitoApuraçãoPrópria COFINS-DébitoApuraçãoPrópria DescriçãoContrib.Sociais-Retidas
+- - 0-PIS/COFINS/CSLLNãoRetidos
+TRIBUTAÇÃOIBS/CBS CST/cClassTrib IndicadordeOperação/CódigoIBGEIncidência/MunicípioIncidência/SiglaUF
+-/- -/-/-/-
+ExclusõeseReduçõesdaBasedeCálculo BasedeCálculoApósExclusõeseReduções Red.AlíquotaIBS/Red.AlíquotaCBS Alíquota-IBSUF/IBSMun
+R$0,00 - -/-/- -/-
+Alíq.EfetivaMunicipal-IBS ValorApuradoMunicipal-IBS Alíq.EfetivaEstadual-IBS ValorApuradoEstadual-IBS
+- - - -
+ValorTotalApurado-IBS Alíquota-CBS AlíquotaEfetiva-CBS ValorTotalApurado-CBS
+- - - -
+VALORTOTALDANFS-e VALORDAOPERAÇÃO/SERVIÇO DescontoIncondicionado DescontoCondicionado
+R$808,40 - -
+TotaldasRetenções(ISSQN/Federais) VALORLÍQUIDODANFS-e TotaldoIBS/CBS VALORLÍQUIDODANFS-e+IBS/CBS
+- R$808,40 R$0,00 R$0,00
+INFORMAÇÕESCOMPLEMENTARES
+TotaisaproximadosdosTributoscfe.Lein°12.741/2012:Federais:-;Estaduais:-;Municipais:-;
+DATACIENTIFICAÇÃO: IDENTIFICAÇÃOEASSINATURA N°NFS-e/CHAVENFS-e
+311/35571052207222444000110000000000031126082773459089

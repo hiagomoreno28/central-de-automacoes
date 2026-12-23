@@ -1,0 +1,22 @@
+{
+ "Cd Produtos - Agrolar": {
+  "09/2026": {
+   "estoque_inicial": 1122893.24,
+   "estoque_final": 996843.82,
+   "itens": 7070,
+   "arquivo": "Estoque Agrolar Mat. Construção  30-09.xls",
+   "txt": "C:\\Users\\conta\\Consultor Tributario\\Arquivos - Contato\\Departamento Contabil\\Empresas\\Lucro Real\\Cd Produtos ( Norte Supermercados)\\2026\\09-2026\\IMPORTAÇÃO\\202 - Estoque Agrolar - 202609.txt",
+   "gerado_em": "20/10/2026 23:58"
+  }
+ },
+ "Cd Produtos - Supermercado": {
+  "09/2026": {
+   "estoque_inicial": 1978643.49,
+   "estoque_final": 2006238.23,
+   "itens": 8754,
+   "arquivo": "Estoque Supermercado 30-09.xlsx",
+   "txt": "C:\\Users\\conta\\Consultor Tributario\\Arquivos - Contato\\Departamento Contabil\\Empresas\\Lucro Real\\Cd Produtos ( Norte Supermercados)\\2026\\09-2026\\IMPORTAÇÃO\\202 - Estoque Supermercado - 202609.txt",
+   "gerado_em": "20/10/2026 23:59"
+  }
+ }
+}

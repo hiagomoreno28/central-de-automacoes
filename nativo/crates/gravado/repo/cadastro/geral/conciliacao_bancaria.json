@@ -1,0 +1,21 @@
+{
+ "_obs": "Históricos do extrato que já sabemos explicar: aparecem na tela ao lado do lançamento sem par. 'texto' é procurado no histórico sem acento e sem diferença de maiúsculas.",
+ "extrato_padrao": "excel",
+ "historicos_conhecidos": [
+  {
+   "id": "rdc_automatico",
+   "texto": "RDC AUTOMATICO",
+   "explicacao": "aplicação automática (RDC): costuma faltar no razão"
+  },
+  {
+   "id": "cheque_bloqueado",
+   "texto": "DEP.CHEQUE BLOQ",
+   "explicacao": "cheque bloqueado: o razão e o saldo do banco contam na liberação (dia seguinte)"
+  },
+  {
+   "id": "bloqueio_judicial",
+   "texto": "BLOQUEIO JUDICIAL",
+   "explicacao": "bloqueio judicial: confirmar como entra na contabilidade"
+  }
+ ]
+}

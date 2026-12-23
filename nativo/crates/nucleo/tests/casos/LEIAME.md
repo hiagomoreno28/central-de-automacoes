@@ -1,0 +1,1 @@
+Cadastro de mentira com os casos difíceis do `cadastro.py` (perfil, `desligar`, `quando`, estabelecimento sem movimento, conta por estabelecimento, plano de contas, campos faltando). O teste `paridade_cadastro.rs` junta estas empresas com o `cadastro/geral/` de verdade numa pasta temporária e compara o Rust com o Python.

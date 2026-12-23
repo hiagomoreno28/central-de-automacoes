@@ -1,0 +1,51 @@
+PREFEITURA DE CAMPINAS
+Secretaria Municipal de Finanças
+Nota Fiscal de Serviços eletrônica de Campinas
+NFSe Campinas - Prestador
+DADOS DA NFSe Campinas A autenticidade desta NFSe
+pode ser verificada pela leitura
+Data e Hora de Emissão Competência Número / Série deste
+código QR
+22/06/2026 17:11:14 06/2026 44206/E
+Código de Verificação
+5zn8kMH3r
+EMITENTE PRESTADOR DO SERVIÇO
+CPF / CNPJ / NIF Inscrição Municipal: Telefone:
+54.222.888/0001-36 00.010.000-6 19 37000000
+Nome / Nome Empresarial E-mail:
+BELVAR ASSESSORIA EMPRESARIAL LTDA. cobranca@belvar.com.br
+Endereço Município / País: CEP:
+BARAO DE ITAPEMA, 1000 - JARDIM PRIMAVERA CAMPINAS/SP BRASIL 13073-000
+TOMADOR DO SERVIÇO
+CPF / CNPJ / NIF Inscrição Municipal: Telefone:
+60.111.222/0001-03 17900000001
+Nome / Nome Empresarial E-mail:
+TECMOBIL DO BRASIL INDUSTRIA E COMERCIO DE MOVEIS LTDA adm@tecmobil.com.br
+Endereço Município CEP:
+AV MANOEL DE OLIVEIRA, 1000 - PARQUE INDUSTRIAL FLORESTA GRANDE/SP 15990-000
+SERVIÇO PRESTADO
+CNAE / CBO
+6911-7/03-01 - AGENTE DE PROPRIEDADE INDUSTRIAL
+Serviço:
+10.03 - AGENCIAMENTO, CORRETAGEM OU INTERMEDIAÇÃO DE DIREITOS DE PROPRIEDADE INDUSTRIAL, ARTÍSTICA OU LITERÁRIA.
+Local da prestação do serviço País da prestação do serviço
+CAMPINAS / SP BRASIL
+DESCRIÇÃO DO SERVIÇO PRESTADO (EM ACORDO COM A CNAE/CBO IDENTIFICADA NO CAMPO SERVIÇO
+PRESTADO, ESPECIFICANDO A QUANTIDADE E O PREÇO UNITÁRIO)
+AGENTEDEPROPRIEDADEINDUSTRIALEXAMETÉCNICOEANUIDADEDEPEDIDODEPATENTEM.U.2020240000000PatenteVencimento:09/07/2026R$2.826,95Valoraprox.dostributosR$529.52
+TRIBUTAÇÃO MUNICIPAL
+Exigibilidade do ISSQN Município da Incidência do ISSQN Responsável pelo recolhimento do ISSQN
+EXIGÍVEL CAMPINAS PRESTADOR DO SERVIÇO
+Retenção do ISSQN Situação do prestador do serviço perante o Simples Nacional Regime especial de tributação do ISSQN
+NÃO RETIDO NÃO OPTANTE -
+CALCULO DO ISSQN
+Valor total da NFSe (R$) Total das deduções (R$) Desc. Incondicionado (R$) Base de cálculo do ISSQN (R$) Alíq. (%) Valor do ISSQN (R$)
+2.870,00 0,00 0,00 2.870,00 5.000000 143,50
+RETENÇÕES
+ISSQN (R$) IRRF (R$) PIS (R$) COFINS (R$) INSS (R$) CSLL (R$) Outras Retenções (R$)
+0,00 43,05 0,00 0,00 0,00 0,00 0,00
+VALOR TOTAL
+Base Cálculo ISSQN (R$) Retenções (R$) Desc. incondicionado (R$) Desc. condicionado (R$) Valor Líquido da NFSe Campinas (R$)
+2.870,00 43,05 0,00 2.826,95
+INFORMAÇÕES COMPLEMENTARES
+O campo Total das Deduções pode conter valores de deduções legais ou de itens não tributáveis, conforme legislação municipal.

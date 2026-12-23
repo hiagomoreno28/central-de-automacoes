@@ -1,0 +1,31 @@
+﻿Empresa;CD PRODUTOS LTDA
+C.N.P.J.;12.345.678/0001-90
+Período;01/08/2026 - 31/08/2026
+Balancete;cr_08.pdf
+
+Gravidade;Grupo;Conta;Classificação;Valor;Problema;O que conferir
+ERRO;Adiant. fornecedores;20 ADIANTAMENTO FORNECEDOR A;1.1.6.02.00001;700,00;Adiantamento com saldo credor: 700,00C (esperado D);Baixa maior que o adiantamento: conferir se a NF foi lançada em duplicidade.
+ERRO;Bancos e caixa;12 BANCO ITAÚ S/A;1.1.1.02.00002;2.500,00;Saldo credor em banco/caixa: 2.500,00C (esperado D);"Conferir o extrato; saldo negativo (cheque especial/conta garantida) vai para o passivo."
+ERRO;Bancos e caixa;12 BANCO ITAÚ S/A;1.1.1.02.00002;-500,00;Saldo contábil 2.500,00C x extrato -2.000,00;Conciliar: lançamento faltando, em duplicidade ou com data errada.
+ERRO;Bancos e caixa;14 TRANSFERENCIAS ENTRE CONTAS;1.1.1.03.00001;1.000,00;Conta transitória não zerou (1.000,00D);Falta a outra perna da transferência (entrada/saída entre contas).
+ERRO;Cruzamentos;;;-60,00;COFINS s/ venda x COFINS a recolher: 700,00 x 760,00;
+ERRO;Cruzamentos;;;-900,00;Receita RJ x deságios: 1.000,00 x 1.900,00;
+ERRO;Despesas;106 DESPESA ESTORNADA;4.2.1.03.00004;300,00;Despesa com saldo credor: 300,00C (esperado D);Estorno ou lançamento invertido: conferir o razão.
+ERRO;Fornecedores;51 FORNECEDOR DEVEDOR;2.1.1.01.00002;500,00;Fornecedor com saldo devedor: 500,00D (esperado C);Pagamento a maior, em duplicidade, adiantamento não reclassificado ou NF não lançada.
+ERRO;Fornecedores RJ;62 CREDOR RJ DEVEDOR;2.2.3.04.00004;200,00;Credor da RJ com saldo devedor: 200,00D (esperado C);Pagamento/deságio maior que a dívida: conferir parcela e deságio.
+ATENÇÃO;;42 (-) PROVISÃO PARA PERDAS;1.2.3.03.00001;150,00;Conta redutora com natureza invertida: 150,00D (esperado C);Conferir o razão da conta.
+ATENÇÃO;;120 LUCROS ACUMULADOS;2.3.1.01.00001;617.649,18;Natureza invertida: 617.649,18D (esperado C);Conferir o razão da conta.
+ATENÇÃO;Deduções de vendas;83 COFINS S/ VENDAS;3.1.1.02.00001;14.700,00;Natureza invertida: 14.700,00D (esperado C);Conferir o razão da conta.
+ATENÇÃO;Deduções de vendas;81 ICMS S/ VENDAS;3.1.1.02.00003;37.800,00;Natureza invertida: 37.800,00D (esperado C);Conferir o razão da conta.
+ATENÇÃO;Deduções de vendas;82 PIS S/ VENDAS;3.1.1.02.00004;3.165,00;Natureza invertida: 3.165,00D (esperado C);Conferir o razão da conta.
+ATENÇÃO;Deduções de vendas;84 DEVOLUÇÕES DE VENDAS;3.1.1.02.00005;9.000,00;Natureza invertida: 9.000,00D (esperado C);Conferir o razão da conta.
+INFO;Adiant. fornecedores;21 ADIANT. FORNECEDOR PARADO;1.1.6.02.00002;450,00;Saldo parado (450,00D), sem débito nem crédito no mês;Sem movimento no mês: pendência antiga? Conferir o razão / pedir posição ao fornecedor.
+INFO;Bancos e caixa;13 BANCO PARADO;1.1.1.02.00003;800,00;Saldo parado (800,00D), sem débito nem crédito no mês;Confirmar no extrato se o saldo existe e se a conta ainda está ativa.
+INFO;Despesas;107 DESPESA COM ESTORNO;4.2.1.03.00005;300,00;Crédito de 300,00 em conta de despesa/custo no mês;Estorno ou reclassificação: conferir se a contrapartida está certa.
+INFO;Fornecedores;52 FORNECEDOR PARADO;2.1.1.01.00003;900,00;Saldo parado (900,00C), sem débito nem crédito no mês;Sem movimento no mês: pendência antiga? Conferir o razão / pedir posição ao fornecedor.
+INFO;Fornecedores;53 FORNECEDOR PIS/COFINS 02110001200433147532402;2.1.1.01.00004;248.394,90;Saldo parado (248.394,90C), sem débito nem crédito no mês;Sem movimento no mês: pendência antiga? Conferir o razão / pedir posição ao fornecedor.
+
+Banco;Saldo contábil;Extrato;Diferença
+11 BANCO SICOOB;70.000,00D;70.000,00;0,00
+12 BANCO ITAÚ S/A;2.500,00C;-2.000,00;-500,00
+13 BANCO PARADO;800,00D;800,00;-0,00

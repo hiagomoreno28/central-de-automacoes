@@ -1,0 +1,3359 @@
+{
+ "empresas": {
+  "cd_produtos": {
+   "efd_contribuicoes": {
+    "cfg": {
+     "nome": "Cd Produtos",
+     "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0399 - CD Produtos Alimenticios Filial 0002 - 12111333000258\\Contabil",
+     "filial": "202",
+     "saida": "{pasta_mes}\\IMPORTAÇÃO\\202 - EFD Contribuições - {aaaamm}.txt",
+     "lancamentos": [
+      {
+       "valor": "cofins_credito",
+       "debito": "116",
+       "credito": "3194",
+       "historico": "PROVISÃO COFINS A COMPENSAR COMP. MES {mm} MATRIZ 202"
+      },
+      {
+       "valor": "cofins_apurada",
+       "debito": "2242",
+       "credito": "1772",
+       "historico": "PROVISÃO COFINS A RECOLHER COMP. MES {mm} MATRIZ 202"
+      },
+      {
+       "valor": "cofins_descontado",
+       "debito": "1772",
+       "credito": "116",
+       "historico": "COMPENSAÇÃO COFINS COMP. MES {mm} MATRIZ 202"
+      },
+      {
+       "valor": "cofins_deducoes",
+       "debito": "1772",
+       "credito": "3194",
+       "historico": "OUTRAS DEDUÇÕES COFINS COMP. MES {mm} MATRIZ 202"
+      },
+      {
+       "valor": "pis_credito",
+       "debito": "115",
+       "credito": "3193",
+       "historico": "PROVISÃO PIS A COMPENSAR COMP. MES {mm} MATRIZ 202"
+      },
+      {
+       "valor": "pis_apurada",
+       "debito": "2241",
+       "credito": "81",
+       "historico": "PROVISÃO PIS A RECOLHER COMP. MES {mm} MATRIZ 202"
+      },
+      {
+       "valor": "pis_descontado",
+       "debito": "81",
+       "credito": "115",
+       "historico": "COMPENSAÇÃO PIS A RECOLHER COMP. MES {mm} MATRIZ 202"
+      },
+      {
+       "valor": "pis_deducoes",
+       "debito": "81",
+       "credito": "3193",
+       "historico": "OUTRAS DEDUÇÕES PIS A RECOLHER COMP. MES {mm} MATRIZ 202"
+      }
+     ]
+    },
+    "faltas": []
+   },
+   "efd_icms": {
+    "cfg": {
+     "nome": "Cd Produtos",
+     "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0399 - CD Produtos Alimenticios Filial 0002 - 12111333000258\\Contabil",
+     "saida": "{pasta_mes}\\IMPORTAÇÃO\\202 - EFD ICMS - {aaaamm}.txt",
+     "estabelecimentos": [
+      {
+       "nome": "MATRIZ",
+       "cnpj": "12.111.333/0001-77",
+       "filial": "202",
+       "lancamentos": [
+        {
+         "valor": "creditos",
+         "debito": "119",
+         "credito": "2260",
+         "historico": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} MATRIZ."
+        },
+        {
+         "valor": "estorno_cred",
+         "debito": "2260",
+         "credito": "119",
+         "historico": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} MATRIZ"
+        },
+        {
+         "valor": "compensado",
+         "debito": "80",
+         "credito": "119",
+         "historico": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} MATRIZ 202 CNPJ 12.111.333/0001-77"
+        },
+        {
+         "valor": "debitos",
+         "debito": "2240",
+         "credito": "80",
+         "historico": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} MATRIZ 202 CNPJ 12.111.333/0001-77"
+        }
+       ]
+      },
+      {
+       "nome": "DILOJA",
+       "cnpj": "12.111.333/0004-10",
+       "filial": "203",
+       "lancamentos": [
+        {
+         "valor": "creditos",
+         "debito": "119",
+         "credito": "2260",
+         "historico": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} DILOJA"
+        },
+        {
+         "valor": "estorno_cred",
+         "debito": "2260",
+         "credito": "119",
+         "historico": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} DILOJA"
+        },
+        {
+         "valor": "compensado",
+         "debito": "80",
+         "credito": "119",
+         "historico": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} DILOJA 203 CNPJ 12.111.333/0004-10"
+        },
+        {
+         "valor": "debitos",
+         "debito": "2240",
+         "credito": "80",
+         "historico": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} DILOJA 203 CNPJ 12.111.333/0004-10"
+        }
+       ]
+      },
+      {
+       "nome": "AGROLAR",
+       "cnpj": "12.111.333/0005-09",
+       "filial": "204",
+       "lancamentos": [
+        {
+         "valor": "creditos",
+         "debito": "119",
+         "credito": "2260",
+         "historico": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} AGROLAR"
+        },
+        {
+         "valor": "estorno_cred",
+         "debito": "2260",
+         "credito": "119",
+         "historico": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} AGROLAR"
+        },
+        {
+         "valor": "compensado",
+         "debito": "80",
+         "credito": "119",
+         "historico": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} AGROLAR 204 CNPJ 12.111.333/0005-09"
+        },
+        {
+         "valor": "debitos",
+         "debito": "2240",
+         "credito": "80",
+         "historico": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} AGROLAR 204 CNPJ 12.111.333/0005-09"
+        }
+       ]
+      },
+      {
+       "nome": "ELETRO",
+       "cnpj": "12.111.333/0002-58",
+       "filial": "",
+       "lancamentos": []
+      },
+      {
+       "nome": "BEIRA MAR",
+       "cnpj": "12.111.333/0003-39",
+       "filial": "",
+       "lancamentos": []
+      }
+     ]
+    },
+    "faltas": []
+   },
+   "estoque": {
+    "cfg": {
+     "nome": "Cd Produtos",
+     "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0399 - CD Produtos Alimenticios Filial 0002 - 12111333000258\\Contabil",
+     "saida": "{pasta_mes}\\IMPORTAÇÃO\\202 - Estoque - {aaaamm}.txt",
+     "inventarios": [
+      {
+       "id": "agrolar",
+       "nome": "Agrolar",
+       "chave": "Cd Produtos - Agrolar",
+       "estabelecimento": "AGROLAR",
+       "filial": "204",
+       "lancamentos": [
+        {
+         "valor": "inicial",
+         "debito": "3212",
+         "credito": "3245",
+         "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+         "dia": "primeiro"
+        },
+        {
+         "valor": "final",
+         "debito": "3245",
+         "credito": "3213",
+         "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+         "dia": "ultimo"
+        }
+       ]
+      },
+      {
+       "id": "supermercado",
+       "nome": "Supermercado",
+       "chave": "Cd Produtos - Supermercado",
+       "estabelecimento": "MATRIZ",
+       "filial": "202",
+       "lancamentos": [
+        {
+         "valor": "inicial",
+         "debito": "3212",
+         "credito": "2246",
+         "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE INICIAL {competencia}",
+         "dia": "primeiro"
+        },
+        {
+         "valor": "final",
+         "debito": "2246",
+         "credito": "3213",
+         "historico": "APURAÇÃO DE ESTOQUE CONFORME INVENTARIO - ESTOQUE FINAL {competencia}",
+         "dia": "ultimo"
+        }
+       ]
+      }
+     ]
+    },
+    "faltas": []
+   },
+   "rj": {
+    "cfg": {
+     "nome": "CD Produtos (Norte Supermercados)",
+     "pasta_base": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0399 - CD Produtos Alimenticios Filial 0002 - 12111333000258\\Contabil",
+     "pasta_rj": "RJ",
+     "pasta_saida": "IMPORTAÇÃO",
+     "arquivo_saida": "RJ.txt",
+     "codigo_empresa": "202",
+     "conta_juros": "161",
+     "contas_pagamento": {
+      "CAIXA": "5"
+     },
+     "arquivo_contas": "⟦repo⟧/cadastro/empresas/cd_produtos/rj_credores.csv",
+     "arquivo_desagio": "⟦repo⟧/cadastro/empresas/cd_produtos/rj_desagio.csv",
+     "historico_desagio": "GANHO COM DESAGIO RJ QUIROGRAFARIOS PARC {parcela}/{total}"
+    },
+    "faltas": []
+   },
+   "revisao_balancete": {
+    "cfg": {
+     "_obs": "Cd Produtos: resultado com zeramento trimestral (balancetes de 2023). Todos os cruzamentos bateram em 08/2026.",
+     "referencia": [
+      "classificacao",
+      "codigo",
+      "nome"
+     ],
+     "tolerancia": 0.01,
+     "apuracao": "trimestral",
+     "variacao_pct": 30,
+     "variacao_minima": 1000,
+     "parada_minimo": 0.01,
+     "grupos": {
+      "Bancos e caixa": [
+       "1.1.1"
+      ],
+      "Adiant. fornecedores": [
+       "1.1.6.02"
+      ],
+      "Fornecedores": [
+       "2.1.1.01"
+      ],
+      "Fornecedores RJ": [
+       "2.2.3"
+      ],
+      "Deduções de vendas": [
+       "3.1.1.02"
+      ],
+      "Custos": [
+       "4.1"
+      ],
+      "Despesas": [
+       "4.2"
+      ]
+     },
+     "natureza": {
+      "1": "D",
+      "2": "C",
+      "3": "C",
+      "4": "D"
+     },
+     "redutoras": [
+      "ESTOQUE FINAL"
+     ],
+     "transitorias": [
+      "TRANSFERENCIAS ENTRE CONTAS"
+     ],
+     "paradas": [
+      "Bancos e caixa",
+      "Adiant. fornecedores",
+      "Fornecedores"
+     ],
+     "recorrentes": [
+      "Deduções de vendas",
+      "Despesas"
+     ],
+     "variacao": [
+      "Deduções de vendas",
+      "Despesas"
+     ],
+     "cruzamentos": [
+      {
+       "id": "estoque_final",
+       "nome": "Estoque final x estoque do ativo",
+       "a": "[4.1.1.02.00099].credito",
+       "b": "[1.1.5].saldo_atual"
+      },
+      {
+       "id": "estoque_inicial",
+       "nome": "Estoque inicial x estoque anterior",
+       "a": "[4.1.1.02.00001].debito",
+       "b": "[1.1.5].saldo_anterior"
+      },
+      {
+       "id": "icms_venda",
+       "nome": "ICMS s/ venda x ICMS a recolher",
+       "a": "[3.1.1.02.00003].debito",
+       "b": "[2.1.4.01.00003].credito"
+      },
+      {
+       "id": "icms_compra",
+       "nome": "ICMS s/ compra x ICMS a recuperar",
+       "a": "[4.1.1.02.00003].credito",
+       "b": "[1.1.3.01.00003].debito"
+      },
+      {
+       "id": "pis_venda",
+       "nome": "PIS s/ venda x PIS a recolher",
+       "a": "[3.1.1.02.00004].debito",
+       "b": "[2.1.4.01.00002].credito"
+      },
+      {
+       "id": "cofins_venda",
+       "nome": "COFINS s/ venda x COFINS a recolher",
+       "a": "[3.1.1.02.00001].debito",
+       "b": "[2.1.4.01.00001].credito"
+      },
+      {
+       "id": "depreciacao",
+       "nome": "Depreciação x depreciação acumulada",
+       "a": "[4.2.1.02.00006].debito",
+       "b": "[1.2.3.02].credito"
+      },
+      {
+       "id": "prolabore",
+       "nome": "Pró-labore x pró-labore a pagar",
+       "a": "[4.2.1.01.00052].debito",
+       "b": "[2.1.3.01.00006].credito"
+      },
+      {
+       "id": "juros_rj",
+       "nome": "Juros RJ x créditos da RJ",
+       "a": "[4.2.1.07.00002].debito",
+       "b": "[2.2.3].credito",
+       "quando": "rj"
+      },
+      {
+       "id": "receita_rj_desagio",
+       "nome": "Receita RJ x deságios",
+       "a": "[3.1.2.01.00004].credito",
+       "b": "[2.2.3.01.00358].debito + [2.2.3.03.00008].debito + [2.2.3.04.00004].debito"
+      }
+     ]
+    },
+    "faltas": []
+   },
+   "conferencia_folha": {
+    "cfg": {
+     "_obs": "Cd Produtos: observações da validação com o balancete consolidado 09/2026 (MATRIZ + AGROLAR).",
+     "referencia": [
+      "nome",
+      "classificacao",
+      "codigo"
+     ],
+     "contas_padrao": {
+      "prolabore_pagar": "PRO-LABORE A PAGAR",
+      "salarios_pagar": "SALARIOS A PAGAR",
+      "ferias_pagar": "FERIAS A PAGAR",
+      "rescisoes_pagar": "RESCISAO A PAGAR",
+      "fgts_pagar": "FGTS A PAGAR",
+      "inss_recolher": "INSS A RECOLHER"
+     },
+     "relatorios": {
+      "Relação da Folha por Empregado": [
+       "folha por empregado",
+       "relacao da folha"
+      ],
+      "Relação de Férias Calculadas": [
+       "ferias"
+      ],
+      "Relação de Rescisões Calculadas": [
+       "rescis"
+      ],
+      "Resumo da Folha": [
+       "resumo"
+      ]
+     },
+     "valores": {
+      "emp_salario": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "emp_outros_prov": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 2,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "emp_sal_familia": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 3,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "emp_inss": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 4,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "emp_irrf": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 5,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "emp_outros_desc": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 6,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "emp_liquido": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 7,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "emp_fgts": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 8,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "pl_bruto": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Contribuintes:",
+       "coluna": 2,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "pl_inss": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Contribuintes:",
+       "coluna": 4,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "pl_irrf": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Contribuintes:",
+       "coluna": 5,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "pl_liquido": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Contribuintes:",
+       "coluna": 7,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "fer_valor": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "fer_abono": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 2,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "fer_terco": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 3,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "fer_total_prov": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 6,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "fer_inss": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 1,
+       "linha": 1,
+       "ocorrencia": "ultima"
+      },
+      "fer_irrf": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 2,
+       "linha": 1,
+       "ocorrencia": "ultima"
+      },
+      "fer_outros_desc": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 3,
+       "linha": 1,
+       "ocorrencia": "ultima"
+      },
+      "fer_liquido": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 4,
+       "linha": 1,
+       "ocorrencia": "ultima"
+      },
+      "ferm_valor": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 1,
+       "linha": 0
+      },
+      "ferm_terco": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 3,
+       "linha": 0
+      },
+      "ferm_total_prov": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 6,
+       "linha": 0
+      },
+      "ferm_inss": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 1,
+       "linha": 1
+      },
+      "ferm_irrf": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 2,
+       "linha": 1
+      },
+      "ferm_outros_desc": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 3,
+       "linha": 1
+      },
+      "ferm_liquido": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 4,
+       "linha": 1
+      },
+      "res_saldo_fgts": {
+       "relatorio": "Relação de Rescisões Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "res_proventos": {
+       "relatorio": "Relação de Rescisões Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 3,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "res_descontos": {
+       "relatorio": "Relação de Rescisões Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 4,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "res_liquido": {
+       "relatorio": "Relação de Rescisões Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 5,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "res_fgts": {
+       "relatorio": "Relação de Rescisões Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 6,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_total_inss": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Total INSS:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_segurados": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Segurados:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_sal_familia": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "(-) Salário Família:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_sal_maternidade": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "(-) Salário Maternidade:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_fgts": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Valor do FGTS:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "primeira"
+      },
+      "rs_fgts_resc": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Valor FGTS Rescisório:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_irrf_mensal_pag": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Valor IRRF Mensal:",
+       "coluna": 2,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_irrf_total_pag": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Valor Total do IRRF:",
+       "coluna": 2,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_liquido": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Líquido Geral:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_dif_sal_familia": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "DIF SALARIO FAMILIA",
+       "coluna": -1,
+       "linha": 0,
+       "ocorrencia": "ultima",
+       "padrao": 0
+      },
+      "rs_estorno_emp_ferias": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "ESTORNO DESC PROV EMPRESTIMO TRAB FERIAS",
+       "coluna": -1,
+       "linha": 0,
+       "ocorrencia": "ultima",
+       "padrao": 0
+      }
+     },
+     "conferencias": [
+      {
+       "id": "prolabore_credito",
+       "conta": "PRO-LABORE A PAGAR",
+       "lado": "credito",
+       "formula": "pl_bruto",
+       "obs": "confirmado 08 e 09/2026"
+      },
+      {
+       "id": "prolabore_debito",
+       "conta": "PRO-LABORE A PAGAR",
+       "lado": "debito",
+       "formula": "pl_inss + pl_irrf | pl_inss + pl_irrf + saldo_anterior",
+       "obs": "descontos; + saldo anterior quando o pagamento já foi lançado (confirmado 08 e 09/2026)"
+      },
+      {
+       "id": "salarios_liquido",
+       "conta": "SALARIOS A PAGAR",
+       "lado": "c-d",
+       "formula": "emp_liquido",
+       "obs": "líquido da folha (confirmado 09/2026)"
+      },
+      {
+       "id": "salarios_credito",
+       "conta": "SALARIOS A PAGAR",
+       "lado": "credito",
+       "formula": "emp_salario + emp_outros_prov + emp_sal_familia - res_proventos",
+       "obs": "proventos sem rescisões; 09/2026 sobrou 1.000,00 nos dois lados (eventos que são provento e desconto)"
+      },
+      {
+       "id": "salarios_debito",
+       "conta": "SALARIOS A PAGAR",
+       "lado": "debito",
+       "formula": "emp_inss + emp_irrf + emp_outros_desc - res_proventos | emp_inss + emp_irrf + emp_outros_desc - res_proventos + saldo_anterior",
+       "obs": "descontos sem rescisões (+ saldo anterior se o pagamento já foi lançado)"
+      },
+      {
+       "id": "ferias_liquido",
+       "conta": "FERIAS A PAGAR",
+       "lado": "c-d",
+       "formula": "ferm_liquido",
+       "obs": "líquido das férias que começam no mês (confirmado 09/2026)"
+      },
+      {
+       "id": "ferias_credito",
+       "conta": "FERIAS A PAGAR",
+       "lado": "credito",
+       "formula": "ferm_total_prov + rs_irrf_mensal_pag",
+       "obs": "férias do mês + IRRF mensal (competência do pagamento) – bateu 09/2026"
+      },
+      {
+       "id": "ferias_debito",
+       "conta": "FERIAS A PAGAR",
+       "lado": "debito",
+       "formula": "ferm_inss + ferm_irrf + ferm_outros_desc + rs_irrf_mensal_pag | ferm_inss + ferm_irrf + ferm_outros_desc + rs_irrf_mensal_pag + saldo_anterior",
+       "obs": "descontos das férias do mês + IRRF mensal (pagamento) – bateu 09/2026"
+      },
+      {
+       "id": "rescisoes_credito",
+       "conta": "RESCISAO A PAGAR",
+       "lado": "credito",
+       "formula": "res_proventos",
+       "obs": "confirmado 09/2026"
+      },
+      {
+       "id": "rescisoes_debito",
+       "conta": "RESCISAO A PAGAR",
+       "lado": "debito",
+       "formula": "res_descontos | res_descontos + saldo_anterior",
+       "obs": "confirmado 09/2026"
+      },
+      {
+       "id": "fgts_credito",
+       "conta": "FGTS A PAGAR",
+       "lado": "credito",
+       "formula": "rs_fgts + rs_fgts_resc",
+       "obs": "FGTS do mês + rescisório; 09/2026 o balancete tem 2.000,00 a mais (origem não está nos relatórios)"
+      },
+      {
+       "id": "fgts_debito",
+       "conta": "FGTS A PAGAR",
+       "lado": "debito",
+       "formula": "rs_estorno_emp_ferias | rs_estorno_emp_ferias + saldo_anterior",
+       "obs": "ATENÇÃO: rubrica 9754 (estorno empréstimo férias) cai no FGTS – conferir a integração"
+      },
+      {
+       "id": "inss_credito",
+       "conta": "INSS A RECOLHER",
+       "lado": "credito",
+       "formula": "rs_total_inss - rs_dif_sal_familia",
+       "obs": "Total INSS menos a rubrica 238 Dif. salário-família (confirmado 09/2026)"
+      },
+      {
+       "id": "inss_debito",
+       "conta": "INSS A RECOLHER",
+       "lado": "debito",
+       "formula": "rs_sal_familia + rs_sal_maternidade",
+       "obs": "deduções salário-família + maternidade (confirmado 09/2026)"
+      }
+     ]
+    },
+    "faltas": []
+   },
+   "conciliacao_bancaria": {
+    "cfg": {
+     "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0399 - CD Produtos Alimenticios Filial 0002 - 12111333000258\\Contabil",
+     "bancos": [
+      {
+       "id": "sicoob_95678",
+       "banco": "SICOOB",
+       "conta": "95.678-9",
+       "contabil": "13",
+       "extrato": "excel",
+       "arquivo": "EXTRATOS\\EXCEL\\*95.678-9*.xls*",
+       "_obs": "No Sicoob usar o Excel: o saldo de cada dia vem do banco (o OFX erra o saldo nos cheques bloqueados)."
+      },
+      {
+       "id": "sicoob_97345",
+       "banco": "SICOOB",
+       "conta": "97.345-7",
+       "contabil": "",
+       "extrato": "excel",
+       "arquivo": "EXTRATOS\\EXCEL\\*97.345-7*.xls*"
+      }
+     ],
+     "historicos_conhecidos": [
+      {
+       "id": "rdc_automatico",
+       "texto": "RDC AUTOMATICO",
+       "explicacao": "aplicação automática (RDC): costuma faltar no razão"
+      },
+      {
+       "id": "cheque_bloqueado",
+       "texto": "DEP.CHEQUE BLOQ",
+       "explicacao": "cheque bloqueado: o razão e o saldo do banco contam na liberação (dia seguinte)"
+      },
+      {
+       "id": "bloqueio_judicial",
+       "texto": "BLOQUEIO JUDICIAL",
+       "explicacao": "bloqueio judicial: confirmar como entra na contabilidade"
+      }
+     ]
+    },
+    "faltas": []
+   },
+   "folha": {
+    "cfg": {
+     "nomes": [
+      "CD PRODUTOS 1 MATRIZ",
+      "CD PRODUTOS 5 MATERIAIS"
+     ],
+     "relatorios_fora": []
+    },
+    "faltas": []
+   },
+   "servicos_tomados": {
+    "cfg": {
+     "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0399 - CD Produtos Alimenticios Filial 0002 - 12111333000258\\Contabil",
+     "cnpjs": [
+      "12111333000177",
+      "12111333000410",
+      "12111333000509",
+      "12111333000258",
+      "12111333000339"
+     ],
+     "pasta_notas": "{aaaa}/{mm}-{aaaa}/NF",
+     "relacao": [
+      "{aaaa}/{mm}-{aaaa}/FISCAL/*ntradas*.pdf",
+      "{aaaa}/{mm}-{aaaa}/FISCAL/*ervi*omad*.pdf",
+      "{aaaa}/{mm}-{aaaa}/*ntradas*.pdf"
+     ],
+     "tolerancia": 0.01,
+     "apelidos": {}
+    },
+    "faltas": []
+   }
+  },
+  "gabardine": {
+   "efd_contribuicoes": {
+    "cfg": {
+     "nome": "Gabardine",
+     "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0137 - Gabardine Industria e Comercio de Moveis - 01111555000173\\Contabil",
+     "filial": "215",
+     "saida": "{pasta_mes}\\IMPORTAÇÃO\\215 - EFD Contribuições - {aaaamm}.txt",
+     "lancamentos": []
+    },
+    "faltas": [
+     "lançamento 'cofins_credito': falta a conta do papel 'cofins_recuperar' em contas.json",
+     "lançamento 'cofins_credito': falta a conta do papel 'cofins_sobre_compras' em contas.json",
+     "lançamento 'cofins_apurada': falta a conta do papel 'cofins_sobre_vendas' em contas.json",
+     "lançamento 'cofins_apurada': falta a conta do papel 'cofins_recolher' em contas.json",
+     "lançamento 'cofins_descontado': falta a conta do papel 'cofins_recolher' em contas.json",
+     "lançamento 'cofins_descontado': falta a conta do papel 'cofins_recuperar' em contas.json",
+     "lançamento 'cofins_deducoes': falta a conta do papel 'cofins_recolher' em contas.json",
+     "lançamento 'cofins_deducoes': falta a conta do papel 'cofins_sobre_compras' em contas.json",
+     "lançamento 'pis_credito': falta a conta do papel 'pis_recuperar' em contas.json",
+     "lançamento 'pis_credito': falta a conta do papel 'pis_sobre_compras' em contas.json",
+     "lançamento 'pis_apurada': falta a conta do papel 'pis_sobre_vendas' em contas.json",
+     "lançamento 'pis_apurada': falta a conta do papel 'pis_recolher' em contas.json",
+     "lançamento 'pis_descontado': falta a conta do papel 'pis_recolher' em contas.json",
+     "lançamento 'pis_descontado': falta a conta do papel 'pis_recuperar' em contas.json",
+     "lançamento 'pis_deducoes': falta a conta do papel 'pis_recolher' em contas.json",
+     "lançamento 'pis_deducoes': falta a conta do papel 'pis_sobre_compras' em contas.json"
+    ]
+   },
+   "efd_icms": {
+    "cfg": {
+     "nome": "Gabardine",
+     "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0137 - Gabardine Industria e Comercio de Moveis - 01111555000173\\Contabil",
+     "saida": "{pasta_mes}\\IMPORTAÇÃO\\215 - EFD ICMS - {aaaamm}.txt",
+     "estabelecimentos": [
+      {
+       "nome": "MATRIZ",
+       "cnpj": "01.111.555/0001-73",
+       "filial": "215",
+       "lancamentos": []
+      }
+     ]
+    },
+    "faltas": [
+     "MATRIZ: lançamento 'creditos': falta a conta do papel 'icms_recuperar' em contas.json",
+     "MATRIZ: lançamento 'creditos': falta a conta do papel 'icms_sobre_compras' em contas.json",
+     "MATRIZ: lançamento 'estorno_cred': falta a conta do papel 'icms_sobre_compras' em contas.json",
+     "MATRIZ: lançamento 'estorno_cred': falta a conta do papel 'icms_recuperar' em contas.json",
+     "MATRIZ: lançamento 'compensado': falta a conta do papel 'icms_recolher' em contas.json",
+     "MATRIZ: lançamento 'compensado': falta a conta do papel 'icms_recuperar' em contas.json",
+     "MATRIZ: lançamento 'debitos': falta a conta do papel 'icms_sobre_vendas' em contas.json",
+     "MATRIZ: lançamento 'debitos': falta a conta do papel 'icms_recolher' em contas.json"
+    ]
+   },
+   "estoque": {
+    "cfg": {
+     "nome": "Gabardine",
+     "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0137 - Gabardine Industria e Comercio de Moveis - 01111555000173\\Contabil",
+     "saida": "{pasta_mes}\\IMPORTAÇÃO\\215 - Estoque - {aaaamm}.txt",
+     "inventarios": [
+      {
+       "id": "estoque",
+       "nome": "Estoque",
+       "chave": "Gabardine - Estoque",
+       "estabelecimento": "MATRIZ",
+       "filial": "215",
+       "lancamentos": []
+      }
+     ]
+    },
+    "faltas": [
+     "Estoque: lançamento 'inicial': falta a conta do papel 'estoque_inicial' em contas.json",
+     "Estoque: lançamento 'inicial': falta a conta do papel 'estoque' em contas.json",
+     "Estoque: lançamento 'final': falta a conta do papel 'estoque' em contas.json",
+     "Estoque: lançamento 'final': falta a conta do papel 'estoque_final' em contas.json"
+    ]
+   },
+   "rj": {
+    "cfg": {
+     "nome": "Gabardine",
+     "pasta_base": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0137 - Gabardine Industria e Comercio de Moveis - 01111555000173\\Contabil",
+     "pasta_rj": "RJ",
+     "pasta_saida": "IMPORTAÇÃO",
+     "arquivo_saida": "RJ.txt",
+     "codigo_empresa": "215",
+     "conta_juros": "",
+     "contas_pagamento": {
+      "CAIXA": ""
+     },
+     "arquivo_contas": "⟦repo⟧/cadastro/empresas/gabardine/rj_credores.csv",
+     "arquivo_desagio": "",
+     "historico_desagio": "GANHO COM DESAGIO RJ QUIROGRAFARIOS PARC {parcela}/{total}"
+    },
+    "faltas": [
+     "a empresa não tem o marcador 'rj' em empresa.json",
+     "juros: falta a conta do papel 'juros_rj' em contas.json",
+     "pagamento CAIXA: falta a conta do papel 'caixa' em contas.json",
+     "falta o rj_credores.csv (credor;conta;parcela) na pasta da empresa no cadastro"
+    ]
+   },
+   "revisao_balancete": {
+    "cfg": {
+     "_obs": "Regras gerais da Revisão do Balancete. Grupos por prefixo de classificação (plano padrão do Domínio; a empresa troca em seu arquivo se o plano for outro). Cruzamentos citam papéis: [{papel}].campo; a conta vem do contas.json da empresa (classificação, código ou nome, nessa ordem de preferência). Papel sem conta = INFO 'não configurado'. \"quando\": só vale para empresas com o marcador.",
+     "referencia": [
+      "classificacao",
+      "codigo",
+      "nome"
+     ],
+     "tolerancia": 0.01,
+     "apuracao": "trimestral",
+     "variacao_pct": 30,
+     "variacao_minima": 1000,
+     "parada_minimo": 0.01,
+     "grupos": {
+      "Bancos e caixa": [
+       "1.1.1"
+      ],
+      "Adiant. fornecedores": [
+       "1.1.6.02"
+      ],
+      "Fornecedores": [
+       "2.1.1.01"
+      ],
+      "Fornecedores RJ": [
+       "2.2.3"
+      ],
+      "Deduções de vendas": [
+       "3.1.1.02"
+      ],
+      "Custos": [
+       "4.1"
+      ],
+      "Despesas": [
+       "4.2"
+      ]
+     },
+     "natureza": {
+      "1": "D",
+      "2": "C",
+      "3": "C",
+      "4": "D"
+     },
+     "redutoras": [
+      "ESTOQUE FINAL"
+     ],
+     "transitorias": [
+      "TRANSFERENCIAS ENTRE CONTAS"
+     ],
+     "paradas": [
+      "Bancos e caixa",
+      "Adiant. fornecedores",
+      "Fornecedores"
+     ],
+     "recorrentes": [
+      "Deduções de vendas",
+      "Despesas"
+     ],
+     "variacao": [
+      "Deduções de vendas",
+      "Despesas"
+     ],
+     "cruzamentos": [
+      {
+       "id": "estoque_final",
+       "nome": "Estoque final x estoque do ativo",
+       "a": "[{estoque_final}].credito",
+       "b": "[{estoque_ativo}].saldo_atual",
+       "nao_configurado": [
+        "estoque_ativo",
+        "estoque_final"
+       ]
+      },
+      {
+       "id": "estoque_inicial",
+       "nome": "Estoque inicial x estoque anterior",
+       "a": "[{estoque_inicial}].debito",
+       "b": "[{estoque_ativo}].saldo_anterior",
+       "nao_configurado": [
+        "estoque_ativo",
+        "estoque_inicial"
+       ]
+      },
+      {
+       "id": "icms_venda",
+       "nome": "ICMS s/ venda x ICMS a recolher",
+       "a": "[{icms_sobre_vendas}].debito",
+       "b": "[{icms_recolher}].credito",
+       "nao_configurado": [
+        "icms_recolher",
+        "icms_sobre_vendas"
+       ]
+      },
+      {
+       "id": "icms_compra",
+       "nome": "ICMS s/ compra x ICMS a recuperar",
+       "a": "[{icms_sobre_compras}].credito",
+       "b": "[{icms_recuperar}].debito",
+       "nao_configurado": [
+        "icms_recuperar",
+        "icms_sobre_compras"
+       ]
+      },
+      {
+       "id": "pis_venda",
+       "nome": "PIS s/ venda x PIS a recolher",
+       "a": "[{pis_sobre_vendas}].debito",
+       "b": "[{pis_recolher}].credito",
+       "nao_configurado": [
+        "pis_recolher",
+        "pis_sobre_vendas"
+       ]
+      },
+      {
+       "id": "cofins_venda",
+       "nome": "COFINS s/ venda x COFINS a recolher",
+       "a": "[{cofins_sobre_vendas}].debito",
+       "b": "[{cofins_recolher}].credito",
+       "nao_configurado": [
+        "cofins_recolher",
+        "cofins_sobre_vendas"
+       ]
+      },
+      {
+       "id": "depreciacao",
+       "nome": "Depreciação x depreciação acumulada",
+       "a": "[{depreciacao}].debito",
+       "b": "[{depreciacao_acumulada}].credito",
+       "nao_configurado": [
+        "depreciacao",
+        "depreciacao_acumulada"
+       ]
+      },
+      {
+       "id": "prolabore",
+       "nome": "Pró-labore x pró-labore a pagar",
+       "a": "[{prolabore}].debito",
+       "b": "[{prolabore_pagar}].credito",
+       "nao_configurado": [
+        "prolabore",
+        "prolabore_pagar"
+       ]
+      }
+     ]
+    },
+    "faltas": [
+     "cruzamento 'Estoque final x estoque do ativo': falta a conta do(s) papel(éis) estoque_ativo, estoque_final",
+     "cruzamento 'Estoque inicial x estoque anterior': falta a conta do(s) papel(éis) estoque_ativo, estoque_inicial",
+     "cruzamento 'ICMS s/ venda x ICMS a recolher': falta a conta do(s) papel(éis) icms_recolher, icms_sobre_vendas",
+     "cruzamento 'ICMS s/ compra x ICMS a recuperar': falta a conta do(s) papel(éis) icms_recuperar, icms_sobre_compras",
+     "cruzamento 'PIS s/ venda x PIS a recolher': falta a conta do(s) papel(éis) pis_recolher, pis_sobre_vendas",
+     "cruzamento 'COFINS s/ venda x COFINS a recolher': falta a conta do(s) papel(éis) cofins_recolher, cofins_sobre_vendas",
+     "cruzamento 'Depreciação x depreciação acumulada': falta a conta do(s) papel(éis) depreciacao, depreciacao_acumulada",
+     "cruzamento 'Pró-labore x pró-labore a pagar': falta a conta do(s) papel(éis) prolabore, prolabore_pagar"
+    ]
+   },
+   "conferencia_folha": {
+    "cfg": {
+     "_obs": "Regras gerais da Conferência da Folha. relatorios/valores = leitura dos relatórios do Domínio (layout igual para todas). Conferências citam papéis ({salarios_pagar}); a conta vem do contas.json da empresa ou, se não tiver, de contas_padrao (nome da conta no plano padrão do Domínio).",
+     "referencia": [
+      "nome",
+      "classificacao",
+      "codigo"
+     ],
+     "contas_padrao": {
+      "prolabore_pagar": "PRO-LABORE A PAGAR",
+      "salarios_pagar": "SALARIOS A PAGAR",
+      "ferias_pagar": "FERIAS A PAGAR",
+      "rescisoes_pagar": "RESCISAO A PAGAR",
+      "fgts_pagar": "FGTS A PAGAR",
+      "inss_recolher": "INSS A RECOLHER"
+     },
+     "relatorios": {
+      "Relação da Folha por Empregado": [
+       "folha por empregado",
+       "relacao da folha"
+      ],
+      "Relação de Férias Calculadas": [
+       "ferias"
+      ],
+      "Relação de Rescisões Calculadas": [
+       "rescis"
+      ],
+      "Resumo da Folha": [
+       "resumo"
+      ]
+     },
+     "valores": {
+      "emp_salario": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "emp_outros_prov": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 2,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "emp_sal_familia": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 3,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "emp_inss": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 4,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "emp_irrf": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 5,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "emp_outros_desc": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 6,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "emp_liquido": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 7,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "emp_fgts": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 8,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "pl_bruto": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Contribuintes:",
+       "coluna": 2,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "pl_inss": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Contribuintes:",
+       "coluna": 4,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "pl_irrf": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Contribuintes:",
+       "coluna": 5,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "pl_liquido": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Contribuintes:",
+       "coluna": 7,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "fer_valor": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "fer_abono": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 2,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "fer_terco": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 3,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "fer_total_prov": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 6,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "fer_inss": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 1,
+       "linha": 1,
+       "ocorrencia": "ultima"
+      },
+      "fer_irrf": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 2,
+       "linha": 1,
+       "ocorrencia": "ultima"
+      },
+      "fer_outros_desc": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 3,
+       "linha": 1,
+       "ocorrencia": "ultima"
+      },
+      "fer_liquido": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 4,
+       "linha": 1,
+       "ocorrencia": "ultima"
+      },
+      "ferm_valor": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 1,
+       "linha": 0
+      },
+      "ferm_terco": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 3,
+       "linha": 0
+      },
+      "ferm_total_prov": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 6,
+       "linha": 0
+      },
+      "ferm_inss": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 1,
+       "linha": 1
+      },
+      "ferm_irrf": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 2,
+       "linha": 1
+      },
+      "ferm_outros_desc": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 3,
+       "linha": 1
+      },
+      "ferm_liquido": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 4,
+       "linha": 1
+      },
+      "res_saldo_fgts": {
+       "relatorio": "Relação de Rescisões Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "res_proventos": {
+       "relatorio": "Relação de Rescisões Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 3,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "res_descontos": {
+       "relatorio": "Relação de Rescisões Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 4,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "res_liquido": {
+       "relatorio": "Relação de Rescisões Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 5,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "res_fgts": {
+       "relatorio": "Relação de Rescisões Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 6,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_total_inss": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Total INSS:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_segurados": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Segurados:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_sal_familia": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "(-) Salário Família:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_sal_maternidade": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "(-) Salário Maternidade:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_fgts": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Valor do FGTS:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "primeira"
+      },
+      "rs_fgts_resc": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Valor FGTS Rescisório:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_irrf_mensal_pag": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Valor IRRF Mensal:",
+       "coluna": 2,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_irrf_total_pag": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Valor Total do IRRF:",
+       "coluna": 2,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_liquido": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Líquido Geral:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_dif_sal_familia": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "DIF SALARIO FAMILIA",
+       "coluna": -1,
+       "linha": 0,
+       "ocorrencia": "ultima",
+       "padrao": 0
+      },
+      "rs_estorno_emp_ferias": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "ESTORNO DESC PROV EMPRESTIMO TRAB FERIAS",
+       "coluna": -1,
+       "linha": 0,
+       "ocorrencia": "ultima",
+       "padrao": 0
+      }
+     },
+     "conferencias": [
+      {
+       "id": "prolabore_credito",
+       "conta": "PRO-LABORE A PAGAR",
+       "lado": "credito",
+       "formula": "pl_bruto",
+       "obs": "bruto do pró-labore"
+      },
+      {
+       "id": "prolabore_debito",
+       "conta": "PRO-LABORE A PAGAR",
+       "lado": "debito",
+       "formula": "pl_inss + pl_irrf | pl_inss + pl_irrf + saldo_anterior",
+       "obs": "descontos; + saldo anterior quando o pagamento já foi lançado"
+      },
+      {
+       "id": "salarios_liquido",
+       "conta": "SALARIOS A PAGAR",
+       "lado": "c-d",
+       "formula": "emp_liquido",
+       "obs": "líquido da folha"
+      },
+      {
+       "id": "salarios_credito",
+       "conta": "SALARIOS A PAGAR",
+       "lado": "credito",
+       "formula": "emp_salario + emp_outros_prov + emp_sal_familia - res_proventos",
+       "obs": "proventos sem rescisões (a Relação da Folha também traz as rescisões)"
+      },
+      {
+       "id": "salarios_debito",
+       "conta": "SALARIOS A PAGAR",
+       "lado": "debito",
+       "formula": "emp_inss + emp_irrf + emp_outros_desc - res_proventos | emp_inss + emp_irrf + emp_outros_desc - res_proventos + saldo_anterior",
+       "obs": "descontos sem rescisões (+ saldo anterior se o pagamento já foi lançado)"
+      },
+      {
+       "id": "ferias_liquido",
+       "conta": "FERIAS A PAGAR",
+       "lado": "c-d",
+       "formula": "ferm_liquido",
+       "obs": "líquido das férias que começam no mês"
+      },
+      {
+       "id": "ferias_credito",
+       "conta": "FERIAS A PAGAR",
+       "lado": "credito",
+       "formula": "ferm_total_prov + rs_irrf_mensal_pag",
+       "obs": "férias do mês + IRRF mensal (competência do pagamento)"
+      },
+      {
+       "id": "ferias_debito",
+       "conta": "FERIAS A PAGAR",
+       "lado": "debito",
+       "formula": "ferm_inss + ferm_irrf + ferm_outros_desc + rs_irrf_mensal_pag | ferm_inss + ferm_irrf + ferm_outros_desc + rs_irrf_mensal_pag + saldo_anterior",
+       "obs": "descontos das férias do mês + IRRF mensal (pagamento)"
+      },
+      {
+       "id": "rescisoes_credito",
+       "conta": "RESCISAO A PAGAR",
+       "lado": "credito",
+       "formula": "res_proventos",
+       "obs": "proventos das rescisões"
+      },
+      {
+       "id": "rescisoes_debito",
+       "conta": "RESCISAO A PAGAR",
+       "lado": "debito",
+       "formula": "res_descontos | res_descontos + saldo_anterior",
+       "obs": "descontos das rescisões"
+      },
+      {
+       "id": "fgts_credito",
+       "conta": "FGTS A PAGAR",
+       "lado": "credito",
+       "formula": "rs_fgts + rs_fgts_resc",
+       "obs": "FGTS do mês + rescisório"
+      },
+      {
+       "id": "fgts_debito",
+       "conta": "FGTS A PAGAR",
+       "lado": "debito",
+       "formula": "rs_estorno_emp_ferias | rs_estorno_emp_ferias + saldo_anterior",
+       "obs": "débitos do FGTS no mês (+ saldo anterior se o pagamento já foi lançado)"
+      },
+      {
+       "id": "inss_credito",
+       "conta": "INSS A RECOLHER",
+       "lado": "credito",
+       "formula": "rs_total_inss - rs_dif_sal_familia",
+       "obs": "Total INSS menos a rubrica Dif. salário-família"
+      },
+      {
+       "id": "inss_debito",
+       "conta": "INSS A RECOLHER",
+       "lado": "debito",
+       "formula": "rs_sal_familia + rs_sal_maternidade",
+       "obs": "deduções salário-família + maternidade"
+      }
+     ]
+    },
+    "faltas": []
+   },
+   "conciliacao_bancaria": {
+    "cfg": {
+     "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0137 - Gabardine Industria e Comercio de Moveis - 01111555000173\\Contabil",
+     "bancos": [
+      {
+       "id": "itau",
+       "banco": "ITAÚ",
+       "conta": "0500000138",
+       "contabil": "11",
+       "extrato": "ofx",
+       "arquivo": "EXTRATOS\\*Ita*.ofx",
+       "sistema": "[3-GAR] BANCO ITAU",
+       "nome_txt": "ITAU",
+       "data": "lancamento",
+       "_obs": "Pela Data Lanç., que bate com o PDF do banco (Geral, 03/12/2026)."
+      },
+      {
+       "id": "santander",
+       "banco": "SANTANDER",
+       "conta": "0650000007206",
+       "contabil": "15",
+       "extrato": "ofx",
+       "arquivo": "EXTRATOS\\*Santander*.ofx",
+       "sistema": "[3-GAR] BANCO SANTANDER [13000000-6]",
+       "nome_txt": "SANTANDER",
+       "data": "compensacao",
+       "_obs": "Pela data de Compensação (cheques), que bate com o extrato (Geral, 03/12/2026)."
+      },
+      {
+       "id": "bradesco",
+       "banco": "BRADESCO",
+       "conta": "",
+       "contabil": "9",
+       "extrato": "ofx",
+       "arquivo": "EXTRATOS\\*Bradesco*.ofx",
+       "sistema": "[3-GAR] BANCO BRADESCO",
+       "nome_txt": "BRADESCO",
+       "data": "lancamento",
+       "_obs": "Uns 3 lançamentos por mês. Conta 9 (BANCO BRADESCO S/A) pelo plano; falta o número da conta no OFX."
+      }
+     ],
+     "historicos_conhecidos": [
+      {
+       "id": "rdc_automatico",
+       "texto": "RDC AUTOMATICO",
+       "explicacao": "aplicação automática (RDC): costuma faltar no razão"
+      },
+      {
+       "id": "cheque_bloqueado",
+       "texto": "DEP.CHEQUE BLOQ",
+       "explicacao": "cheque bloqueado: o razão e o saldo do banco contam na liberação (dia seguinte)"
+      },
+      {
+       "id": "bloqueio_judicial",
+       "texto": "BLOQUEIO JUDICIAL",
+       "explicacao": "bloqueio judicial: confirmar como entra na contabilidade"
+      }
+     ]
+    },
+    "faltas": [
+     "banco BRADESCO: falta 'conta' em bancos.json"
+    ]
+   },
+   "folha": {
+    "cfg": {
+     "nomes": [
+      "Gabardine"
+     ],
+     "relatorios_fora": []
+    },
+    "faltas": []
+   },
+   "servicos_tomados": {
+    "cfg": {
+     "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0137 - Gabardine Industria e Comercio de Moveis - 01111555000173\\Contabil",
+     "cnpjs": [
+      "01111555000173"
+     ],
+     "pasta_notas": "{aaaa}/{mm}-{aaaa}/NF",
+     "relacao": [
+      "{aaaa}/{mm}-{aaaa}/FISCAL/*ntradas*.pdf",
+      "{aaaa}/{mm}-{aaaa}/FISCAL/*ervi*omad*.pdf",
+      "{aaaa}/{mm}-{aaaa}/*ntradas*.pdf"
+     ],
+     "tolerancia": 0.01,
+     "apelidos": {}
+    },
+    "faltas": []
+   }
+  },
+  "perrone_moveis": {
+   "efd_contribuicoes": {
+    "cfg": {
+     "nome": "Perrone Móveis",
+     "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0273 - Perrone Moveis e Estofados - 13111444000146\\Contabil",
+     "filial": "",
+     "saida": "{pasta_mes}\\IMPORTAÇÃO\\ - EFD Contribuições - {aaaamm}.txt",
+     "lancamentos": []
+    },
+    "faltas": [
+     "lançamento 'cofins_credito': falta a conta do papel 'cofins_recuperar' em contas.json",
+     "lançamento 'cofins_credito': falta a conta do papel 'cofins_sobre_compras' em contas.json",
+     "lançamento 'cofins_apurada': falta a conta do papel 'cofins_sobre_vendas' em contas.json",
+     "lançamento 'cofins_apurada': falta a conta do papel 'cofins_recolher' em contas.json",
+     "lançamento 'cofins_descontado': falta a conta do papel 'cofins_recolher' em contas.json",
+     "lançamento 'cofins_descontado': falta a conta do papel 'cofins_recuperar' em contas.json",
+     "lançamento 'cofins_deducoes': falta a conta do papel 'cofins_recolher' em contas.json",
+     "lançamento 'cofins_deducoes': falta a conta do papel 'cofins_sobre_compras' em contas.json",
+     "lançamento 'pis_credito': falta a conta do papel 'pis_recuperar' em contas.json",
+     "lançamento 'pis_credito': falta a conta do papel 'pis_sobre_compras' em contas.json",
+     "lançamento 'pis_apurada': falta a conta do papel 'pis_sobre_vendas' em contas.json",
+     "lançamento 'pis_apurada': falta a conta do papel 'pis_recolher' em contas.json",
+     "lançamento 'pis_descontado': falta a conta do papel 'pis_recolher' em contas.json",
+     "lançamento 'pis_descontado': falta a conta do papel 'pis_recuperar' em contas.json",
+     "lançamento 'pis_deducoes': falta a conta do papel 'pis_recolher' em contas.json",
+     "lançamento 'pis_deducoes': falta a conta do papel 'pis_sobre_compras' em contas.json"
+    ]
+   },
+   "efd_icms": {
+    "cfg": {
+     "nome": "Perrone Móveis",
+     "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0273 - Perrone Moveis e Estofados - 13111444000146\\Contabil",
+     "saida": "{pasta_mes}\\IMPORTAÇÃO\\ - EFD ICMS - {aaaamm}.txt",
+     "estabelecimentos": []
+    },
+    "faltas": []
+   },
+   "estoque": {
+    "cfg": {
+     "nome": "Perrone Móveis",
+     "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0273 - Perrone Moveis e Estofados - 13111444000146\\Contabil",
+     "saida": "{pasta_mes}\\IMPORTAÇÃO\\ - Estoque - {aaaamm}.txt",
+     "inventarios": [
+      {
+       "id": "estoque",
+       "nome": "Estoque",
+       "chave": "Perrone Móveis - Estoque",
+       "estabelecimento": "",
+       "filial": "",
+       "lancamentos": []
+      }
+     ]
+    },
+    "faltas": [
+     "Estoque: o estabelecimento não tem filial",
+     "Estoque: lançamento 'inicial': falta a conta do papel 'estoque_inicial' em contas.json",
+     "Estoque: lançamento 'inicial': falta a conta do papel 'estoque' em contas.json",
+     "Estoque: lançamento 'final': falta a conta do papel 'estoque' em contas.json",
+     "Estoque: lançamento 'final': falta a conta do papel 'estoque_final' em contas.json"
+    ]
+   },
+   "rj": {
+    "cfg": {
+     "nome": "Perrone Móveis",
+     "pasta_base": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0273 - Perrone Moveis e Estofados - 13111444000146\\Contabil",
+     "pasta_rj": "RJ",
+     "pasta_saida": "IMPORTAÇÃO",
+     "arquivo_saida": "RJ.txt",
+     "codigo_empresa": "",
+     "conta_juros": "",
+     "contas_pagamento": {
+      "CAIXA": ""
+     },
+     "arquivo_contas": "⟦repo⟧/cadastro/empresas/perrone_moveis/rj_credores.csv",
+     "arquivo_desagio": "",
+     "historico_desagio": "GANHO COM DESAGIO RJ QUIROGRAFARIOS PARC {parcela}/{total}"
+    },
+    "faltas": [
+     "a empresa não tem o marcador 'rj' em empresa.json",
+     "juros: falta a conta do papel 'juros_rj' em contas.json",
+     "pagamento CAIXA: falta a conta do papel 'caixa' em contas.json",
+     "falta o rj_credores.csv (credor;conta;parcela) na pasta da empresa no cadastro"
+    ]
+   },
+   "revisao_balancete": {
+    "cfg": {
+     "_obs": "Regras gerais da Revisão do Balancete. Grupos por prefixo de classificação (plano padrão do Domínio; a empresa troca em seu arquivo se o plano for outro). Cruzamentos citam papéis: [{papel}].campo; a conta vem do contas.json da empresa (classificação, código ou nome, nessa ordem de preferência). Papel sem conta = INFO 'não configurado'. \"quando\": só vale para empresas com o marcador.",
+     "referencia": [
+      "classificacao",
+      "codigo",
+      "nome"
+     ],
+     "tolerancia": 0.01,
+     "apuracao": "trimestral",
+     "variacao_pct": 30,
+     "variacao_minima": 1000,
+     "parada_minimo": 0.01,
+     "grupos": {
+      "Bancos e caixa": [
+       "1.1.1"
+      ],
+      "Adiant. fornecedores": [
+       "1.1.6.02"
+      ],
+      "Fornecedores": [
+       "2.1.1.01"
+      ],
+      "Fornecedores RJ": [
+       "2.2.3"
+      ],
+      "Deduções de vendas": [
+       "3.1.1.02"
+      ],
+      "Custos": [
+       "4.1"
+      ],
+      "Despesas": [
+       "4.2"
+      ]
+     },
+     "natureza": {
+      "1": "D",
+      "2": "C",
+      "3": "C",
+      "4": "D"
+     },
+     "redutoras": [
+      "ESTOQUE FINAL"
+     ],
+     "transitorias": [
+      "TRANSFERENCIAS ENTRE CONTAS"
+     ],
+     "paradas": [
+      "Bancos e caixa",
+      "Adiant. fornecedores",
+      "Fornecedores"
+     ],
+     "recorrentes": [
+      "Deduções de vendas",
+      "Despesas"
+     ],
+     "variacao": [
+      "Deduções de vendas",
+      "Despesas"
+     ],
+     "cruzamentos": [
+      {
+       "id": "estoque_final",
+       "nome": "Estoque final x estoque do ativo",
+       "a": "[{estoque_final}].credito",
+       "b": "[{estoque_ativo}].saldo_atual",
+       "nao_configurado": [
+        "estoque_ativo",
+        "estoque_final"
+       ]
+      },
+      {
+       "id": "estoque_inicial",
+       "nome": "Estoque inicial x estoque anterior",
+       "a": "[{estoque_inicial}].debito",
+       "b": "[{estoque_ativo}].saldo_anterior",
+       "nao_configurado": [
+        "estoque_ativo",
+        "estoque_inicial"
+       ]
+      },
+      {
+       "id": "icms_venda",
+       "nome": "ICMS s/ venda x ICMS a recolher",
+       "a": "[{icms_sobre_vendas}].debito",
+       "b": "[{icms_recolher}].credito",
+       "nao_configurado": [
+        "icms_recolher",
+        "icms_sobre_vendas"
+       ]
+      },
+      {
+       "id": "icms_compra",
+       "nome": "ICMS s/ compra x ICMS a recuperar",
+       "a": "[{icms_sobre_compras}].credito",
+       "b": "[{icms_recuperar}].debito",
+       "nao_configurado": [
+        "icms_recuperar",
+        "icms_sobre_compras"
+       ]
+      },
+      {
+       "id": "pis_venda",
+       "nome": "PIS s/ venda x PIS a recolher",
+       "a": "[{pis_sobre_vendas}].debito",
+       "b": "[{pis_recolher}].credito",
+       "nao_configurado": [
+        "pis_recolher",
+        "pis_sobre_vendas"
+       ]
+      },
+      {
+       "id": "cofins_venda",
+       "nome": "COFINS s/ venda x COFINS a recolher",
+       "a": "[{cofins_sobre_vendas}].debito",
+       "b": "[{cofins_recolher}].credito",
+       "nao_configurado": [
+        "cofins_recolher",
+        "cofins_sobre_vendas"
+       ]
+      },
+      {
+       "id": "depreciacao",
+       "nome": "Depreciação x depreciação acumulada",
+       "a": "[{depreciacao}].debito",
+       "b": "[{depreciacao_acumulada}].credito",
+       "nao_configurado": [
+        "depreciacao",
+        "depreciacao_acumulada"
+       ]
+      },
+      {
+       "id": "prolabore",
+       "nome": "Pró-labore x pró-labore a pagar",
+       "a": "[{prolabore}].debito",
+       "b": "[{prolabore_pagar}].credito",
+       "nao_configurado": [
+        "prolabore",
+        "prolabore_pagar"
+       ]
+      }
+     ]
+    },
+    "faltas": [
+     "cruzamento 'Estoque final x estoque do ativo': falta a conta do(s) papel(éis) estoque_ativo, estoque_final",
+     "cruzamento 'Estoque inicial x estoque anterior': falta a conta do(s) papel(éis) estoque_ativo, estoque_inicial",
+     "cruzamento 'ICMS s/ venda x ICMS a recolher': falta a conta do(s) papel(éis) icms_recolher, icms_sobre_vendas",
+     "cruzamento 'ICMS s/ compra x ICMS a recuperar': falta a conta do(s) papel(éis) icms_recuperar, icms_sobre_compras",
+     "cruzamento 'PIS s/ venda x PIS a recolher': falta a conta do(s) papel(éis) pis_recolher, pis_sobre_vendas",
+     "cruzamento 'COFINS s/ venda x COFINS a recolher': falta a conta do(s) papel(éis) cofins_recolher, cofins_sobre_vendas",
+     "cruzamento 'Depreciação x depreciação acumulada': falta a conta do(s) papel(éis) depreciacao, depreciacao_acumulada",
+     "cruzamento 'Pró-labore x pró-labore a pagar': falta a conta do(s) papel(éis) prolabore, prolabore_pagar"
+    ]
+   },
+   "conferencia_folha": {
+    "cfg": {
+     "_obs": "Regras gerais da Conferência da Folha. relatorios/valores = leitura dos relatórios do Domínio (layout igual para todas). Conferências citam papéis ({salarios_pagar}); a conta vem do contas.json da empresa ou, se não tiver, de contas_padrao (nome da conta no plano padrão do Domínio).",
+     "referencia": [
+      "nome",
+      "classificacao",
+      "codigo"
+     ],
+     "contas_padrao": {
+      "prolabore_pagar": "PRO-LABORE A PAGAR",
+      "salarios_pagar": "SALARIOS A PAGAR",
+      "ferias_pagar": "FERIAS A PAGAR",
+      "rescisoes_pagar": "RESCISAO A PAGAR",
+      "fgts_pagar": "FGTS A PAGAR",
+      "inss_recolher": "INSS A RECOLHER"
+     },
+     "relatorios": {
+      "Relação da Folha por Empregado": [
+       "folha por empregado",
+       "relacao da folha"
+      ],
+      "Relação de Férias Calculadas": [
+       "ferias"
+      ],
+      "Relação de Rescisões Calculadas": [
+       "rescis"
+      ],
+      "Resumo da Folha": [
+       "resumo"
+      ]
+     },
+     "valores": {
+      "emp_salario": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "emp_outros_prov": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 2,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "emp_sal_familia": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 3,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "emp_inss": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 4,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "emp_irrf": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 5,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "emp_outros_desc": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 6,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "emp_liquido": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 7,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "emp_fgts": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 8,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "pl_bruto": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Contribuintes:",
+       "coluna": 2,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "pl_inss": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Contribuintes:",
+       "coluna": 4,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "pl_irrf": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Contribuintes:",
+       "coluna": 5,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "pl_liquido": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Contribuintes:",
+       "coluna": 7,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "fer_valor": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "fer_abono": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 2,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "fer_terco": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 3,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "fer_total_prov": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 6,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "fer_inss": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 1,
+       "linha": 1,
+       "ocorrencia": "ultima"
+      },
+      "fer_irrf": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 2,
+       "linha": 1,
+       "ocorrencia": "ultima"
+      },
+      "fer_outros_desc": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 3,
+       "linha": 1,
+       "ocorrencia": "ultima"
+      },
+      "fer_liquido": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 4,
+       "linha": 1,
+       "ocorrencia": "ultima"
+      },
+      "ferm_valor": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 1,
+       "linha": 0
+      },
+      "ferm_terco": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 3,
+       "linha": 0
+      },
+      "ferm_total_prov": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 6,
+       "linha": 0
+      },
+      "ferm_inss": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 1,
+       "linha": 1
+      },
+      "ferm_irrf": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 2,
+       "linha": 1
+      },
+      "ferm_outros_desc": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 3,
+       "linha": 1
+      },
+      "ferm_liquido": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 4,
+       "linha": 1
+      },
+      "res_saldo_fgts": {
+       "relatorio": "Relação de Rescisões Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "res_proventos": {
+       "relatorio": "Relação de Rescisões Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 3,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "res_descontos": {
+       "relatorio": "Relação de Rescisões Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 4,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "res_liquido": {
+       "relatorio": "Relação de Rescisões Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 5,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "res_fgts": {
+       "relatorio": "Relação de Rescisões Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 6,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_total_inss": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Total INSS:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_segurados": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Segurados:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_sal_familia": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "(-) Salário Família:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_sal_maternidade": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "(-) Salário Maternidade:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_fgts": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Valor do FGTS:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "primeira"
+      },
+      "rs_fgts_resc": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Valor FGTS Rescisório:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_irrf_mensal_pag": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Valor IRRF Mensal:",
+       "coluna": 2,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_irrf_total_pag": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Valor Total do IRRF:",
+       "coluna": 2,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_liquido": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Líquido Geral:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_dif_sal_familia": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "DIF SALARIO FAMILIA",
+       "coluna": -1,
+       "linha": 0,
+       "ocorrencia": "ultima",
+       "padrao": 0
+      },
+      "rs_estorno_emp_ferias": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "ESTORNO DESC PROV EMPRESTIMO TRAB FERIAS",
+       "coluna": -1,
+       "linha": 0,
+       "ocorrencia": "ultima",
+       "padrao": 0
+      }
+     },
+     "conferencias": [
+      {
+       "id": "prolabore_credito",
+       "conta": "PRO-LABORE A PAGAR",
+       "lado": "credito",
+       "formula": "pl_bruto",
+       "obs": "bruto do pró-labore"
+      },
+      {
+       "id": "prolabore_debito",
+       "conta": "PRO-LABORE A PAGAR",
+       "lado": "debito",
+       "formula": "pl_inss + pl_irrf | pl_inss + pl_irrf + saldo_anterior",
+       "obs": "descontos; + saldo anterior quando o pagamento já foi lançado"
+      },
+      {
+       "id": "salarios_liquido",
+       "conta": "SALARIOS A PAGAR",
+       "lado": "c-d",
+       "formula": "emp_liquido",
+       "obs": "líquido da folha"
+      },
+      {
+       "id": "salarios_credito",
+       "conta": "SALARIOS A PAGAR",
+       "lado": "credito",
+       "formula": "emp_salario + emp_outros_prov + emp_sal_familia - res_proventos",
+       "obs": "proventos sem rescisões (a Relação da Folha também traz as rescisões)"
+      },
+      {
+       "id": "salarios_debito",
+       "conta": "SALARIOS A PAGAR",
+       "lado": "debito",
+       "formula": "emp_inss + emp_irrf + emp_outros_desc - res_proventos | emp_inss + emp_irrf + emp_outros_desc - res_proventos + saldo_anterior",
+       "obs": "descontos sem rescisões (+ saldo anterior se o pagamento já foi lançado)"
+      },
+      {
+       "id": "ferias_liquido",
+       "conta": "FERIAS A PAGAR",
+       "lado": "c-d",
+       "formula": "ferm_liquido",
+       "obs": "líquido das férias que começam no mês"
+      },
+      {
+       "id": "ferias_credito",
+       "conta": "FERIAS A PAGAR",
+       "lado": "credito",
+       "formula": "ferm_total_prov + rs_irrf_mensal_pag",
+       "obs": "férias do mês + IRRF mensal (competência do pagamento)"
+      },
+      {
+       "id": "ferias_debito",
+       "conta": "FERIAS A PAGAR",
+       "lado": "debito",
+       "formula": "ferm_inss + ferm_irrf + ferm_outros_desc + rs_irrf_mensal_pag | ferm_inss + ferm_irrf + ferm_outros_desc + rs_irrf_mensal_pag + saldo_anterior",
+       "obs": "descontos das férias do mês + IRRF mensal (pagamento)"
+      },
+      {
+       "id": "rescisoes_credito",
+       "conta": "RESCISAO A PAGAR",
+       "lado": "credito",
+       "formula": "res_proventos",
+       "obs": "proventos das rescisões"
+      },
+      {
+       "id": "rescisoes_debito",
+       "conta": "RESCISAO A PAGAR",
+       "lado": "debito",
+       "formula": "res_descontos | res_descontos + saldo_anterior",
+       "obs": "descontos das rescisões"
+      },
+      {
+       "id": "fgts_credito",
+       "conta": "FGTS A PAGAR",
+       "lado": "credito",
+       "formula": "rs_fgts + rs_fgts_resc",
+       "obs": "FGTS do mês + rescisório"
+      },
+      {
+       "id": "fgts_debito",
+       "conta": "FGTS A PAGAR",
+       "lado": "debito",
+       "formula": "rs_estorno_emp_ferias | rs_estorno_emp_ferias + saldo_anterior",
+       "obs": "débitos do FGTS no mês (+ saldo anterior se o pagamento já foi lançado)"
+      },
+      {
+       "id": "inss_credito",
+       "conta": "INSS A RECOLHER",
+       "lado": "credito",
+       "formula": "rs_total_inss - rs_dif_sal_familia",
+       "obs": "Total INSS menos a rubrica Dif. salário-família"
+      },
+      {
+       "id": "inss_debito",
+       "conta": "INSS A RECOLHER",
+       "lado": "debito",
+       "formula": "rs_sal_familia + rs_sal_maternidade",
+       "obs": "deduções salário-família + maternidade"
+      }
+     ]
+    },
+    "faltas": []
+   },
+   "conciliacao_bancaria": {
+    "cfg": {
+     "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0273 - Perrone Moveis e Estofados - 13111444000146\\Contabil",
+     "bancos": [],
+     "historicos_conhecidos": [
+      {
+       "id": "rdc_automatico",
+       "texto": "RDC AUTOMATICO",
+       "explicacao": "aplicação automática (RDC): costuma faltar no razão"
+      },
+      {
+       "id": "cheque_bloqueado",
+       "texto": "DEP.CHEQUE BLOQ",
+       "explicacao": "cheque bloqueado: o razão e o saldo do banco contam na liberação (dia seguinte)"
+      },
+      {
+       "id": "bloqueio_judicial",
+       "texto": "BLOQUEIO JUDICIAL",
+       "explicacao": "bloqueio judicial: confirmar como entra na contabilidade"
+      }
+     ]
+    },
+    "faltas": [
+     "falta o bancos.json da empresa (contas bancárias e arquivo do extrato)"
+    ]
+   },
+   "folha": {
+    "cfg": {
+     "nomes": [
+      "perrone moveis"
+     ],
+     "relatorios_fora": []
+    },
+    "faltas": []
+   },
+   "servicos_tomados": {
+    "cfg": {
+     "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0273 - Perrone Moveis e Estofados - 13111444000146\\Contabil",
+     "cnpjs": [],
+     "pasta_notas": "{aaaa}/{mm}-{aaaa}/NF",
+     "relacao": [
+      "{aaaa}/{mm}-{aaaa}/FISCAL/*ntradas*.pdf",
+      "{aaaa}/{mm}-{aaaa}/FISCAL/*ervi*omad*.pdf",
+      "{aaaa}/{mm}-{aaaa}/*ntradas*.pdf"
+     ],
+     "tolerancia": 0.01,
+     "apelidos": {}
+    },
+    "faltas": [
+     "falta o CNPJ dos estabelecimentos em empresa.json (separa o prestador do tomador nas notas)"
+    ]
+   }
+  },
+  "tecmobil": {
+   "efd_contribuicoes": {
+    "cfg": {
+     "nome": "Tecmobil",
+     "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0335 - Tecmobil do Brasil Industria e Comercio - 60111222000103\\Contabil",
+     "filial": "212",
+     "saida": "{pasta_mes}\\IMPORTAÇÃO\\212 - EFD Contribuições - {aaaamm}.txt",
+     "lancamentos": [
+      {
+       "valor": "cofins_credito",
+       "debito": "385",
+       "credito": "3051",
+       "historico": "VALOR CRÉDITO COFINS REF {competencia}"
+      },
+      {
+       "valor": "cofins_apurada",
+       "debito": "2830",
+       "credito": "1552",
+       "historico": "VALOR RECOLHER COFINS REF {competencia}"
+      },
+      {
+       "valor": "cofins_descontado",
+       "debito": "1552",
+       "credito": "385",
+       "historico": "VALOR COMPENSAÇÃO COFINS REF {competencia}"
+      },
+      {
+       "valor": "pis_credito",
+       "debito": "384",
+       "credito": "3050",
+       "historico": "VALOR CRÉDITO PIS {competencia}"
+      },
+      {
+       "valor": "pis_apurada",
+       "debito": "2829",
+       "credito": "1556",
+       "historico": "VALOR RECOLHER PIS {competencia}"
+      },
+      {
+       "valor": "pis_descontado",
+       "debito": "1556",
+       "credito": "384",
+       "historico": "VALOR COMPENSAÇÃO PIS {competencia}"
+      }
+     ]
+    },
+    "faltas": []
+   },
+   "efd_icms": {
+    "cfg": {
+     "nome": "Tecmobil",
+     "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0335 - Tecmobil do Brasil Industria e Comercio - 60111222000103\\Contabil",
+     "saida": "{pasta_mes}\\IMPORTAÇÃO\\212 - EFD ICMS - {aaaamm}.txt",
+     "estabelecimentos": [
+      {
+       "nome": "MATRIZ",
+       "cnpj": "60.111.222/0001-03",
+       "filial": "212",
+       "lancamentos": [
+        {
+         "valor": "creditos",
+         "debito": "382",
+         "credito": "3097",
+         "historico": "VALOR REF CRÉDITO ICMS {competencia}"
+        },
+        {
+         "valor": "estorno_cred",
+         "debito": "3097",
+         "credito": "382",
+         "historico": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} MATRIZ"
+        },
+        {
+         "valor": "compensado",
+         "debito": "1541",
+         "credito": "382",
+         "historico": "VALOR REF COMPENSAÇÃO ICMS {competencia}"
+        },
+        {
+         "valor": "debitos",
+         "debito": "2827",
+         "credito": "1541",
+         "historico": "VALOR REF RECOLHER ICMS {competencia}"
+        },
+        {
+         "valor": "ipi_creditos",
+         "debito": "381",
+         "credito": "3098",
+         "historico": "VALOR REF CRÉDITO IPI S/COMPRAS {competencia}"
+        },
+        {
+         "valor": "ipi_compensado",
+         "debito": "1543",
+         "credito": "381",
+         "historico": "VALOR REF COMPENSAÇÃO IPI {competencia}"
+        },
+        {
+         "valor": "ipi_debitos",
+         "debito": "2826",
+         "credito": "1543",
+         "historico": "VALOR REF RECOLHER IPI {competencia}"
+        }
+       ]
+      }
+     ]
+    },
+    "faltas": []
+   },
+   "estoque": {
+    "cfg": {
+     "nome": "Tecmobil",
+     "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0335 - Tecmobil do Brasil Industria e Comercio - 60111222000103\\Contabil",
+     "saida": "{pasta_mes}\\IMPORTAÇÃO\\212 - Estoque - {aaaamm}.txt",
+     "inventarios": [
+      {
+       "id": "materia_prima",
+       "nome": "Matéria-prima",
+       "chave": "Tecmobil - Matéria-prima",
+       "estabelecimento": "MATRIZ",
+       "filial": "212",
+       "lancamentos": [
+        {
+         "valor": "inicial",
+         "debito": "3091",
+         "credito": "504",
+         "historico": "APURAÇÃO DE ESTOQUE - ESTOQUE INICIAL {competencia}",
+         "dia": "primeiro"
+        },
+        {
+         "valor": "final",
+         "debito": "504",
+         "credito": "3099",
+         "historico": "APURAÇÃO DE ESTOQUE - ESTOQUE FINAL {competencia}",
+         "dia": "ultimo"
+        }
+       ]
+      },
+      {
+       "id": "produto_acabado",
+       "nome": "Produto Acabado",
+       "chave": "Tecmobil - Produto Acabado",
+       "estabelecimento": "MATRIZ",
+       "filial": "212",
+       "lancamentos": [
+        {
+         "valor": "inicial",
+         "debito": "5048",
+         "credito": "510",
+         "historico": "APURAÇÃO DE ESTOQUE - ESTOQUE INICIAL {competencia}",
+         "dia": "primeiro"
+        },
+        {
+         "valor": "final",
+         "debito": "510",
+         "credito": "3631",
+         "historico": "APURAÇÃO DE ESTOQUE - ESTOQUE FINAL {competencia}",
+         "dia": "ultimo"
+        }
+       ]
+      }
+     ]
+    },
+    "faltas": []
+   },
+   "rj": {
+    "cfg": {
+     "nome": "Tecmobil",
+     "pasta_base": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0335 - Tecmobil do Brasil Industria e Comercio - 60111222000103\\Contabil",
+     "pasta_rj": "RJ",
+     "pasta_saida": "IMPORTAÇÃO",
+     "arquivo_saida": "RJ.txt",
+     "codigo_empresa": "212",
+     "conta_juros": "",
+     "contas_pagamento": {
+      "CAIXA": ""
+     },
+     "arquivo_contas": "⟦repo⟧/cadastro/empresas/tecmobil/rj_credores.csv",
+     "arquivo_desagio": "",
+     "historico_desagio": "GANHO COM DESAGIO RJ QUIROGRAFARIOS PARC {parcela}/{total}"
+    },
+    "faltas": [
+     "juros: falta a conta do papel 'juros_rj' em contas.json",
+     "pagamento CAIXA: falta a conta do papel 'caixa' em contas.json",
+     "falta o rj_credores.csv (credor;conta;parcela) na pasta da empresa no cadastro"
+    ]
+   },
+   "revisao_balancete": {
+    "cfg": {
+     "_obs": "Plano da Tecmobil (balancete 07/2026): 1 ativo, 2 passivo e PL, 4 receitas, 5 custos e despesas (não existe o grupo 3). Estoque em duas contas (matéria-prima e produto acabado) e depreciação em três despesas, por isso esses cruzamentos têm fórmula própria. Todos os cruzamentos bateram em 07/2026.",
+     "referencia": [
+      "classificacao",
+      "codigo",
+      "nome"
+     ],
+     "tolerancia": 0.01,
+     "apuracao": "trimestral",
+     "variacao_pct": 30,
+     "variacao_minima": 1000,
+     "parada_minimo": 0.01,
+     "grupos": {
+      "Bancos e caixa": [
+       "1.1.01"
+      ],
+      "Adiant. fornecedores": [
+       "1.1.04.12"
+      ],
+      "Fornecedores": [
+       "2.1.03"
+      ],
+      "Fornecedores RJ": [
+       "2.2.04"
+      ],
+      "Deduções de vendas": [
+       "4.1.03"
+      ],
+      "Custos": [
+       "5.3"
+      ],
+      "Despesas": [
+       "5.7"
+      ]
+     },
+     "natureza": {
+      "1": "D",
+      "2": "C",
+      "3": "C",
+      "4": "C",
+      "5": "D"
+     },
+     "redutoras": [
+      "ESTOQUE FINAL"
+     ],
+     "transitorias": [
+      "TRANSFERENCIAS ENTRE CONTAS"
+     ],
+     "paradas": [
+      "Bancos e caixa",
+      "Adiant. fornecedores",
+      "Fornecedores"
+     ],
+     "recorrentes": [
+      "Deduções de vendas",
+      "Despesas"
+     ],
+     "variacao": [
+      "Deduções de vendas",
+      "Despesas"
+     ],
+     "cruzamentos": [
+      {
+       "id": "estoque_final",
+       "nome": "Estoque final x estoque do ativo",
+       "a": "[5.3.01.01.00018].credito + [5.3.09].credito",
+       "b": "[1.1.08].saldo_atual",
+       "obs": "Estoque final de matéria-prima + produto acabado."
+      },
+      {
+       "id": "estoque_inicial",
+       "nome": "Estoque inicial x estoque anterior",
+       "a": "[5.3.01.01.00003].debito + [5.3.08].debito",
+       "b": "[1.1.08].saldo_anterior",
+       "obs": "Estoque inicial de matéria-prima + produto acabado."
+      },
+      {
+       "id": "icms_venda",
+       "nome": "ICMS s/ venda x ICMS a recolher",
+       "a": "[4.1.03.05.00002].debito",
+       "b": "[2.1.05.01.00005].credito"
+      },
+      {
+       "id": "icms_compra",
+       "nome": "ICMS s/ compra x ICMS a recuperar",
+       "a": "[5.3.01.01.00010].credito",
+       "b": "[1.1.04.19.00002].debito"
+      },
+      {
+       "id": "pis_venda",
+       "nome": "PIS s/ venda x PIS a recolher",
+       "a": "[4.1.03.05.00004].debito",
+       "b": "[2.1.05.01.00021].credito"
+      },
+      {
+       "id": "cofins_venda",
+       "nome": "COFINS s/ venda x COFINS a recolher",
+       "a": "[4.1.03.05.00005].debito",
+       "b": "[2.1.05.01.00001].credito"
+      },
+      {
+       "id": "depreciacao",
+       "nome": "Depreciação x depreciação acumulada",
+       "a": "[5.3.03.11].debito + [5.7.03.09.00001].debito + [5.7.01.15.00004].debito",
+       "b": "[1.2.05.05].credito",
+       "obs": "Depreciação da produção + administrativa + veículos (em despesas com vendas)."
+      },
+      {
+       "id": "prolabore",
+       "nome": "Pró-labore x pró-labore a pagar",
+       "a": "[5.3.01.03.00002].debito",
+       "b": "[2.1.07.01.00003].credito"
+      },
+      {
+       "id": "ipi_venda",
+       "nome": "IPI s/ venda x IPI a recolher",
+       "a": "[4.1.03.05.00001].debito",
+       "b": "[2.1.05.01.00010].credito",
+       "quando": "ipi"
+      },
+      {
+       "id": "ipi_compra",
+       "nome": "IPI s/ compra x IPI a recuperar",
+       "a": "[5.3.01.01.00011].credito",
+       "b": "[1.1.04.19.00001].debito",
+       "quando": "ipi"
+      },
+      {
+       "id": "amortizacao",
+       "nome": "Amortização x amortização acumulada",
+       "a": "[5.7.03.09.00002].debito",
+       "b": "[1.2.06.02].credito"
+      },
+      {
+       "id": "pis_credito",
+       "nome": "Crédito de PIS x PIS a recuperar",
+       "a": "[5.3.01.01.00012].credito",
+       "b": "[1.1.04.19.00004].debito"
+      },
+      {
+       "id": "cofins_credito",
+       "nome": "Crédito de COFINS x COFINS a recuperar",
+       "a": "[5.3.01.01.00013].credito",
+       "b": "[1.1.04.19.00005].debito"
+      }
+     ],
+     "resultado": [
+      "4",
+      "5"
+     ],
+     "_obs_rj": "RJ da Tecmobil fora por enquanto (Geral, 23/10/2026): cruzamento dos juros da RJ desligado; a automação RJ não está ligada."
+    },
+    "faltas": []
+   },
+   "conferencia_folha": {
+    "cfg": {
+     "_obs": "Tecmobil: a Relação da Folha por Empregado vem por centro de custo. 2-DIRETO e 3-INDIRETA integram em SALARIOS E ORDENADOS A PAGAR (1634); 1-Centro de Custo integra em AUTÔNOMOS A PAGAR (547978). Conferido no balancete 06/2026: saldo atual 132.035,00 e 54.503,00 = líquido dos centros. O débito do mês já traz o pagamento do mês anterior.",
+     "referencia": [
+      "nome",
+      "classificacao",
+      "codigo"
+     ],
+     "contas_padrao": {
+      "prolabore_pagar": "PRO-LABORE A PAGAR",
+      "salarios_pagar": "SALARIOS A PAGAR",
+      "ferias_pagar": "FERIAS A PAGAR",
+      "rescisoes_pagar": "RESCISAO A PAGAR",
+      "fgts_pagar": "FGTS A PAGAR",
+      "inss_recolher": "INSS A RECOLHER"
+     },
+     "relatorios": {
+      "Relação da Folha por Empregado": [
+       "folha por empregado",
+       "relacao da folha"
+      ],
+      "Relação de Férias Calculadas": [
+       "ferias"
+      ],
+      "Relação de Rescisões Calculadas": [
+       "rescis"
+      ],
+      "Resumo da Folha": [
+       "resumo"
+      ]
+     },
+     "valores": {
+      "emp_salario": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "somar",
+       "secao": [
+        "2-DIRETO",
+        "3-INDIRETA"
+       ]
+      },
+      "emp_outros_prov": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 2,
+       "linha": 0,
+       "ocorrencia": "somar",
+       "secao": [
+        "2-DIRETO",
+        "3-INDIRETA"
+       ]
+      },
+      "emp_sal_familia": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 3,
+       "linha": 0,
+       "ocorrencia": "somar",
+       "secao": [
+        "2-DIRETO",
+        "3-INDIRETA"
+       ]
+      },
+      "emp_inss": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 4,
+       "linha": 0,
+       "ocorrencia": "somar",
+       "secao": [
+        "2-DIRETO",
+        "3-INDIRETA"
+       ]
+      },
+      "emp_irrf": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 5,
+       "linha": 0,
+       "ocorrencia": "somar",
+       "secao": [
+        "2-DIRETO",
+        "3-INDIRETA"
+       ]
+      },
+      "emp_outros_desc": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 6,
+       "linha": 0,
+       "ocorrencia": "somar",
+       "secao": [
+        "2-DIRETO",
+        "3-INDIRETA"
+       ]
+      },
+      "emp_liquido": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 7,
+       "linha": 0,
+       "ocorrencia": "somar",
+       "secao": [
+        "2-DIRETO",
+        "3-INDIRETA"
+       ]
+      },
+      "emp_fgts": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 8,
+       "linha": 0,
+       "ocorrencia": "somar",
+       "secao": [
+        "2-DIRETO",
+        "3-INDIRETA"
+       ]
+      },
+      "pl_bruto": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Contribuintes:",
+       "coluna": 2,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "pl_inss": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Contribuintes:",
+       "coluna": 4,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "pl_irrf": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Contribuintes:",
+       "coluna": 5,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "pl_liquido": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Contribuintes:",
+       "coluna": 7,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "fer_valor": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "fer_abono": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 2,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "fer_terco": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 3,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "fer_total_prov": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 6,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "fer_inss": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 1,
+       "linha": 1,
+       "ocorrencia": "ultima"
+      },
+      "fer_irrf": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 2,
+       "linha": 1,
+       "ocorrencia": "ultima"
+      },
+      "fer_outros_desc": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 3,
+       "linha": 1,
+       "ocorrencia": "ultima"
+      },
+      "fer_liquido": {
+       "relatorio": "Relação de Férias Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 4,
+       "linha": 1,
+       "ocorrencia": "ultima"
+      },
+      "ferm_valor": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 1,
+       "linha": 0
+      },
+      "ferm_terco": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 3,
+       "linha": 0
+      },
+      "ferm_total_prov": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 6,
+       "linha": 0
+      },
+      "ferm_inss": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 1,
+       "linha": 1
+      },
+      "ferm_irrf": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 2,
+       "linha": 1
+      },
+      "ferm_outros_desc": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 3,
+       "linha": 1
+      },
+      "ferm_liquido": {
+       "relatorio": "Relação de Férias Calculadas",
+       "data_no_mes": 2,
+       "coluna": 4,
+       "linha": 1
+      },
+      "res_saldo_fgts": {
+       "relatorio": "Relação de Rescisões Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "res_proventos": {
+       "relatorio": "Relação de Rescisões Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 3,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "res_descontos": {
+       "relatorio": "Relação de Rescisões Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 4,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "res_liquido": {
+       "relatorio": "Relação de Rescisões Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 5,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "res_fgts": {
+       "relatorio": "Relação de Rescisões Calculadas",
+       "rotulo": "Total da empresa:",
+       "coluna": 6,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_total_inss": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Total INSS:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_segurados": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Segurados:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_sal_familia": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "(-) Salário Família:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_sal_maternidade": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "(-) Salário Maternidade:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_fgts": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Valor do FGTS:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "primeira"
+      },
+      "rs_fgts_resc": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Valor FGTS Rescisório:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_irrf_mensal_pag": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Valor IRRF Mensal:",
+       "coluna": 2,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_irrf_total_pag": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Valor Total do IRRF:",
+       "coluna": 2,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_liquido": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "Líquido Geral:",
+       "coluna": 1,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "rs_dif_sal_familia": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "DIF SALARIO FAMILIA",
+       "coluna": -1,
+       "linha": 0,
+       "ocorrencia": "ultima",
+       "padrao": 0
+      },
+      "rs_estorno_emp_ferias": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "ESTORNO DESC PROV EMPRESTIMO TRAB FERIAS",
+       "coluna": -1,
+       "linha": 0,
+       "ocorrencia": "ultima",
+       "padrao": 0
+      },
+      "aut_salario": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 1,
+       "linha": 0,
+       "secao": [
+        "1-Centro de Custo"
+       ],
+       "ocorrencia": "somar"
+      },
+      "aut_outros_prov": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 2,
+       "linha": 0,
+       "secao": [
+        "1-Centro de Custo"
+       ],
+       "ocorrencia": "somar"
+      },
+      "aut_inss": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 4,
+       "linha": 0,
+       "secao": [
+        "1-Centro de Custo"
+       ],
+       "ocorrencia": "somar"
+      },
+      "aut_irrf": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 5,
+       "linha": 0,
+       "secao": [
+        "1-Centro de Custo"
+       ],
+       "ocorrencia": "somar"
+      },
+      "aut_outros_desc": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 6,
+       "linha": 0,
+       "secao": [
+        "1-Centro de Custo"
+       ],
+       "ocorrencia": "somar"
+      },
+      "aut_liquido": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 7,
+       "linha": 0,
+       "secao": [
+        "1-Centro de Custo"
+       ],
+       "ocorrencia": "somar"
+      },
+      "aut_fgts": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Empregados:",
+       "coluna": 8,
+       "linha": 0,
+       "secao": [
+        "1-Centro de Custo"
+       ],
+       "ocorrencia": "somar"
+      },
+      "pl_outros_desc": {
+       "relatorio": "Relação da Folha por Empregado",
+       "rotulo": "Contribuintes:",
+       "coluna": 6,
+       "linha": 0,
+       "ocorrencia": "ultima"
+      },
+      "ferp_proventos": {
+       "relatorio": "Relação de Férias Calculadas",
+       "ferias_dias_no_mes": true
+      },
+      "rs_consignado": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "DESC. EMP. CRED. TRAB Nº",
+       "coluna": -1,
+       "linha": 0,
+       "ocorrencia": "somar",
+       "padrao": 0
+      },
+      "rs_consignado_ferias": {
+       "relatorio": "Resumo da Folha",
+       "rotulo": "DESC EMP CRED TRAB FE Nº",
+       "coluna": -1,
+       "linha": 0,
+       "ocorrencia": "somar",
+       "padrao": 0
+      }
+     },
+     "conferencias": [
+      {
+       "id": "prolabore_credito",
+       "conta": "PRO LABORE A PAGAR",
+       "lado": "credito",
+       "formula": "pl_bruto",
+       "obs": "bruto do pró-labore"
+      },
+      {
+       "id": "prolabore_debito",
+       "conta": "PRO LABORE A PAGAR",
+       "lado": "debito",
+       "formula": "pl_inss + pl_irrf + pl_outros_desc | pl_inss + pl_irrf + pl_outros_desc + saldo_anterior",
+       "obs": "descontos (com outros descontos, 0,38 em 06/2026) + pagamento do mês anterior (confirmado 06/2026)"
+      },
+      {
+       "id": "salarios_liquido",
+       "conta": "SALARIOS E ORDENADOS A PAGAR",
+       "lado": "c-d",
+       "formula": "emp_liquido | emp_liquido - saldo_anterior",
+       "obs": "líquido de 2-DIRETO + 3-INDIRETA; o débito do mês tem o pagamento do mês anterior (confirmado 06/2026)"
+      },
+      {
+       "id": "salarios_credito",
+       "conta": "SALARIOS E ORDENADOS A PAGAR",
+       "lado": "credito",
+       "formula": "emp_salario + emp_outros_prov + emp_sal_familia - res_proventos",
+       "obs": "06/2026: 7.325,64 a mais nos dois lados (o líquido bate)"
+      },
+      {
+       "id": "salarios_debito",
+       "conta": "SALARIOS E ORDENADOS A PAGAR",
+       "lado": "debito",
+       "formula": "emp_inss + emp_irrf + emp_outros_desc - res_proventos | emp_inss + emp_irrf + emp_outros_desc - res_proventos + saldo_anterior",
+       "obs": "06/2026: 7.325,64 a mais nos dois lados (o líquido bate)"
+      },
+      {
+       "id": "ferias_credito",
+       "conta": "FERIAS A PAGAR",
+       "lado": "credito",
+       "formula": "ferp_proventos | ferp_proventos + rs_estorno_emp_ferias",
+       "obs": "o Domínio integra as férias pelos dias de gozo (e de abono) dentro do mês: 06/2026 = 9.768,67 + 6.959,70 (Milton com 3 dos 10 dias de abono). Quando a provisão do consignado das férias é estornada para cá (rubrica 9754; 08/2026: 705,19), ela entra junto. Centavos de arredondamento por rubrica.",
+       "tolerancia": 0.05
+      },
+      {
+       "id": "ferias_debito",
+       "conta": "FERIAS A PAGAR",
+       "lado": "debito",
+       "formula": "ferp_proventos | ferp_proventos + rs_estorno_emp_ferias",
+       "obs": "descontos + pagamento das férias no próprio mês (06 e 08/2026: tudo pago no mês, saldo 0)",
+       "tolerancia": 0.05
+      },
+      {
+       "id": "rescisoes_credito",
+       "conta": "RESCISOES DE CONTRATO A PAGAR",
+       "lado": "credito",
+       "formula": "res_proventos",
+       "obs": "proventos das rescisões"
+      },
+      {
+       "id": "rescisoes_debito",
+       "conta": "RESCISOES DE CONTRATO A PAGAR",
+       "lado": "debito",
+       "formula": "res_descontos | res_descontos + saldo_anterior",
+       "obs": "descontos das rescisões"
+      },
+      {
+       "id": "inss_credito",
+       "conta": "INSS A RECOLHER",
+       "lado": "credito",
+       "formula": "rs_total_inss",
+       "obs": "Só o crédito: o débito recebe os pagamentos de REFIS/reparcelamento (08/2026: 53.130,79). 08/2026: o balancete tem 26,59 a mais no patronal que o Resumo, e a DCTFWeb 56,60 a mais que o Resumo. Em 06/2026 o Resumo ainda calculava o RAT sem o FAP (2.612,30 a menos)."
+      },
+      {
+       "id": "autonomos_liquido",
+       "nome": "Autônomos a pagar",
+       "conta": "AUTÔNOMOS A PAGAR",
+       "lado": "c-d",
+       "formula": "aut_liquido | aut_liquido - saldo_anterior",
+       "obs": "líquido do centro 1-Centro de Custo (confirmado 06/2026)"
+      },
+      {
+       "id": "fgts_saldo",
+       "nome": "FGTS + consignado do mês",
+       "conta": "FGTS A RECOLHER",
+       "lado": "c-d",
+       "formula": "emp_fgts + aut_fgts + rs_consignado + rs_consignado_ferias - saldo_anterior",
+       "obs": "A 1660 recebe o FGTS e o consignado do crédito do trabalhador; o mês anterior é pago no mês, então o saldo final = FGTS da Relação (todos os centros) + descontos do consignado do Resumo. As provisões do adiantamento (9753/9755) e das férias (9752/9754) se anulam. Só fecha com a integração corrigida (08/2026: FGTS de rescisão do centro 1 com D/C invertido; rubricas 210 e 9750 do Direto em 3121 e a 210 do centro 1 em 1662, em vez de 1660)."
+      }
+     ]
+    },
+    "faltas": []
+   },
+   "conciliacao_bancaria": {
+    "cfg": {
+     "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0335 - Tecmobil do Brasil Industria e Comercio - 60111222000103\\Contabil",
+     "bancos": [
+      {
+       "id": "itau",
+       "banco": "ITAÚ",
+       "conta": "0500000588",
+       "contabil": "11",
+       "extrato": "ofx",
+       "arquivo": "*\\Itau*.ofx",
+       "_obs": "Extrato em OFX na pasta FINANCEIRO (até 05/2026, EXTRATOS). Conta contábil 11 conferida nos TXT de importação (Pagamentos e Recebimentos - ITAU). Testado com o razão de 07/2026: a diferença ficou em 441,82 todos os dias (vem de antes de julho), sem divergência nova no mês."
+      },
+      {
+       "id": "santander",
+       "banco": "SANTANDER",
+       "conta": "0650000001626",
+       "contabil": "566336",
+       "extrato": "ofx",
+       "arquivo": "*\\Santander*.ofx",
+       "_obs": "Conta contábil 566336 conferida nos TXT de importação (Pagamentos e Recebimentos - SANTANDER)."
+      }
+     ],
+     "historicos_conhecidos": [
+      {
+       "id": "rdc_automatico",
+       "texto": "RDC AUTOMATICO",
+       "explicacao": "aplicação automática (RDC): costuma faltar no razão"
+      },
+      {
+       "id": "cheque_bloqueado",
+       "texto": "DEP.CHEQUE BLOQ",
+       "explicacao": "cheque bloqueado: o razão e o saldo do banco contam na liberação (dia seguinte)"
+      },
+      {
+       "id": "bloqueio_judicial",
+       "texto": "BLOQUEIO JUDICIAL",
+       "explicacao": "bloqueio judicial: confirmar como entra na contabilidade"
+      }
+     ]
+    },
+    "faltas": []
+   },
+   "folha": {
+    "cfg": {
+     "nomes": [
+      "tecmobil"
+     ],
+     "relatorios_fora": []
+    },
+    "faltas": []
+   },
+   "servicos_tomados": {
+    "cfg": {
+     "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0335 - Tecmobil do Brasil Industria e Comercio - 60111222000103\\Contabil",
+     "cnpjs": [
+      "60111222000103"
+     ],
+     "pasta_notas": "{aaaa}/{mm}-{aaaa}/NF",
+     "relacao": [
+      "{aaaa}/{mm}-{aaaa}/FISCAL/*ntradas*.pdf",
+      "{aaaa}/{mm}-{aaaa}/FISCAL/*ervi*omad*.pdf",
+      "{aaaa}/{mm}-{aaaa}/*ntradas*.pdf"
+     ],
+     "tolerancia": 0.01,
+     "apelidos": {}
+    },
+    "faltas": []
+   }
+  }
+ },
+ "achar": {
+  "tecmobil": "tecmobil",
+  "Cd Produtos": "cd_produtos",
+  "cd": "cd_produtos",
+  "PERRONE MÓVEIS": "perrone_moveis",
+  "Cd Produtos - Agrolar": "cd_produtos",
+  "Tecmobil - Matéria-prima": "tecmobil",
+  "norte": null,
+  "nada": null
+ },
+ "validar": "== Cd Produtos (Norte Supermercados) (cd_produtos)\n  OK  empresa\n  OK  efd_contribuicoes\n  OK  efd_icms\n  OK  estoque\n  OK  rj\n  OK  folha\n  OK  conferencia_folha\n  OK  revisao_balancete\n  OK  conciliacao_bancaria\n== Gabardine (gabardine)\n  OK  empresa\n  --  importacao_extrato (ainda usa o .json da automação)\n== Perrone Móveis (perrone_moveis)\n  OK  empresa\n  OK  folha\n  !!  revisao_balancete\n       - cruzamento 'Estoque final x estoque do ativo': falta a conta do(s) papel(éis) estoque_ativo, estoque_final\n       - cruzamento 'Estoque inicial x estoque anterior': falta a conta do(s) papel(éis) estoque_ativo, estoque_inicial\n       - cruzamento 'ICMS s/ venda x ICMS a recolher': falta a conta do(s) papel(éis) icms_recolher, icms_sobre_vendas\n       - cruzamento 'ICMS s/ compra x ICMS a recuperar': falta a conta do(s) papel(éis) icms_recuperar, icms_sobre_compras\n       - cruzamento 'PIS s/ venda x PIS a recolher': falta a conta do(s) papel(éis) pis_recolher, pis_sobre_vendas\n       - cruzamento 'COFINS s/ venda x COFINS a recolher': falta a conta do(s) papel(éis) cofins_recolher, cofins_sobre_vendas\n       - cruzamento 'Depreciação x depreciação acumulada': falta a conta do(s) papel(éis) depreciacao, depreciacao_acumulada\n       - cruzamento 'Pró-labore x pró-labore a pagar': falta a conta do(s) papel(éis) prolabore, prolabore_pagar\n== Tecmobil (tecmobil)\n  OK  empresa\n  OK  efd_contribuicoes\n  OK  efd_icms\n  OK  estoque\n  OK  folha\n  OK  conferencia_folha\n  OK  revisao_balancete\n  OK  conciliacao_bancaria\n  OK  servicos_tomados",
+ "validar_erro": true
+}

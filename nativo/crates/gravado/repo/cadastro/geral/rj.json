@@ -1,0 +1,13 @@
+{
+ "_obs": "Pagamentos da recuperação judicial (planilha PRJ do mês). Só para empresas com o marcador 'rj'. Os credores (conta e parcela) e o deságio ficam nos CSVs da pasta da empresa no cadastro.",
+ "pasta_rj": "RJ",
+ "pasta_saida": "IMPORTAÇÃO",
+ "arquivo_saida": "RJ.txt",
+ "conta_juros": "{juros_rj}",
+ "contas_pagamento": {
+  "CAIXA": "{caixa}"
+ },
+ "arquivo_contas": "rj_credores.csv",
+ "arquivo_desagio": "rj_desagio.csv",
+ "historico_desagio": "GANHO COM DESAGIO RJ QUIROGRAFARIOS PARC {parcela}/{total}"
+}

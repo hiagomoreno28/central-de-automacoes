@@ -1,0 +1,13 @@
+{
+ "_obs": "Particularidade: no ECD o histórico do crédito da MATRIZ termina com ponto.",
+ "estabelecimentos": {
+  "matriz": {
+   "lancamentos": [
+    {
+     "id": "creditos",
+     "historico": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} {estabelecimento}."
+    }
+   ]
+  }
+ }
+}

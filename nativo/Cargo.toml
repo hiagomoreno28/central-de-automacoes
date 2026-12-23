@@ -1,0 +1,40 @@
+# Central de Automações nativa (Rust). Plano e ordem das etapas: LEIAME.md
+[workspace]
+resolver = "2"
+members = ["crates/nucleo", "crates/visual", "crates/leitura", "crates/automacoes", "crates/central", "crates/gravado"]
+
+[workspace.package]
+version = "5.18.0"
+edition = "2021"
+publish = false
+
+[workspace.dependencies]
+# x11 e wayland só valem no Linux (testes no Actions); no Windows não entram
+# versões fixas no Cargo.lock: trocar só de propósito e testar (como o requirements-central.txt)
+serde = "1.0"
+# float_roundtrip: o número lido do JSON é o mais próximo, como o json do Python (sem ela pode errar na última casa)
+serde_json = { version = "1.0", features = ["preserve_order", "float_roundtrip"] }
+regex = "1"
+# as expressões do Python que olham em volta ((?<!...), (?!...)): as das notas dos Serviços Tomados
+fancy-regex = "0.14"
+unicode-normalization = "0.1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+eframe = { version = "0.37", default-features = false, features = ["default_fonts", "glow", "persistence", "x11", "wayland"] }
+# planilhas .xlsx (PRJ da RJ); "dates" dá as datas das células já como data
+calamine = { version = "0.37", features = ["dates"] }
+# texto dos PDFs: o pdfium (pdfium.dll ao lado do programa, versão fixa em gerar_nativo.ps1 e no workflow)
+pdfium-render = { version = "0.9", default-features = false, features = ["pdfium_7881", "thread_safe"] }
+# XML das NF-e/NFC-e (Conferência XML × escrituração): leitor pequeno, sem dependências
+roxmltree = "0.20"
+# XMLs que vêm num .zip (portal da SEFAZ, sistema da empresa): só ler; a mesma versão e o mesmo deflate do calamine
+zip = { version = "9", default-features = false, features = ["deflate"] }
+nucleo = { path = "crates/nucleo" }
+leitura = { path = "crates/leitura" }
+visual = { path = "crates/visual" }
+automacoes = { path = "crates/automacoes" }
+gravado = { path = "crates/gravado" }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

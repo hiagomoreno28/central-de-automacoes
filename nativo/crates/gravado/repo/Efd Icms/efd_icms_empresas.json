@@ -1,0 +1,117 @@
+{
+ "base": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes",
+ "empresas": [
+  {
+   "nome": "Cd Produtos",
+   "pasta": "0399 - CD Produtos Alimenticios Filial 0002 - 12111333000258\\Contabil",
+   "saida": "{pasta_mes}\\IMPORTAÇÃO\\202 - EFD ICMS - {aaaamm}.txt",
+   "estabelecimentos": [
+    {
+     "nome": "MATRIZ",
+     "cnpj": "12.111.333/0001-77",
+     "filial": "202",
+     "lancamentos": [
+      {
+       "valor": "creditos",
+       "debito": "119",
+       "credito": "2260",
+       "historico": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} MATRIZ."
+      },
+      {
+       "valor": "estorno_cred",
+       "debito": "2260",
+       "credito": "119",
+       "historico": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} MATRIZ"
+      },
+      {
+       "valor": "compensado",
+       "debito": "80",
+       "credito": "119",
+       "historico": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} MATRIZ 202 CNPJ 12.111.333/0001-77"
+      },
+      {
+       "valor": "debitos",
+       "debito": "2240",
+       "credito": "80",
+       "historico": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} MATRIZ 202 CNPJ 12.111.333/0001-77"
+      }
+     ]
+    },
+    {
+     "nome": "DILOJA",
+     "cnpj": "12.111.333/0004-10",
+     "filial": "203",
+     "lancamentos": [
+      {
+       "valor": "creditos",
+       "debito": "119",
+       "credito": "2260",
+       "historico": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} DILOJA"
+      },
+      {
+       "valor": "estorno_cred",
+       "debito": "2260",
+       "credito": "119",
+       "historico": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} DILOJA"
+      },
+      {
+       "valor": "compensado",
+       "debito": "80",
+       "credito": "119",
+       "historico": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} DILOJA 203 CNPJ 12.111.333/0004-10"
+      },
+      {
+       "valor": "debitos",
+       "debito": "2240",
+       "credito": "80",
+       "historico": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} DILOJA 203 CNPJ 12.111.333/0004-10"
+      }
+     ]
+    },
+    {
+     "nome": "AGROLAR",
+     "cnpj": "12.111.333/0005-09",
+     "filial": "204",
+     "lancamentos": [
+      {
+       "valor": "creditos",
+       "debito": "119",
+       "credito": "2260",
+       "historico": "PROVISÃO DE CREDITOS ICMS A COMPENSAR COMP. MES {mm}-{aaaa} AGROLAR"
+      },
+      {
+       "valor": "estorno_cred",
+       "debito": "2260",
+       "credito": "119",
+       "historico": "ESTORNO DE CREDITO CONF. EFD ICMS {mm}-{aaaa} AGROLAR"
+      },
+      {
+       "valor": "compensado",
+       "debito": "80",
+       "credito": "119",
+       "historico": "APURAÇAO ICMS A RECOLHER COMP. {mm}-{aaaa} AGROLAR 204 CNPJ 12.111.333/0005-09"
+      },
+      {
+       "valor": "debitos",
+       "debito": "2240",
+       "credito": "80",
+       "historico": "PROVISÃO DE DEBITOS ICMS A RECOLHER COMP. {mm}-{aaaa} AGROLAR 204 CNPJ 12.111.333/0005-09"
+      }
+     ]
+    },
+    {
+     "nome": "ELETRO",
+     "cnpj": "12.111.333/0002-58",
+     "filial": "",
+     "lancamentos": []
+    },
+    {
+     "nome": "BEIRA MAR",
+     "cnpj": "12.111.333/0003-39",
+     "filial": "",
+     "lancamentos": []
+    }
+   ]
+  }
+ ]
+}

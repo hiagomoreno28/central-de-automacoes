@@ -1,0 +1,27 @@
+{
+ "id": "perrone_moveis",
+ "nome": "Perrone Móveis",
+ "nomes": {
+  "dominio_folha": [
+   "perrone moveis"
+  ]
+ },
+ "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0273 - Perrone Moveis e Estofados - 13111444000146\\Contabil",
+ "marcadores": [],
+ "automacoes": [
+  "folha",
+  "estoque",
+  "efd_icms"
+ ],
+ "_obs": "Só o básico por enquanto: sem contas.json, os cruzamentos da Revisão do Balancete aparecem como 'não configurado' (INFO) em vez de 'conta não está no balancete'.",
+ "codigo_dominio": "",
+ "estabelecimentos": [
+  {
+   "id": "matriz",
+   "nome": "MATRIZ",
+   "matriz": true,
+   "cnpj": "",
+   "filial": "2"
+  }
+ ]
+}

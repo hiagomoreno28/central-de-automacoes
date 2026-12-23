@@ -1,0 +1,73 @@
+{
+ "id": "cd_produtos",
+ "nome": "Cd Produtos (Norte Supermercados)",
+ "nomes": {
+  "efd_contribuicoes": "Cd Produtos",
+  "efd_icms": "Cd Produtos",
+  "estoque": "Cd Produtos",
+  "rj": "CD Produtos (Norte Supermercados)",
+  "dominio_folha": [
+   "CD PRODUTOS 1 MATRIZ",
+   "CD PRODUTOS 5 MATERIAIS"
+  ]
+ },
+ "pasta": "C:\\Users\\conta\\Consultor Tributario\\Central de Arquivos - Documentos\\1 - Clientes\\0399 - CD Produtos Alimenticios Filial 0002 - 12111333000258\\Contabil",
+ "codigo_dominio": "202",
+ "estabelecimentos": [
+  {
+   "id": "matriz",
+   "nome": "MATRIZ",
+   "cnpj": "12.111.333/0001-77",
+   "filial": "202",
+   "matriz": true
+  },
+  {
+   "id": "diloja",
+   "nome": "DILOJA",
+   "cnpj": "12.111.333/0004-10",
+   "filial": "203"
+  },
+  {
+   "id": "agrolar",
+   "nome": "AGROLAR",
+   "cnpj": "12.111.333/0005-09",
+   "filial": "204"
+  },
+  {
+   "id": "eletro",
+   "nome": "ELETRO",
+   "cnpj": "12.111.333/0002-58",
+   "sem_movimento": true
+  },
+  {
+   "id": "beira_mar",
+   "nome": "BEIRA MAR",
+   "cnpj": "12.111.333/0003-39",
+   "sem_movimento": true
+  }
+ ],
+ "marcadores": [
+  "rj",
+  "consolidado",
+  "apuracao_trimestral",
+  "supermercado"
+ ],
+ "consolidado": [
+  "199",
+  "202",
+  "203",
+  "204",
+  "208",
+  "240"
+ ],
+ "automacoes": [
+  "efd_contribuicoes",
+  "efd_icms",
+  "estoque",
+  "rj",
+  "folha",
+  "conferencia_folha",
+  "revisao_balancete",
+  "conciliacao_bancaria"
+ ]
+}

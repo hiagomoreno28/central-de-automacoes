@@ -1,0 +1,1919 @@
+use super::*;
+use crate::conciliacao::Celula::{self, *};
+
+fn d(dia: u32) -> NaiveDate {
+    NaiveDate::from_ymd_opt(2026, 9, dia).unwrap()
+}
+
+fn t(s: &str) -> Celula {
+    Texto(s.into())
+}
+
+fn cfg() -> Config {
+    let regra = |h: &str, n: &str, c: &str| Regra {
+        historico: norm(h),
+        nome: norm(n),
+        conta: c.into(),
+        prefixo: String::new(),
+    };
+    let colunas = [
+        ("banco", "BANCO/CAIXA"),
+        ("empresa", "E"),
+        ("data", "DATA LANC."),
+        ("compensacao", "COMPENSACAO"),
+        ("tipo", "TP"),
+        ("documento", "N DOCUMENTO"),
+        ("credito", "VR. CREDITO"),
+        ("debito", "VR. DEBITO"),
+        ("saldo", "SALDO"),
+        ("historico", "HISTORICO"),
+        ("contra", "CONTRA PARTIDA"),
+        ("obs", "OBSERVACAO"),
+        ("nome", "NOME"),
+        ("interno", "N LANC. INTERNO"),
+    ]
+    .iter()
+    .map(|(a, b)| (a.to_string(), b.to_string()))
+    .collect();
+    Config {
+        empresa: "Teste".into(),
+        codigo_dominio: "215".into(),
+        codigo_sistema: "3".into(),
+        pasta: "C:\\Empresa".into(),
+        bancos: vec![banco(false)],
+        contas: vec![
+            regra("2.1.01.0002 - FORNECEDORES", "FERTEX LTDA", "536082"),
+            regra("1.1.02.0015 - FATURAMENTO GABARDINE(S)", "*", "1712"),
+            regra(
+                "TRANSFERENCIA DE BANCO/BANCO",
+                "[3-GAR] BANCO SANTANDER",
+                "15",
+            ),
+            regra("3.3.04.0007 - JUROS E IOF", "", "4698"),
+            regra("RENDIMENTO DE APLICACAO", "", "2859"),
+            regra("AJUSTE DE DIFERENCA COM O EXTRATO (ENTRADA)", "", "1712"),
+            regra("AJUSTE DE DIFERENCA COM O EXTRATO (SAIDA)", "", "4701"),
+            regra("TIT DESC PG MAIOR", "", "1712"),
+            regra("9.9.99.9999 - TARIFA", "", "IGNORAR"),
+        ],
+        ofx: vec![
+            RegraOfx {
+                textos: vec!["REND PAGO".into(), "RENDIMENTO LIQUIDO".into()],
+                chave: "RENDIMENTO DE APLICACAO".into(),
+                com_memo: false,
+                entrada: None,
+            },
+            RegraOfx {
+                textos: vec!["TIT DESC PG MAIOR".into()],
+                chave: "TIT DESC PG MAIOR".into(),
+                com_memo: true,
+                entrada: None,
+            },
+        ],
+        ofx_entrada: "AJUSTE DE DIFERENCA COM O EXTRATO (ENTRADA)".into(),
+        ofx_saida: "AJUSTE DE DIFERENCA COM O EXTRATO (SAIDA)".into(),
+        folga: 5,
+        extratos: "EXTRATOS".into(),
+        arquivo_sistema: "BANCOS".into(),
+        sistema_no_ano: String::new(),
+        pasta_sistema: String::new(),
+        sisplan: false,
+        pasta_txt: "IMPORTAÇÃO".into(),
+        colunas,
+        agrupado: "D I V E R S O S".into(),
+        rodape: "SALDO INICIAL".into(),
+        plano: Some(
+            [
+                ("536082", "A"),
+                ("1712", "A"),
+                ("15", "A"),
+                ("11", "A"),
+                ("4698", "A"),
+                ("2859", "A"),
+                ("4701", "A"),
+                ("1", "S"),
+            ]
+            .iter()
+            .map(|(a, b)| (a.to_string(), b.to_string()))
+            .collect(),
+        ),
+        arquivo_empresa: PathBuf::new(),
+    }
+}
+
+fn banco(compensacao: bool) -> Banco {
+    Banco {
+        id: "itau".into(),
+        banco: "ITAÚ".into(),
+        conta_ofx: "0500000138".into(),
+        contabil: "11".into(),
+        sistema: "[3-GAR] BANCO ITAU".into(),
+        nome_txt: "ITAU".into(),
+        compensacao,
+        filial: String::new(),
+        stone: false,
+        sem_extrato: false,
+        contas: Vec::new(),
+    }
+}
+
+const CAB: [&str; 14] = [
+    "Banco/Caixa",
+    "E",
+    "Data Lanç.",
+    "Compensação",
+    "TP",
+    "Nº Documento",
+    "Vr. Crédito",
+    "Vr. Débito",
+    "Saldo",
+    "Histórico",
+    "Contra Partida",
+    "Observação",
+    "Nome",
+    "Nº Lanç. Interno",
+];
+
+/// (dia, compensação, crédito, débito, histórico, contra, obs, nome, doc, interno)
+type L<'a> = (
+    u32,
+    u32,
+    f64,
+    f64,
+    &'a str,
+    &'a str,
+    &'a str,
+    &'a str,
+    &'a str,
+    i64,
+);
+
+fn planilha(linhas: &[L], si: f64) -> Vec<Vec<Celula>> {
+    let mut v = vec![CAB.iter().map(|c| t(c)).collect::<Vec<_>>()];
+    let (mut sc, mut sd) = (0.0, 0.0);
+    for &(dia, comp, cr, db, h, c, o, n, doc, i) in linhas {
+        sc += cr;
+        sd += db;
+        v.push(vec![
+            t("[3-GAR] BANCO ITAU"),
+            Int(3),
+            Data(d(dia)),
+            if comp > 0 { Data(d(comp)) } else { Vazia },
+            t("D"),
+            t(doc),
+            Num(cr),
+            Num(db),
+            Vazia,
+            t(h),
+            t(c),
+            t(o),
+            t(n),
+            Int(i),
+        ]);
+    }
+    let sf = arred(si + sc - sd);
+    let mut rod = vec![Vazia; 14];
+    rod[0] = t(&format!("Saldo Inicial: {}", dinheiro(si)));
+    rod[6] = Num(arred(sc));
+    rod[7] = Num(arred(sd));
+    rod[8] = Num(sf);
+    v.push(rod);
+    v
+}
+
+fn ofx(linhas: &[(u32, f64, &str, &str)]) -> Ofx {
+    let mut s = String::from("OFXHEADER:100\n<OFX><BANKACCTFROM><ACCTID>0500000138</BANKACCTFROM>\n<DTSTART>20260901\n<DTEND>20260930\n");
+    for (dia, v, memo, id) in linhas {
+        s += &format!("<STMTTRN>\n<TRNTYPE>OTHER\n<DTPOSTED>202609{dia:02}120000[-3:BRT]\n<TRNAMT>{v:.2}\n<FITID>{id}\n<MEMO>{memo}\n</STMTTRN>\n");
+    }
+    ler_ofx("x.ofx", s.as_bytes()).unwrap()
+}
+
+#[test]
+fn norm_como_a_macro() {
+    assert_eq!(
+        norm("  Juros\tde  móra; ação – já\u{a0}x "),
+        "JUROS DE MORA ACAO - JA X"
+    );
+    assert_eq!(norm("Nº Lanç. Interno"), "N LANC. INTERNO");
+    assert_eq!(norm("€ço"), "CO");
+}
+
+#[test]
+fn historico_do_txt() {
+    let h = |hist, nome, contra, obs, doc, cred| {
+        texto_historico(hist, nome, contra, obs, doc, cred, "")
+    };
+    assert_eq!(
+        h(
+            "2.1.01.0002 - FORNECEDORES",
+            "FERTEX LTDA",
+            "",
+            "x",
+            "61956",
+            false
+        ),
+        "VLR REF PAGTO FERTEX LTDA NF 61956"
+    );
+    assert_eq!(
+        h(
+            "1.1.02.0015 - FATURAMENTO",
+            "LOJA X",
+            "",
+            "",
+            "12/3 NF",
+            true
+        ),
+        "VLR REF RECEBTO LOJA X DOC 12/3"
+    );
+    assert_eq!(
+        h(
+            "ADIANTAMENTO A FORNECEDOR",
+            "LOJA X",
+            "",
+            "",
+            "DESC_DOC",
+            false
+        ),
+        "VLR REF ADIANTAMENTO LOJA X"
+    );
+    assert_eq!(
+        h("3.3.04.0007 - JUROS E IOF(S)", "BANCO", "", "", "", false),
+        "VLR REF JUROS E IOF BANCO"
+    );
+    assert_eq!(
+        h(
+            "TRANSFERENCIA DE BANCO/BANCO",
+            "",
+            "[3-GAR] BANCO SANTANDER",
+            "",
+            "",
+            false
+        ),
+        "VLR REF TRANSFERENCIA ENTRE BANCOS - BANCO SANTANDER"
+    );
+    assert_eq!(
+        h(
+            "3.3.04.0007 - [X] RO - TARIFAS(S)",
+            "",
+            "",
+            "PACOTE",
+            "",
+            false
+        ),
+        "VLR REF TARIFAS - PACOTE"
+    );
+    assert_eq!(
+        h(
+            "RENDIMENTO DE APLICACAO",
+            "",
+            "",
+            "RENDIMENTO DE APLICACAO",
+            "",
+            true
+        ),
+        "VLR REF RENDIMENTO DE APLICACAO"
+    );
+    assert_eq!(
+        texto_historico("X", "N", "", "", "", true, "Pago à"),
+        "PAGO A N"
+    );
+}
+
+#[test]
+fn valores() {
+    assert_eq!(val("1.234,56"), 1234.56);
+    assert_eq!(val("-17.271,18"), -17271.18);
+    assert_eq!(val(" 12 abc"), 12.0);
+    assert_eq!(arred(1.005), 1.01);
+    assert_eq!(arred(-2.675), -2.68);
+}
+
+fn base() -> Vec<L<'static>> {
+    vec![
+        (
+            1,
+            0,
+            0.0,
+            1385.92,
+            "2.1.01.0002 - FORNECEDORES",
+            "",
+            "DOC 1",
+            "FERTEX LTDA",
+            "61956",
+            1,
+        ),
+        (
+            1,
+            0,
+            500.0,
+            0.0,
+            "1.1.02.0015 - FATURAMENTO GABARDINE(S)",
+            "",
+            "",
+            "LOJA X",
+            "77",
+            2,
+        ),
+        (
+            2,
+            0,
+            0.0,
+            10000.0,
+            "TRANSFERENCIA DE BANCO/BANCO",
+            "[3-GAR] BANCO SANTANDER",
+            "",
+            "",
+            "",
+            3,
+        ),
+        (
+            2,
+            0,
+            0.0,
+            12.5,
+            "3.3.04.0007 - JUROS E IOF",
+            "",
+            "",
+            "",
+            "",
+            4,
+        ),
+        (
+            2,
+            0,
+            0.0,
+            7.0,
+            "3.3.04.0007 - JUROS E IOF",
+            "",
+            "",
+            "",
+            "",
+            5,
+        ),
+    ]
+}
+
+#[test]
+fn importa_e_confere_o_saldo() {
+    let c = cfg();
+    let p = planilha(&base(), 1000.0);
+    let i = importar(&c, "a.xlsx", &p, Some(&banco(false))).unwrap();
+    assert_eq!(i.linhas.len(), 5);
+    assert_eq!(i.saldo_inicial, 1000.0);
+    assert_eq!(i.linhas[0].chave_nome, "FERTEX LTDA");
+    // saldo que não fecha
+    let mut q = p.clone();
+    let n = q.len() - 1;
+    q[n][8] = Num(1.0);
+    assert!(importar(&c, "a", &q, None)
+        .unwrap_err()
+        .0
+        .contains("o saldo não fecha"));
+    // outro banco
+    let mut q = p.clone();
+    q[1][0] = t("[3-GAR] BANCO SANTANDER [13000000-6]");
+    assert!(importar(&c, "a", &q, Some(&banco(false)))
+        .unwrap_err()
+        .0
+        .contains("o arquivo tem o banco"));
+    // agrupado
+    let mut q = p.clone();
+    q[2][12] = t("D I V E R S O S");
+    assert!(importar(&c, "a", &q, None)
+        .unwrap_err()
+        .0
+        .contains("agrupado"));
+    // coluna que falta
+    let mut q = p;
+    q[0][13] = t("Outra");
+    assert!(importar(&c, "a", &q, None)
+        .unwrap_err()
+        .0
+        .contains("N LANC. INTERNO"));
+}
+
+#[test]
+fn outra_empresa_e_compensacao() {
+    let c = cfg();
+    let mut l = base();
+    l[0].1 = 9; // compensado em 09/09
+    let mut p = planilha(&l, 0.0);
+    p[2][1] = Int(1);
+    let i = importar(&c, "a", &p, Some(&banco(true))).unwrap();
+    assert_eq!(i.linhas[0].data, Some(d(9)));
+    assert_eq!(i.linhas[1].chave_nome, "LOJA X (E=1)");
+    let i = importar(&c, "a", &p, Some(&banco(false))).unwrap();
+    assert_eq!(i.linhas[0].data, Some(d(1)));
+}
+
+#[test]
+fn contas_e_situacoes_sem_ofx() {
+    let c = cfg();
+    let mut l = base();
+    l.push((3, 0, 0.0, 50.0, "9.9.99.9999 - TARIFA", "", "", "", "", 6));
+    l.push((
+        3,
+        0,
+        0.0,
+        80.0,
+        "2.1.01.0002 - FORNECEDORES",
+        "",
+        "",
+        "NOVO",
+        "",
+        7,
+    ));
+    let i = importar(&c, "a", &planilha(&l, 0.0), Some(&banco(false))).unwrap();
+    let r = processar(&c, &banco(false), &i, None, &HashSet::new(), "09/2026");
+    let s: Vec<&str> = r.lancs.iter().map(|l| l.situacao.as_str()).collect();
+    assert_eq!(s, ["OK", "OK", "OK", "OK", "OK", "IGNORAR", "FALTA CONTA"]);
+    assert_eq!(
+        (
+            r.lancs[0].debito_conta.as_str(),
+            r.lancs[0].credito_conta.as_str()
+        ),
+        ("536082", "11")
+    );
+    assert_eq!(
+        (
+            r.lancs[1].debito_conta.as_str(),
+            r.lancs[1].credito_conta.as_str()
+        ),
+        ("11", "1712")
+    );
+    assert_eq!(r.lancs[1].regra, "1.1.02.0015 - FATURAMENTO GABARDINE(S)|*");
+    assert_eq!(r.contagem(), (5, 1, 1, 80.0));
+    // conta sintética, fora do plano e igual à do banco
+    let mut c2 = cfg();
+    c2.contas[0].conta = "1".into();
+    c2.contas[1].conta = "999".into();
+    c2.contas[2].conta = "11".into();
+    let r = processar(&c2, &banco(false), &i, None, &HashSet::new(), "09/2026");
+    assert_eq!(r.lancs[0].situacao, "CONTA SINTETICA");
+    assert_eq!(r.lancs[1].situacao, "CONTA NAO ESTA NO PLANO");
+    assert_eq!(r.lancs[2].situacao, "DEBITO = CREDITO");
+    // regra duplicada
+    let mut c3 = cfg();
+    let mut dup = c3.contas[0].clone();
+    dup.conta = "1712".into();
+    c3.contas.push(dup);
+    let r = processar(&c3, &banco(false), &i, None, &HashSet::new(), "09/2026");
+    assert_eq!(r.lancs[0].situacao, "REGRA DUPLICADA");
+}
+
+#[test]
+fn conciliacao_com_o_ofx() {
+    let c = cfg();
+    let mut l = base();
+    // PIX que o banco credita um dia antes do sistema
+    l.push((
+        16,
+        0,
+        70000.0,
+        0.0,
+        "1.1.02.0015 - FATURAMENTO GABARDINE(S)",
+        "",
+        "",
+        "FABENSE",
+        "",
+        6,
+    ));
+    // juros recebidos lançados com o sinal trocado: no banco são dois créditos
+    l.push((
+        17,
+        0,
+        0.0,
+        300.0,
+        "2.1.01.0002 - FORNECEDORES",
+        "",
+        "",
+        "FERTEX LTDA",
+        "",
+        7,
+    ));
+    let i = importar(&c, "a", &planilha(&l, 0.0), Some(&banco(false))).unwrap();
+    let o = ofx(&[
+        (1, -1385.92, "BOLETO PAGO FERTEX", "a1"),
+        (1, 500.0, "PIX LOJA X", "a2"),
+        (2, -10000.0, "TED SANTANDER", "a3"),
+        (2, -19.5, "JUROS E IOF", "a4"), // = 12,50 + 7,00 do sistema
+        (15, 70000.0, "PIX FABENSE", "a5"),
+        (17, 120.0, "TIT DESC PG MAIOR", "a6"),
+        (17, 180.0, "TIT DESC PG MAIOR", "a7"),
+        (20, 0.01, "RENDIMENTO LIQUIDO DE CONTAMAX", "a8"),
+        (21, -118.11, "TAR/CUSTAS COBRANCA", "a9"),
+        (30, 5.0, "ESTORNO", "b1"),
+    ]);
+    let r = processar(&c, &banco(false), &i, Some(&o), &HashSet::new(), "09/2026");
+    let conc: Vec<String> = r.lancs.iter().map(|l| texto_conc(l, Some(&o))).collect();
+    assert_eq!(
+        conc[..7],
+        [
+            "conciliado",
+            "conciliado",
+            "conciliado",
+            "conciliado (agrupado)",
+            "conciliado (agrupado)",
+            "conciliado (banco em 15/09)",
+            "SEM PAR NO OFX"
+        ]
+    );
+    // gerados pelo OFX: 2 TIT DESC, rendimento, tarifa (saída = ajuste), estorno (entrada = ajuste)
+    let g: Vec<(&str, &str, &str, &str)> = r.lancs[7..]
+        .iter()
+        .map(|l| {
+            (
+                l.debito_conta.as_str(),
+                l.credito_conta.as_str(),
+                l.texto.as_str(),
+                l.situacao.as_str(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        g,
+        [
+            ("11", "1712", "VLR REF TIT DESC PG MAIOR", "OK"),
+            ("11", "1712", "VLR REF TIT DESC PG MAIOR", "OK"),
+            ("11", "2859", "VLR REF RENDIMENTO DE APLICACAO", "OK"),
+            (
+                "4701",
+                "11",
+                "VLR REF AJUSTE DE DIFERENCA COM O EXTRATO (SAIDA) - TAR/CUSTAS COBRANCA",
+                "OK"
+            ),
+            (
+                "11",
+                "1712",
+                "VLR REF AJUSTE DE DIFERENCA COM O EXTRATO (ENTRADA) - ESTORNO",
+                "OK"
+            ),
+        ]
+    );
+    // dias: 15 e 16 têm a data trocada; 17 tem o sinal trocado (o sistema não bate até "não lançar")
+    let dif: Vec<(u32, f64)> = r
+        .dias
+        .iter()
+        .filter(|d| d.diferenca() != 0.0)
+        .map(|d| (d.data.day(), d.diferenca()))
+        .collect();
+    assert_eq!(dif, [(15, -70000.0), (16, 70000.0), (17, -300.0)]);
+    // "não lançar" o débito errado e o estorno do OFX
+    let nao: HashSet<String> = ["S:7".to_string(), "O:b1".to_string()].into();
+    let r = processar(&c, &banco(false), &i, Some(&o), &nao, "09/2026");
+    assert!(r.lancs[6].nao_lancar && !r.lancs[6].no_txt());
+    assert_eq!(texto_conc(&r.lancs[6], Some(&o)), "não lançar");
+    assert_eq!(texto_conc_ofx(&r.ofx[9], &r.lancs), "não lançar");
+    let dif: Vec<u32> = r
+        .dias
+        .iter()
+        .filter(|d| d.diferenca() != 0.0)
+        .map(|d| d.data.day())
+        .collect();
+    assert_eq!(dif, [15, 16, 30]);
+    // TXT
+    let txt = montar_txt(&c, &banco(false), &r);
+    assert_eq!(txt.len(), 1);
+    assert_eq!(
+        txt[0].nome,
+        "215 - Pagamentos e Recebimentos - ITAU - 202609.txt"
+    );
+    assert_eq!(
+        txt[0].linhas[0],
+        "01/09/2026;536082;;11;;1385,92;VLR REF PAGTO FERTEX LTDA NF 61956;215"
+    );
+    assert_eq!(
+        txt[0].linhas[2],
+        "02/09/2026;15;;11;;10000,00;VLR REF TRANSFERENCIA ENTRE BANCOS - BANCO SANTANDER;215"
+    );
+    assert_eq!(txt[0].linhas.len(), 10);
+    let (trava, avisos) = conferir_para_gerar(&c, &i, Some(&o), &r);
+    assert!(trava.is_empty(), "{trava:?}");
+    assert!(
+        avisos
+            .iter()
+            .any(|a| a.contains("4 lançamento(s) gerado(s)")),
+        "{avisos:?}"
+    );
+}
+
+#[test]
+fn rendimento_que_o_sistema_ja_lancou_nao_duplica() {
+    let c = cfg();
+    let mut l = base();
+    l.push((
+        20,
+        0,
+        0.01,
+        0.0,
+        "RENDIMENTO DE APLICACAO",
+        "",
+        "",
+        "",
+        "",
+        6,
+    ));
+    let i = importar(&c, "a", &planilha(&l, 0.0), Some(&banco(false))).unwrap();
+    let o = ofx(&[(20, 0.01, "REND PAGO APLIC AUT", "r1")]);
+    let r = processar(&c, &banco(false), &i, Some(&o), &HashSet::new(), "09/2026");
+    assert_eq!(r.lancs.len(), 6);
+    assert_eq!(r.ofx[0], ConcOfx::Igual(5));
+}
+
+#[test]
+fn ofx_fora_do_mes_nao_gera() {
+    let c = cfg();
+    let i = importar(&c, "a", &planilha(&base(), 0.0), Some(&banco(false))).unwrap();
+    let mut o = ofx(&[(5, 10.0, "X", "x1")]);
+    o.linhas[0].data = NaiveDate::from_ymd_opt(2026, 10, 1).unwrap();
+    let r = processar(&c, &banco(false), &i, Some(&o), &HashSet::new(), "09/2026");
+    assert_eq!(r.ofx[0], ConcOfx::ForaDoMes);
+    assert_eq!(r.lancs.len(), 5);
+}
+
+#[test]
+fn le_o_ofx() {
+    let o = ofx(&[(1, -1.5, "Pagto à vista", "z"), (2, 3.0, "", "z")]);
+    assert_eq!(o.conta, "0500000138");
+    assert_eq!(o.inicio, Some(d(1)));
+    assert_eq!(o.linhas[0].memo, "PAGTO A VISTA");
+    assert_eq!(o.linhas[0].valor, -1.5);
+    assert_eq!(o.repetidos, 1);
+    assert_ne!(o.linhas[0].fitid, o.linhas[1].fitid);
+    assert!(mesma_conta("0500000138", "500000138"));
+    assert!(!mesma_conta("", ""));
+}
+
+#[test]
+fn txt_gravado_em_ansi_sem_quebra_no_fim() {
+    let dir = std::env::temp_dir().join(format!("impext_{}", std::process::id()));
+    let t = Txt {
+        nome: "a.txt".into(),
+        linhas: vec!["x;1".into(), "y;2".into()],
+        total: 0.0,
+    };
+    let p = gravar_txt(&dir.display().to_string(), &[t]).unwrap();
+    assert_eq!(std::fs::read(&p[0]).unwrap(), b"x;1\r\ny;2");
+    std::fs::remove_dir_all(dir).ok();
+}
+
+#[test]
+fn grava_a_conta_no_cadastro() {
+    let dir = std::env::temp_dir().join(format!("impext_cad_{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let arq = dir.join("importacao_extrato.json");
+    std::fs::write(&arq, "{\n \"codigo_sistema\": \"3\",\n \"contas\": [\n  {\n   \"historico\": \"B\",\n   \"nome\": \"\",\n   \"conta\": \"1\"\n  }\n ]\n}\n").unwrap();
+    gravar_conta(&arq, "a hist", "Nome", "123").unwrap();
+    gravar_conta(&arq, "B", "", "9").unwrap();
+    let v: Value = serde_json::from_str(&std::fs::read_to_string(&arq).unwrap()).unwrap();
+    assert_eq!(
+        v["contas"],
+        json!([{"historico": "A HIST", "nome": "NOME", "conta": "123"}, {"historico": "B", "nome": "", "conta": "9"}])
+    );
+    gravar_conta(&arq, "B", "", "").unwrap();
+    let v: Value = serde_json::from_str(&std::fs::read_to_string(&arq).unwrap()).unwrap();
+    assert_eq!(v["contas"].as_array().unwrap().len(), 1);
+    // tela "Contas cadastradas": lista o arquivo da empresa, muda e apaga
+    let c = contas_da_empresa(&arq).unwrap();
+    assert_eq!(
+        c.iter()
+            .map(|r| (r.historico.as_str(), r.nome.as_str(), r.conta.as_str()))
+            .collect::<Vec<_>>(),
+        [("A HIST", "NOME", "123")]
+    );
+    gravar_conta(&arq, "A HIST", "NOME", "456").unwrap();
+    assert_eq!(contas_da_empresa(&arq).unwrap()[0].conta, "456");
+    assert!(contas_da_empresa(&dir.join("nao_existe.json"))
+        .unwrap()
+        .is_empty());
+    let plano: HashMap<String, String> =
+        [("456".into(), "A".into()), ("4".into(), "S".into())].into();
+    assert_eq!(conta_recusada("456", Some(&plano)), None);
+    assert_eq!(conta_recusada("ignorar", Some(&plano)), None);
+    assert_eq!(
+        conta_recusada("4", Some(&plano)).as_deref(),
+        Some("CONTA SINTETICA")
+    );
+    assert_eq!(
+        conta_recusada("999", Some(&plano)).as_deref(),
+        Some("CONTA NAO ESTA NO PLANO")
+    );
+    assert_eq!(
+        conta_recusada("12a", None).as_deref(),
+        Some("CONTA INVALIDA")
+    );
+    std::fs::remove_dir_all(dir).ok();
+}
+
+#[test]
+fn decisoes_no_historico() {
+    let mut h = json!({});
+    let ids: HashSet<String> = ["S:1".to_string()].into();
+    guardar_decisoes(&mut h, "Gabardine", "09/2026", "itau", &ids);
+    assert_eq!(decisoes(&h, "Gabardine", "09/2026", "itau"), ids);
+    assert!(
+        h.get("Gabardine").is_none(),
+        "a Home não pode achar um 'feito' pelas decisões"
+    );
+}
+
+#[test]
+fn so_com_o_ofx_tudo_vem_do_extrato() {
+    let mut c = cfg();
+    c.ofx.push(RegraOfx {
+        textos: vec!["TARIFA".into()],
+        chave: "TARIFA BANCARIA".into(),
+        com_memo: true,
+        entrada: Some(false),
+    });
+    c.contas.push(Regra {
+        historico: "TARIFA BANCARIA".into(),
+        nome: String::new(),
+        conta: "4698".into(),
+        prefixo: String::new(),
+    });
+    let o = ofx(&[
+        (3, -38.5, "TARIFA PACOTE", "a"),
+        (4, 5.0, "ESTORNO TARIFA", "b"),
+        (5, 12.77, "REND PAGO APLIC AUT", "c"),
+    ]);
+    let vazio = Importado::default();
+    let r = processar(
+        &c,
+        &banco(false),
+        &vazio,
+        Some(&o),
+        &HashSet::new(),
+        "09/2026",
+    );
+    assert_eq!(r.lancs.len(), 3);
+    assert!(r.lancs.iter().all(|l| l.conc == Conc::DoOfx));
+    // a regra de tarifa é só de saída: a saída acha a conta, o estorno (entrada) fica no ajuste
+    assert_eq!(r.lancs[0].historico, "TARIFA BANCARIA");
+    assert_eq!(r.lancs[0].situacao, OK);
+    assert_eq!(r.lancs[1].historico, c.ofx_entrada);
+    assert_eq!(r.lancs[2].historico, "RENDIMENTO DE APLICACAO");
+    let (_, avisos) = conferir_para_gerar(&c, &vazio, Some(&o), &r);
+    assert!(avisos
+        .iter()
+        .any(|a| a.contains("só com os lançamentos do OFX")));
+    let txt = montar_txt(&c, &banco(false), &r);
+    assert!(txt[0].linhas[0].starts_with("03/09/2026;4698;;"));
+}
+
+#[test]
+fn grava_a_contrapartida_do_extrato() {
+    let dir = std::env::temp_dir().join(format!("impext_ofx_{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let arq = dir.join("importacao_extrato.json");
+    std::fs::write(&arq, "{\n \"codigo_sistema\": \"3\"\n}\n").unwrap();
+    let h = gravar_regra_ofx(&arq, "Tarifa pacote", false, "", "4698").unwrap();
+    assert_eq!(h, "TARIFA PACOTE");
+    gravar_regra_ofx(&arq, "TARIFA PACOTE", true, "Estorno de tarifa", "4701").unwrap();
+    // de novo, a mesma (substitui)
+    gravar_regra_ofx(&arq, "TARIFA PACOTE", false, "", "4699").unwrap();
+    let v: Value = serde_json::from_str(&std::fs::read_to_string(&arq).unwrap()).unwrap();
+    assert_eq!(
+        v["ofx"]["regras"],
+        json!([
+            {"id": "tela_entrada_tarifa_pacote", "texto": ["TARIFA PACOTE"], "tipo": "entrada", "chave": "ESTORNO DE TARIFA"},
+            {"id": "tela_saida_tarifa_pacote", "texto": ["TARIFA PACOTE"], "tipo": "saida", "chave": "TARIFA PACOTE"}
+        ])
+    );
+    assert_eq!(
+        v["contas"],
+        json!([
+            {"historico": "ESTORNO DE TARIFA", "nome": "", "conta": "4701"},
+            {"historico": "TARIFA PACOTE", "nome": "", "conta": "4699"}
+        ])
+    );
+    assert!(gravar_regra_ofx(&arq, "", true, "", "1").is_err());
+    assert!(gravar_regra_ofx(&arq, "X", true, "", "").is_err());
+    std::fs::remove_dir_all(dir).ok();
+}
+
+#[test]
+fn coluna_e_com_varias_empresas() {
+    // (C D F: 1, 2 e 3 são a matriz e as filiais, com as mesmas contas)
+    let mut p = planilha(
+        &[
+            (1, 0, 0.0, 10.0, "H", "", "", "FORN", "1", 1),
+            (2, 0, 0.0, 20.0, "H", "", "", "FORN", "2", 2),
+        ],
+        100.0,
+    );
+    p[2][1] = Int(2);
+    let mut c = cfg();
+    let nomes = |c: &Config| -> Vec<String> {
+        importar(c, "x.xls", &p, None)
+            .unwrap()
+            .linhas
+            .into_iter()
+            .map(|l| l.chave_nome)
+            .collect()
+    };
+    assert_eq!(nomes(&c), ["FORN", "FORN (E=2)"]);
+    c.codigo_sistema = "3, 2".into();
+    assert_eq!(nomes(&c), ["FORN", "FORN"]);
+    c.codigo_sistema = "*".into();
+    assert_eq!(nomes(&c), ["FORN", "FORN"]);
+    c.codigo_sistema = "1".into();
+    assert_eq!(nomes(&c), ["FORN (E=3)", "FORN (E=2)"]);
+}
+
+#[test]
+fn banco_da_filial_vai_com_o_codigo_da_filial() {
+    let c = cfg();
+    let o = ofx(&[(3, -38.5, "TARIFA PACOTE", "a")]);
+    let mut b = banco(false);
+    let r = processar(
+        &c,
+        &b,
+        &Importado::default(),
+        Some(&o),
+        &HashSet::new(),
+        "09/2026",
+    );
+    assert!(montar_txt(&c, &b, &r)[0].linhas[0].ends_with(";215"));
+    b.filial = "16".into();
+    let t = montar_txt(&c, &b, &r);
+    assert!(t[0].linhas[0].ends_with(";16"));
+    assert_eq!(
+        t[0].nome,
+        "215 - Pagamentos e Recebimentos - ITAU - 202609.txt"
+    );
+    let dados = json!({"estabelecimentos": [{"id": "matriz", "filial": "15"}, {"id": "rio_preto", "filial": "16"}]});
+    assert_eq!(filial_do_estabelecimento(&dados, "rio_preto"), "16");
+    assert_eq!(filial_do_estabelecimento(&dados, ""), "");
+    assert_eq!(filial_do_estabelecimento(&dados, "outro"), "");
+}
+
+#[test]
+fn ofx_nas_subpastas_e_ofc_do_mes() {
+    let dir = std::env::temp_dir().join(format!("impext_achar_{}", std::process::id()));
+    let mes = dir.join("2026").join("09-2026").join("EXTRATO");
+    std::fs::create_dir_all(mes.join("CANTINA")).unwrap();
+    std::fs::create_dir_all(dir.join("2026").join("EXTRATOS SISTEMA")).unwrap();
+    let arq = |dia: &str, n: usize| {
+        let mut s = String::from("<OFC>\n<ACCTFROM>\n<ACCTID>0005000000009\n</ACCTFROM>\n");
+        for i in 0..n {
+            s += &format!("<STMTTRN>\n<DTPOSTED>{dia}\n<TRNAMT>-1.00\n<FITID>{i}\n<MEMO>SAQUE ATM\n</STMTTRN>\n");
+        }
+        s
+    };
+    // o do ano passado (mesma conta) e o do mês, numa subpasta, em .ofc
+    std::fs::write(mes.join("caixaset.ofx"), arq("20250901", 5)).unwrap();
+    std::fs::write(
+        mes.join("CANTINA").join("CAIXA LOJA.ofc"),
+        arq("20260901", 2),
+    )
+    .unwrap();
+    let mut c = cfg();
+    c.pasta = dir.display().to_string();
+    c.extratos = "EXTRATO".into();
+    c.arquivo_sistema = "*".into();
+    c.sistema_no_ano = "EXTRATOS SISTEMA".into();
+    let mut b = banco(false);
+    b.conta_ofx = "5000000009".into();
+    let a = achar_arquivos(&c, &b, "09/2026");
+    assert!(a.ofx.unwrap().ends_with("CAIXA LOJA.ofc"));
+    assert_eq!(a.sistema, None);
+    assert!(a.avisos.is_empty(), "{:?}", a.avisos);
+    assert!(pasta_sistema(&c, "09/2026").ends_with("EXTRATOS SISTEMA"));
+    c.sistema_no_ano.clear();
+    assert_eq!(pasta_sistema(&c, "09/2026"), pasta_extratos(&c, "09/2026"));
+    // relatório do sistema numa subpasta do mês (Cd: RELATORIOS)
+    c.pasta_sistema = "RELATORIOS".into();
+    assert_eq!(
+        pasta_sistema(&c, "09/2026"),
+        caminho::juntar(&pasta_do_mes(&c, "09/2026"), &["RELATORIOS"])
+    );
+    std::fs::remove_dir_all(dir).ok();
+}
+
+/// Relatório "Relação Das Contas a Pagar Baixadas" do RP One (Cd Produtos), com as colunas na ordem do arquivo
+/// real e nomes inventados: (conta, descrição, razão social, doc, parcela, valor, juros, descontos, vinculadas,
+/// valor líquido, dia da baixa, espécie, cta baixa, descrição cta baixa).
+#[allow(clippy::type_complexity)]
+fn pagar_baixadas(
+    linhas: &[(
+        &str,
+        &str,
+        &str,
+        &str,
+        &str,
+        f64,
+        f64,
+        f64,
+        f64,
+        f64,
+        u32,
+        &str,
+        &str,
+        &str,
+    )],
+) -> Vec<Vec<Celula>> {
+    let cab = [
+        "Conta",
+        "Descrição Conta",
+        "Razão Social Entidade",
+        "CNPJ/CPF",
+        "St",
+        "Número Dcto",
+        "Parcela",
+        "Valor",
+        "Juros",
+        "Acréscimos",
+        "Descontos",
+        "Líquido",
+        "Líquido",
+        "Vinculadas",
+        "Dt Vinc",
+        "Valor Líquido",
+        "Valor Contábil",
+        "Lcto",
+        "Mvto",
+        "Emissão",
+        "Vcto",
+        "Prazo",
+        "Atraso",
+        "Tx Juros",
+        "Aut. Pgto",
+        "Autorizada",
+        "Baixa",
+        "Espécie",
+        "Desc. Espécie",
+        "Cta Baixa",
+        "Descrição Cta Baixa",
+    ];
+    let mut v = vec![
+        vec![t("RP One - Enterprise"), Vazia, t("Emissão: 06/11/26")],
+        vec![t("Relação Das Contas a Pagar Baixadas")],
+        vec![t("Unidade(s): 001")],
+        vec![t("Baixa: 01/10/26 a 31/10/26")],
+        cab.iter().map(|c| t(c)).collect(),
+    ];
+    for &(conta, desc, nome, doc, parc, valor, juros, desc_, vinc, liq, dia, esp, cta, dcta) in
+        linhas
+    {
+        let mut l = vec![Vazia; cab.len()];
+        l[0] = t(conta);
+        l[1] = t(desc);
+        l[2] = t(nome);
+        l[4] = t("B");
+        l[5] = t(doc);
+        l[6] = t(parc);
+        l[7] = Num(-valor);
+        l[8] = Num(juros);
+        l[9] = Num(0.0);
+        l[10] = Num(desc_);
+        l[11] = Num(liq + vinc);
+        l[13] = Num(vinc);
+        l[15] = Num(liq);
+        l[16] = Num(valor);
+        l[26] = Data(NaiveDate::from_ymd_opt(2026, 10, dia).unwrap());
+        l[28] = t(esp);
+        l[29] = t(cta);
+        l[30] = t(dcta);
+        v.push(l);
+    }
+    v.push(vec![]);
+    v.push(vec![
+        t(""),
+        t(""),
+        t(""),
+        t(""),
+        t(""),
+        t(""),
+        t(""),
+        Num(999.0),
+    ]);
+    v.push(vec![t("Filtros: Conta # 211920")]);
+    v
+}
+
+#[test]
+fn le_o_relatorio_de_contas_pagas() {
+    const SICOOB: &str = "Banco Sicoob Ag-1 Conta 95.678-9 LJ 01";
+    let p = pagar_baixadas(&[
+        (
+            "211101",
+            "Fornecedores de Mercadorias p/ Revenda",
+            "Doceria Alfa Ltda",
+            "36326",
+            "1/1",
+            1574.0,
+            0.0,
+            0.0,
+            0.0,
+            1574.0,
+            27,
+            "",
+            "111301",
+            SICOOB,
+        ),
+        (
+            "211101",
+            "Fornecedores de Mercadorias p/ Revenda",
+            "Hortifruti Beta Ltda",
+            "5459",
+            "1/1",
+            188.0,
+            4.38,
+            0.0,
+            0.0,
+            192.38,
+            2,
+            "",
+            "111301",
+            SICOOB,
+        ),
+        (
+            "211922",
+            "Outras Contas à Pagar",
+            "Outras Contas à Pagar",
+            "2010",
+            "1/1",
+            500.0,
+            0.0,
+            0.0,
+            0.0,
+            500.0,
+            20,
+            "Plano Recuperação Judicial",
+            "111301",
+            SICOOB,
+        ),
+        (
+            "211101",
+            "Fornecedores de Mercadorias p/ Revenda",
+            "Gama Distribuidora Ltda",
+            "6627580",
+            "1/1",
+            8444.77,
+            152.58,
+            0.0,
+            1608.18,
+            6989.17,
+            16,
+            "",
+            "111301",
+            SICOOB,
+        ),
+        (
+            "211102",
+            "Fornecedores de Mercadorias p/ Consumo",
+            "Eletro Delta Ltda",
+            "12013",
+            "1/1",
+            43.23,
+            0.0,
+            0.0,
+            0.0,
+            43.23,
+            8,
+            "Material de Uso",
+            "0",
+            "",
+        ),
+        (
+            "211104",
+            "Fornecedores de Serviços",
+            "Grafica Epsilon",
+            "77",
+            "1/1",
+            100.0,
+            0.0,
+            0.0,
+            0.0,
+            100.0,
+            9,
+            "",
+            "111302",
+            "Banco Itau Conta 1234-5",
+        ),
+    ]);
+    assert!(e_pagar_baixadas(&p));
+    let mut c = cfg();
+    c.contas = vec![Regra {
+        historico: norm("Doceria Alfa Ltda"),
+        nome: String::new(),
+        conta: "5000".into(),
+        prefixo: String::new(),
+    }];
+    let mut b = banco(false);
+    b.contabil = "13".into();
+    b.sistema = SICOOB.into();
+    // sem banco escolhido: acha os dois bancos do arquivo
+    let todos = importar(&c, "a", &p, None).unwrap();
+    assert_eq!(
+        todos.bancos,
+        [norm(SICOOB), norm("Banco Itau Conta 1234-5")]
+    );
+    let i = importar(&c, "a", &p, Some(&b)).unwrap();
+    assert!(i.so_pagamentos);
+    assert_eq!(i.linhas.len(), 4);
+    assert_eq!(i.debitos, arred(1574.0 + 192.38 + 500.0 + 6989.17));
+    assert_eq!(
+        i.linhas[1].data,
+        Some(NaiveDate::from_ymd_opt(2026, 10, 2).unwrap())
+    );
+    // a conta é pela razão social
+    assert_eq!(i.linhas[2].historico, "OUTRAS CONTAS A PAGAR");
+    assert_eq!(i.linhas[2].chave_nome, "");
+    assert!(i
+        .avisos
+        .iter()
+        .any(|a| a.contains("1 título(s) de outros bancos")));
+    assert!(i
+        .avisos
+        .iter()
+        .any(|a| a.contains("1 título(s) sem conta de baixa")));
+    assert!(i.avisos.iter().any(|a| a.contains("vinculadas 1.608,18")));
+    c.plano = None;
+    let r = processar(&c, &b, &i, None, &HashSet::new(), "10/2026");
+    let l = &r.lancs[0];
+    assert_eq!(l.situacao, OK);
+    assert_eq!(
+        (l.debito_conta.as_str(), l.credito_conta.as_str()),
+        ("5000", "13")
+    );
+    assert_eq!(l.texto, "VLR REF PAGTO DOCERIA ALFA LTDA NF 36326");
+    assert_eq!(r.lancs[2].situacao, FALTA_CONTA);
+    // sem o `sistema`, o banco é achado pelo número da conta na descrição
+    b.sistema.clear();
+    b.conta_ofx = "1234-5".into();
+    let itau = importar(&c, "a", &p, Some(&b)).unwrap();
+    assert_eq!(itau.linhas.len(), 1);
+    assert_eq!(itau.banco, norm("Banco Itau Conta 1234-5"));
+    // banco que não está no arquivo
+    b.sistema = "BANCO XYZ".into();
+    assert!(importar(&c, "a", &p, Some(&b))
+        .unwrap_err()
+        .0
+        .contains("nenhum título baixado"));
+}
+
+/// Extrato da Stone (aba "Extrato" do app), do mais novo para o mais velho, com dados de mentira:
+/// (movimentação, tipo, valor, antes, depois, tarifa, data, destino, origem).
+type LinhaStone<'a> = (
+    &'a str,
+    &'a str,
+    &'a str,
+    &'a str,
+    &'a str,
+    &'a str,
+    &'a str,
+    &'a str,
+    &'a str,
+);
+
+fn stone_planilha(linhas: &[LinhaStone]) -> Vec<Vec<Celula>> {
+    let cab = [
+        "Movimentação",
+        "Tipo",
+        "Valor",
+        "Saldo antes",
+        "Saldo depois",
+        "Tarifa",
+        "Data",
+        "Nosso Número",
+        "Situação",
+        "Destino",
+        "Destino Documento",
+        "Destino Instituição",
+        "Destino Agência",
+        "Destino Conta",
+        "Origem",
+        "Origem Documento",
+        "Origem Instituição",
+        "Origem Agência",
+        "Origem Conta",
+    ];
+    let mut v = vec![cab.iter().map(|c| t(c)).collect::<Vec<_>>()];
+    for (mov, tipo, valor, antes, depois, tarifa, data, destino, origem) in linhas {
+        let stone = |nome: &str| {
+            vec![
+                t(nome),
+                t("00.000.000/0001-00"),
+                t("Stone Instituição de Pagamento S.A."),
+                t("0001"),
+                t("123456-7"),
+            ]
+        };
+        let outro = |nome: &str| {
+            vec![
+                t(nome),
+                t("***.000.000-**"),
+                t("Banco Qualquer S.A."),
+                t("Desconhecido"),
+                t("Desconhecido"),
+            ]
+        };
+        let mut l = vec![
+            t(mov),
+            t(tipo),
+            t(valor),
+            t(antes),
+            t(depois),
+            t(tarifa),
+            t(data),
+            Vazia,
+            t("FINISHED"),
+        ];
+        if mov.starts_with("Cd") {
+            l.extend(stone(destino));
+            l.extend(outro(origem));
+        } else {
+            l.extend(outro(destino));
+            l.extend(stone(origem));
+        }
+        v.push(l);
+    }
+    // linhas em branco no fim, como o app exporta
+    v.push(vec![Vazia; 19]);
+    v
+}
+
+fn stone_exemplo() -> Vec<Vec<Celula>> {
+    stone_planilha(&[
+        (
+            "Crédito",
+            "Transação",
+            "50,00",
+            "R$ 0,00",
+            "R$ 49,75",
+            "R$ 0,25",
+            "30/09/2026 18:00",
+            "LOJA",
+            "CLIENTE B",
+        ),
+        (
+            "Débito",
+            "Valor Bloqueado",
+            "-10,00",
+            "R$ 10,00",
+            "R$ 0,00",
+            "R$ 0,00",
+            "20/09/2026 00:30",
+            "Desconhecido",
+            "LOJA",
+        ),
+        (
+            "Débito",
+            "Pix",
+            "-19,90",
+            "R$ 29,90",
+            "R$ 10,00",
+            "Grátis",
+            "05/09/2026 09:00",
+            "EMPRESA DE MENTIRA LTDA",
+            "LOJA",
+        ),
+        (
+            "Crédito",
+            "Recebível de Cartão",
+            "10,00",
+            "R$ 19,90",
+            "R$ 29,90",
+            "R$ 0,00",
+            "04/09/2026 10:00",
+            "LOJA",
+            "Desconhecido",
+        ),
+        (
+            "Crédito",
+            "Transação",
+            "20,00",
+            "R$ 0,00",
+            "R$ 19,90",
+            "R$ 0,10",
+            "04/09/2026 09:00",
+            "LOJA",
+            "CLIENTE A",
+        ),
+        (
+            "Débito",
+            "Pix",
+            "-5,00",
+            "R$ 5,00",
+            "R$ 0,00",
+            "Grátis",
+            "01/09/2026 08:00",
+            "EMPRESA DE MENTIRA LTDA",
+            "LOJA",
+        ),
+    ])
+}
+
+#[test]
+fn le_o_extrato_da_stone() {
+    let p = stone_exemplo();
+    assert!(stone::e_stone(&p));
+    assert!(!stone::e_stone(&planilha(&base(), 100.0)));
+    let s = stone::ler("STONE.xlsx", &p).unwrap();
+    assert_eq!(s.ofx.conta, "123456-7");
+    assert_eq!((s.saldo_inicial, s.saldo_final), (5.0, 49.75));
+    assert_eq!((s.ofx.inicio, s.ofx.fim), (Some(d(1)), Some(d(30))));
+    let l: Vec<(NaiveDate, f64, &str)> = s
+        .ofx
+        .linhas
+        .iter()
+        .map(|l| (l.data, l.valor, l.memo.as_str()))
+        .collect();
+    // crédito pelo valor cheio e a tarifa do dia à parte, depois dos movimentos do dia
+    assert_eq!(
+        l,
+        vec![
+            (d(1), -5.0, "STONE PIX EMPRESA DE MENTIRA LTDA"),
+            (d(4), 20.0, "STONE TRANSACAO CLIENTE A"),
+            (d(4), 10.0, "STONE RECEBIVEL DE CARTAO"),
+            (d(4), -0.10, stone::TARIFA),
+            (d(5), -19.9, "STONE PIX EMPRESA DE MENTIRA LTDA"),
+            (d(20), -10.0, "STONE VALOR BLOQUEADO"),
+            (d(30), 50.0, "STONE TRANSACAO CLIENTE B"),
+            (d(30), -0.25, stone::TARIFA),
+        ]
+    );
+    let soma: f64 = s.ofx.linhas.iter().map(|l| l.valor).sum();
+    assert_eq!(arred(s.saldo_inicial + soma), s.saldo_final);
+    assert_eq!(s.saldos_dia[&d(5)], 10.0);
+    // saldo que não fecha (linha faltando no meio) recusa
+    let mut cortada = stone_exemplo();
+    cortada.remove(3);
+    assert!(stone::ler("x.xlsx", &cortada)
+        .unwrap_err()
+        .0
+        .contains("saldo não fecha"));
+}
+
+#[test]
+fn stone_sem_sistema_vira_lancamentos_do_extrato() {
+    let mut c = cfg();
+    c.plano = None;
+    for (id, texto, entrada, chave) in [
+        ("rec", "STONE TRANSACAO", true, "RECEBIMENTO PIX STONE"),
+        ("car", "STONE RECEBIVEL", true, "RECEBIMENTO CARTAO STONE"),
+        (
+            "blo",
+            "STONE VALOR BLOQUEADO",
+            false,
+            "VALOR BLOQUEADO STONE",
+        ),
+        ("tar", "TARIFA STONE", false, "TARIFA STONE"),
+        (
+            "pix",
+            "STONE PIX EMPRESA DE MENTIRA",
+            false,
+            "PIX DA STONE PARA A CR",
+        ),
+    ] {
+        let _ = id;
+        c.ofx.push(RegraOfx {
+            textos: vec![texto.into()],
+            chave: chave.into(),
+            com_memo: entrada,
+            entrada: Some(entrada),
+        });
+    }
+    for (h, conta) in [
+        ("RECEBIMENTO PIX STONE", "103"),
+        ("RECEBIMENTO CARTAO STONE", "103"),
+        ("VALOR BLOQUEADO STONE", "900"),
+        ("TARIFA STONE", "4698"),
+        ("PIX DA STONE PARA A CR", "13"),
+    ] {
+        c.contas.push(Regra {
+            historico: h.into(),
+            nome: String::new(),
+            conta: conta.into(),
+            prefixo: String::new(),
+        });
+    }
+    let mut b = banco(false);
+    b.contabil = "3251".into();
+    b.sistema = String::new();
+    b.stone = true;
+    assert!(so_extrato(&b));
+    let o = stone::ler("STONE.xlsx", &stone_exemplo()).unwrap().ofx;
+    let r = processar(
+        &c,
+        &b,
+        &Importado::default(),
+        Some(&o),
+        &HashSet::new(),
+        "09/2026",
+    );
+    assert_eq!(r.lancs.len(), 8);
+    assert!(r.lancs.iter().all(|l| l.situacao == OK), "{:#?}", r.lancs);
+    let txt = montar_txt(&c, &b, &r);
+    let linhas = &txt[0].linhas;
+    assert_eq!(
+        linhas[0],
+        "01/09/2026;13;;3251;;5,00;VLR REF PIX DA STONE PARA A CR;215"
+    );
+    assert_eq!(
+        linhas[1],
+        "04/09/2026;3251;;103;;20,00;VLR REF RECEBIMENTO PIX STONE - STONE TRANSACAO CLIENTE A;215"
+    );
+    assert_eq!(
+        linhas[3],
+        "04/09/2026;4698;;3251;;0,10;VLR REF TARIFA STONE;215"
+    );
+}
+
+/// "Pagamentos por Data de Pagamento (Sintético)" do SCOM (filial da Cd), no desenho do arquivo real: o valor
+/// grande escorrega para a coluna "Fil" e Outros fica uma coluna depois do título. (fornecedor, portador, dia,
+/// duplicata, vlr. baixado, outros, valor na coluna Fil)
+fn pagamentos_scom(
+    linhas: &[(&str, &str, u32, &str, f64, f64, bool)],
+    total: f64,
+) -> Vec<Vec<Celula>> {
+    let mut cab = vec![Vazia; 24];
+    for (i, n) in [
+        (0, "Fornecedor"),
+        (12, "Portador"),
+        (14, "Dt.Pgto"),
+        (16, "Duplicata"),
+        (19, "Fil"),
+        (20, "Vlr. Baixado"),
+        (21, "*Outros"),
+        (23, "*Desembolso"),
+    ] {
+        cab[i] = t(n);
+    }
+    let mut v = vec![
+        vec![t("AGROLAR MATERIAIS DE CONSTRUÇÃO"), Vazia, t("Página 1 de 1")],
+        vec![t("Pagamentos por Data de Pagamento (Sintético)")],
+        vec![t("[ 000391 - SICOOB-97 ] [ 000001 - CD PRODUT ] [ Tipos: Títulos, Cheques, Cartões ] [ Dt. Pagto. Ini: 01/10/2026 ]")],
+        cab,
+    ];
+    for &(forn, port, dia, dup, baixado, outros, na_fil) in linhas {
+        let mut l = vec![Vazia; 24];
+        l[0] = t(forn);
+        l[12] = t(port);
+        l[14] = Num(f64::from(46295 + dia));
+        l[16] = t(dup);
+        l[18] = Num(1.0);
+        l[if na_fil { 19 } else { 20 }] = Num(baixado);
+        l[22] = Num(outros);
+        l[23] = Num(arred(baixado - outros));
+        v.push(l);
+    }
+    let mut tot = vec![Vazia; 24];
+    tot[18] = t("TOTAL");
+    tot[19] = Num(999.0);
+    tot[21] = Num(0.0);
+    tot[23] = Num(total);
+    v.push(tot);
+    v.push(vec![t(
+        "SCOM V.6.0.30.10 Emitido por: 010 - X em 06/11/2026 10:11",
+    )]);
+    v
+}
+
+#[test]
+fn le_o_relatorio_de_pagamentos_do_scom() {
+    let linhas = [
+        (
+            "31301 - AMEV ALFA LTDA",
+            "BOLETO",
+            1,
+            "013005/001/2",
+            862.89,
+            0.0,
+            false,
+        ),
+        (
+            "00260 - CD PRODUTOS ALIMENTICIOS LTDA",
+            "PIX",
+            2,
+            "21020261/XX/1",
+            22399.69,
+            0.0,
+            true,
+        ),
+        (
+            "28976 - ATLAS BETA LTDA",
+            "CARTEIRA",
+            3,
+            "1/1",
+            3325.1,
+            3325.1,
+            false,
+        ),
+        (
+            "28421 - SICOOB GAMA",
+            "DESPESAS BANCARIAS",
+            3,
+            "885983/XX/1",
+            12.4,
+            0.0,
+            false,
+        ),
+    ];
+    let p = pagamentos_scom(&linhas, 862.89 + 22399.69 + 12.4);
+    assert!(e_pagamentos_scom(&p));
+    assert!(!e_pagar_baixadas(&p));
+    let mut c = cfg();
+    c.contas = vec![Regra {
+        historico: norm("AMEV ALFA LTDA"),
+        nome: String::new(),
+        conta: "5000".into(),
+        prefixo: String::new(),
+    }];
+    let mut b = banco(false);
+    b.contabil = "4675".into();
+    b.sistema = String::new();
+    b.conta_ofx = "97.345-7".into();
+    let i = importar(&c, "a", &p, Some(&b)).unwrap();
+    assert!(i.so_pagamentos);
+    assert_eq!(i.bancos, ["SICOOB-97"]);
+    assert_eq!(i.linhas.len(), 3);
+    assert_eq!(i.debitos, arred(862.89 + 22399.69 + 12.4));
+    assert_eq!(
+        i.linhas[0].data,
+        Some(NaiveDate::from_ymd_opt(2026, 10, 1).unwrap())
+    );
+    assert_eq!(i.linhas[1].debito, 22399.69);
+    assert_eq!(i.linhas[1].historico, "CD PRODUTOS ALIMENTICIOS LTDA");
+    assert!(i
+        .avisos
+        .iter()
+        .any(|a| a.starts_with("1 título(s) pagos sem sair do banco") && a.contains("3.325,10")));
+    c.plano = None;
+    let r = processar(&c, &b, &i, None, &HashSet::new(), "10/2026");
+    let l = &r.lancs[0];
+    assert_eq!(l.situacao, OK);
+    assert_eq!(
+        (l.debito_conta.as_str(), l.credito_conta.as_str()),
+        ("5000", "4675")
+    );
+    assert_eq!(l.texto, "VLR REF PAGTO AMEV ALFA LTDA NF 13005");
+    assert_eq!(r.lancs[1].situacao, FALTA_CONTA);
+    // pelo nome do filtro, quando o cadastro tem o `sistema`
+    b.sistema = "SICOOB-97".into();
+    assert!(importar(&c, "a", &p, Some(&b)).is_ok());
+    // outro banco (o 95.678-9 da matriz) não aceita
+    b.sistema = String::new();
+    b.conta_ofx = "95.678-9".into();
+    assert!(importar(&c, "a", &p, Some(&b))
+        .unwrap_err()
+        .0
+        .contains("nenhum título baixado"));
+    // total que não bate: recusa
+    let p = pagamentos_scom(&linhas, 100.0);
+    assert!(importar(&c, "a", &p, None)
+        .unwrap_err()
+        .0
+        .contains("não bate com o TOTAL"));
+}
+
+/// Banco sem `sistema` (Sicoob 97.345-7 da Cd): o relatório tem de ter o número da conta. O "Pago em caixa" do SCOM
+/// ("TESOURARI", sem número) era pego antes do relatório do banco e a conciliação mostrava outra coisa (15/12/2026).
+#[test]
+fn banco_sem_sistema_so_aceita_relatorio_com_o_numero_da_conta() {
+    let linhas = [(
+        "31301 - AMEV ALFA LTDA",
+        "BOLETO",
+        1,
+        "013005/001/2",
+        862.89,
+        0.0,
+        false,
+    )];
+    let mut caixa = pagamentos_scom(&linhas, 862.89);
+    caixa[2] = vec![t(
+        "[ 000010 - TESOURARI ] [ 000001 - CD PRODUT ] [ Dt. Pagto. Ini: 01/10/2026 ]",
+    )];
+    let c = cfg();
+    let mut b = banco(false);
+    b.sistema = String::new();
+    b.conta_ofx = "97.345-7".into();
+    assert!(importar(&c, "a", &caixa, Some(&b))
+        .unwrap_err()
+        .0
+        .contains("nenhum título baixado"));
+    assert!(importar(&c, "a", &pagamentos_scom(&linhas, 862.89), Some(&b)).is_ok());
+    // na busca do arquivo: pelo número da conta (inteiro ou o começo), ou pelo `sistema` quando tem
+    let nomes = |v: &[&str]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+    assert!(!do_banco(&b, "", &nomes(&["TESOURARI"])));
+    assert!(do_banco(&b, "", &nomes(&["SICOOB-97"])));
+    assert!(do_banco(&b, "", &nomes(&["BANCO SICOOB CONTA 973457"])));
+    assert!(!do_banco(
+        &b,
+        "",
+        &nomes(&["BANCO SICOOB AG-3059 CONTA 95.678-9 LJ 01"])
+    ));
+    b.sistema = "SICOOB-97".into();
+    assert!(do_banco(&b, "SICOOB-97", &nomes(&["SICOOB-97"])));
+    assert!(!do_banco(&b, "SICOOB-97", &nomes(&["TESOURARI"])));
+}
+
+/// O relatório real do SCOM com o cadastro de verdade (os dois ficam fora do repo):
+/// `CENTRAL_DADOS=pasta SCOM_EMPRESA=id SCOM_BANCO=id SCOM_REAL=arquivo.xls cargo test -p automacoes --lib scom_real -- --nocapture`.
+#[test]
+fn scom_real() {
+    let Ok(arq) = std::env::var("SCOM_REAL") else {
+        return;
+    };
+    let var = |n: &str| std::env::var(n).unwrap_or_else(|_| panic!("falta a variável {n}"));
+    let base = Path::new(&var("CENTRAL_DADOS")).join("Importação de Extrato");
+    let c = empresa_do_cadastro(&base, &var("SCOM_EMPRESA")).unwrap();
+    let banco = var("SCOM_BANCO");
+    let b = c.bancos.iter().find(|b| b.id == banco).unwrap();
+    let i = importar_arquivo(&c, &arq, Some(b)).unwrap();
+    let r = processar(&c, b, &i, None, &HashSet::new(), "10/2026");
+    let falta: Vec<&Lanc> = r.lancs.iter().filter(|l| l.situacao != OK).collect();
+    eprintln!(
+        "{} linhas, {} / {:?} / filial {} / {} sem conta ({})",
+        i.linhas.len(),
+        dinheiro(i.debitos),
+        i.avisos,
+        b.filial,
+        falta.len(),
+        dinheiro(falta.iter().map(|l| l.valor().abs()).sum())
+    );
+    for l in &falta {
+        eprintln!("  {} {} {}", l.situacao, l.nome, l.debito);
+    }
+}
+
+#[test]
+fn dia_do_extrato_que_zera_nao_some_sem_o_sistema() {
+    // Stone da filial, 05/10/2026: dois recebíveis e o Pix do total no mesmo dia (soma zero) e nada no sistema
+    let c = cfg();
+    let o = ofx(&[
+        (5, 67.56, "RECEBIVEL", "a"),
+        (5, 97.51, "RECEBIVEL", "b"),
+        (5, -165.07, "PIX CR", "c"),
+        (6, 10.0, "RECEBIVEL", "d"),
+    ]);
+    let r = processar(
+        &c,
+        &banco(false),
+        &Importado::default(),
+        Some(&o),
+        &HashSet::new(),
+        "09/2026",
+    );
+    assert_eq!(r.lancs.len(), 4);
+    assert!(r.lancs.iter().all(|l| l.conc == Conc::DoOfx));
+}
+
+// ---------------------------------------------------------------- Sisplan
+
+/// Uma página do relatório do Sisplan: a conta, os saldos e as linhas (dia, documento, classe em uma ou duas
+/// linhas, observação, crédito, débito, saldo).
+type LinhaSisplan<'a> = (
+    u32,
+    &'a str,
+    &'a [&'a str],
+    &'a str,
+    &'a str,
+    &'a str,
+    &'a str,
+);
+
+fn pagina_sisplan(
+    conta: &str,
+    inicial: &str,
+    fim: &str,
+    linhas: &[LinhaSisplan],
+) -> Vec<sisplan::Pedaco> {
+    let mut v = Vec::new();
+    let mut por = |topo: f64, x0: f64, x1: f64, t: &str| {
+        v.push(sisplan::Pedaco {
+            topo,
+            x0,
+            x1,
+            texto: t.into(),
+        })
+    };
+    por(48.6, 780.0, 822.0, "03/11/2026");
+    por(
+        76.1,
+        249.0,
+        590.0,
+        "Relatório de Extrato do Conta Corrente Agrupado por conta",
+    );
+    por(120.0, 18.5, 50.2, "Conta:");
+    por(120.0, 87.0, 300.0, conta);
+    por(120.0, 778.2, 822.6, inicial);
+    por(120.0, 682.2, 743.8, "Saldo Inicial:");
+    por(137.0, 18.5, 56.0, "Dt. Cont.");
+    por(137.0, 72.8, 122.2, "Documento");
+    por(137.0, 144.8, 217.3, "Classe Gerencial");
+    por(137.0, 315.1, 371.6, "Observações");
+    por(137.0, 798.1, 822.6, "Saldo");
+    por(137.0, 712.0, 739.9, "Débito");
+    por(137.0, 640.7, 672.1, "Crédito");
+    let mut y = 151.0;
+    for (dia, doc, classe, obs, c, d, s) in linhas {
+        por(y, 632.1, 672.1, c);
+        por(y, 722.5, 740.0, d);
+        por(y, 782.6, 822.6, s);
+        por(y, 18.5, 63.5, &format!("{dia:02}/07/2026"));
+        for (i, t) in classe.iter().enumerate() {
+            por(y + 10.5 * i as f64, 144.8, 300.0, t);
+        }
+        if !obs.is_empty() {
+            por(y, 315.1, 315.1 + 5.3 * obs.len() as f64, obs);
+        }
+        por(y, 72.8, 102.8, doc);
+        y += 26.0;
+    }
+    por(y, 682.0, 740.0, "Saldo Final:");
+    por(y, 782.6, 822.6, fim);
+    v
+}
+
+const TRANSF: &[&str] = &["TRANSF ENTRE CONTAS MESMA", "EMPRESA"];
+
+fn sisplan_do_itau(fim: &str) -> Vec<sisplan::Pedaco> {
+    pagina_sisplan(
+        "12345-6 - ITAU - EMPRESA MODELO",
+        "1.000,00",
+        fim,
+        &[
+            (
+                1,
+                "300001",
+                TRANSF,
+                "RECEBIMENTO CARTAO CIELO",
+                "500,00",
+                "0,00",
+                "1.500,00",
+            ),
+            (
+                2,
+                "000045",
+                &["OUTRAS EMBALAGENS"],
+                "MODELO SISTEMAS DE ARMAZENAGEM, COMERCIO DE EQUIPAMENTOS PARA LOGISTICA E SERVICO",
+                "0,00",
+                "100,00",
+                "1.400,00",
+            ),
+            (
+                2,
+                "200001-01",
+                &["PRODUTO PARA REVENDA"],
+                "FORNECEDOR MODELO LTDA - AP NR:000123",
+                "0,00",
+                "1.500,00",
+                "-100,00",
+            ),
+            (
+                2,
+                "200001-01",
+                &["PRODUTO PARA REVENDA"],
+                "FORNECEDOR MODELO LTDA - AP NR:000123",
+                "0,00",
+                "1.500,00",
+                "-1.600,00",
+            ),
+            (
+                3,
+                "1001C-1/2",
+                &["VENDA NACIONAL"],
+                "",
+                "300,00",
+                "0,00",
+                "-1.300,00",
+            ),
+        ],
+    )
+}
+
+fn cfg_sisplan() -> Config {
+    let mut c = cfg();
+    let regra = |h: &str, n: &str, c: &str| Regra {
+        historico: h.into(),
+        nome: n.into(),
+        conta: c.into(),
+        prefixo: String::new(),
+    };
+    c.plano = None;
+    c.contas = vec![
+        regra(
+            "TRANSF ENTRE CONTAS MESMA",
+            "RECEBIMENTO CARTAO CIELO",
+            "2001",
+        ),
+        regra("PRODUTO PARA REVENDA", "FORNECEDOR MODELO LTDA", "3001"),
+        regra("VENDA NACIONAL", "*", "4001"),
+    ];
+    c
+}
+
+#[test]
+fn sisplan_le_o_relatorio_e_monta_o_historico() {
+    let i = sisplan::ler_pedacos("a.pdf", &[sisplan_do_itau("-1.300,00")])
+        .unwrap()
+        .unwrap();
+    assert_eq!(i.banco, "12345-6 - ITAU - EMPRESA MODELO");
+    assert_eq!((i.saldo_inicial, i.saldo_final), (1000.0, -1300.0));
+    assert_eq!((i.creditos, i.debitos, i.linhas.len()), (800.0, 3100.0, 5));
+    // a classe fica só com a primeira linha, e a observação comprida (que passa por cima dos valores), inteira
+    assert_eq!(i.linhas[0].historico, "TRANSF ENTRE CONTAS MESMA");
+    assert!(i.linhas[1].obs.ends_with("PARA LOGISTICA E SERVICO"));
+    assert_eq!(i.linhas[2].chave_nome, "FORNECEDOR MODELO LTDA");
+    // o mesmo documento, dia e valor duas vezes: cada um com o seu número (a decisão "não lançar" é por ele)
+    assert_ne!(i.linhas[2].interno, i.linhas[3].interno);
+
+    let (c, b) = (cfg_sisplan(), banco(false));
+    let r = processar(&c, &b, &i, None, &HashSet::new(), "07/2026");
+    assert_eq!(
+        r.lancs[2].texto,
+        "PGTO FORNECEDOR MODELO LTDA - AP NR:000123 PRODUTO PARA REVENDA"
+    );
+    assert_eq!(r.lancs[4].texto, "RCTO VENDA NACIONAL");
+    assert_eq!(r.lancs[1].situacao, FALTA_CONTA);
+    assert_eq!(
+        (
+            r.lancs[0].debito_conta.as_str(),
+            r.lancs[0].credito_conta.as_str()
+        ),
+        ("11", "2001")
+    );
+}
+
+#[test]
+fn sisplan_recusa_saldo_que_nao_fecha_e_outro_pdf() {
+    let e = sisplan::ler_pedacos("a.pdf", &[sisplan_do_itau("999,00")])
+        .unwrap()
+        .unwrap_err();
+    assert!(e.0.contains("o saldo não fecha"), "{}", e.0);
+    let mut p = sisplan_do_itau("-1.300,00");
+    let i = p.iter().position(|x| x.texto == "1.400,00").unwrap();
+    p[i].texto = "1.400,01".into();
+    let e = sisplan::ler_pedacos("a.pdf", &[p]).unwrap().unwrap_err();
+    assert!(e.0.contains("na linha de 02/07/2026"), "{}", e.0);
+    p = sisplan_do_itau("-1.300,00");
+    p.retain(|x| !x.texto.starts_with("Relatório"));
+    assert!(sisplan::ler_pedacos("a.pdf", &[p]).is_none());
+}
+
+#[test]
+fn sisplan_transferencia_do_cartao_sai_so_no_txt_do_banco() {
+    // o relatório do cartão traz a mesma transferência que o do banco: a contrapartida é o próprio cartão
+    let i = sisplan::ler_pedacos(
+        "a.pdf",
+        &[pagina_sisplan(
+            "00001 - CONTA CARTAO CIELO LOJA - EMPRESA MODELO",
+            "500,00",
+            "200,00",
+            &[
+                (
+                    1,
+                    "1002C-1/2",
+                    &["VENDA NACIONAL"],
+                    "",
+                    "200,00",
+                    "0,00",
+                    "700,00",
+                ),
+                (
+                    1,
+                    "300001",
+                    TRANSF,
+                    "RECEBIMENTO CARTAO CIELO",
+                    "0,00",
+                    "500,00",
+                    "200,00",
+                ),
+            ],
+        )],
+    )
+    .unwrap()
+    .unwrap();
+    let mut b = banco(false);
+    b.contabil = "2001".into();
+    let r = processar(&cfg_sisplan(), &b, &i, None, &HashSet::new(), "07/2026");
+    assert_eq!(r.lancs[0].situacao, OK);
+    assert_eq!(r.lancs[1].situacao, JA_LANCADO);
+    assert!(!r.lancs[1].pendente() && !r.lancs[1].no_txt());
+}
+
+#[test]
+fn conta_so_do_banco_vale_antes_da_conta_da_empresa() {
+    let mut c = cfg_sisplan();
+    let i = sisplan::ler_pedacos("a.pdf", &[sisplan_do_itau("-1.300,00")])
+        .unwrap()
+        .unwrap();
+    let mut b = banco(false);
+    b.contas = vec![Regra {
+        historico: "VENDA NACIONAL".into(),
+        nome: "*".into(),
+        conta: "9999".into(),
+        prefixo: String::new(),
+    }];
+    c.bancos = vec![b.clone()];
+    let conta = |b: &Banco| {
+        let r = processar(&c, b, &i, None, &HashSet::new(), "07/2026");
+        r.lancs[4].conta.clone()
+    };
+    assert_eq!(conta(&b), "9999");
+    assert_eq!(conta(&banco(false)), "4001");
+}

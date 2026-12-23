@@ -1,0 +1,43 @@
+MUNICÍPIO DE FEIRA DE SANTANA
+Secretaria Municipal da Fazenda
+Departarmento de Administração Tributária - Endereço: Rua Barão de Cotegipe, nº 764
+- Centro - CEP 44.001-550 - Feira de Santana/BA - Telefone: (75) 3000-0000
+NOTA FISCAL DE SERVIÇOS ELETRÔNICA - NFS-e
+Emissão (Horário de Brasília) Período de Competência Município de Prestação do Serviço
+06/07/2026 10:55:19 07/2026 Feira de Santana - BA
+Reg. Especial Tributação Exigibilidade do ISS
+Nenhum Exigível em Feira de Santana
+PRESTADOR DE SERVIÇOS
+Razão Social
+F J S DE FARIAS LTDA
+Nome Fantasia Email
+FARIAS REPRESENTACOES dinastiacontabilidadefsa@example.com
+CPF/CNPJ Inscrição Municipal Inscrição Estadual Simples Nacional Incentivador Cultural Fone/Fax
+40.222.999/0001-38 700000 Não Não (75) 90000-0041
+Endereço
+RUA MARIO RIBEIRO DANTAS, 7, Tomba - CEP: 44092-000 - Feira de Santana - BA
+TOMADOR DE SERVIÇOS
+Nome/Razão Social
+tecmobil do brasil ind e comercio de moveis ltda
+CPF/CNPJ Inscrição Municipal Inscrição Estadual Fone/Fax E-mail
+60.111.222/0001-03 709.000.000.118 (17) 3000-0075 cobranca@gabardinemoveis.com.br
+Endereço
+rua honorato terra carvalho, 1-000 - centro - CEP: 15990-000 - Floresta Grande - SP
+SERVIÇO PRESTADO
+1009 - Representação de qualquer natureza, inclusive comercial. CNAE: 4619200.
+DESCRIÇÃO DOS SERVIÇOS
+COMISSÃO DO MES DE JUNHO
+VALOR 182,33
+RETENÇÕES FEDERAIS
+PIS (R$) COFINS (R$) INSS (R$) IR (R$) CSLL (R$) Outras Retenções (R$)
+0,00 0,00 0,00 2,73 0,00 0,00
+VALORES
+Deduções (R$) Desc. Cond. (R$) Desc. Incond. (R$) Base de Cálculo ISS (R$) Alíquota ISS (%)
+0,00 0,00 0,00 182,33 2,00
+Valor dos Serviços (R$) ISS (R$) ISS Retido (R$) Valor Líquido (R$) Valor Total da Nota (R$)
+182,33 3,65 ***** 179,60 182,33
+OUTRAS INFORMAÇÕES
+Trib. aprox. R$ 24,52 Federal e R$ 5,47 Municipal. Fonte: IBPT [92589A]
+Chave de Acesso da NFS-e Nacional: 29108001240222999000138202600000001526070397057796
+Visualizado em: 08/07/2026 15:50:47 | Para validação desta NFSe acesse: http://feiradesantanaba.webiss.com.br/externo/nfse/validar
+Esta NFS-e é autodeclaratória. Esta NFS-e foi emitida com respaldo no Decreto nº 8.471 de 20 de dezembro de 2011.

@@ -1,0 +1,22 @@
+{
+ "Tecmobil": {
+  "07/2026": {
+   "recolher": 0.0,
+   "saldo_credor": 2999.75,
+   "lancamentos": 6,
+   "estabelecimentos": {
+    "MATRIZ": {
+     "debitos": 20000.5,
+     "creditos": 15000.25,
+     "estorno_cred": 0.0,
+     "compensado": 20000.5,
+     "recolher": 0.0,
+     "saldo_transp": 2999.75,
+     "arquivo": "EFD ICMS 07-2026.pdf"
+    }
+   },
+   "txt": "clientes/teb/2026/07-2026\\IMPORTAÇÃO\\212 - EFD ICMS - 202607.txt",
+   "gerado_em": "26/10/2026 10:00"
+  }
+ }
+}

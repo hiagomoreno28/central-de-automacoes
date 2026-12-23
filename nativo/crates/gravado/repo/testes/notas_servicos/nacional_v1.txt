@@ -1,0 +1,59 @@
+MUNICIPIODEFLORESTAGRANDE
+DANFSev1.0 (17)3000-0050
+DocumentoAuxiliardaNFS-e tributacao@florestagrande.sp.gov.br
+ChavedeAcessodaNFS-e
+35999072211222777000117000000000013226065383926442
+NúmerodaNFS-e CompetênciadaNFS-e DataeHoradaemissãodaNFS-e
+132 26/06/2026 26/06/202615:30:51
+NúmerodaDPS SériedaDPS DataeHoradaemissãodaDPS
+85 70000 26/06/202615:30:51 AautenticidadedestaNFS-epodeserverificada
+pelaleituradestecódigoQRoupelaconsultada
+chavedeacessonoportalnacionaldaNFS-e
+EMITENTEDANFS-e CNPJ/CPF/NIF InscriçãoMunicipal Telefone
+PrestadordoServiço 11.222.777/0001-17 2333 (17)3000-0076
+Nome/NomeEmpresarial E-mail
+KREMERSERVICOSDEMANUTENCAOLTDA MANUTENCAOMODELO@EXAMPLE.COM
+Endereço Município CEP
+RUAMANOELDEPAIVALEMOS,100,DIST.IND.PREF.JOSE FlorestaGrande-SP 15991-100
+FLORIANODASILVA
+SimplesNacionalnaDatadeCompetência RegimedeApuraçãoTributáriapeloSN
+Optante-MicroempresaouEmpresadePequenoPorte(ME/EPP) RegimedeapuraçãodostributosfederaisemunicipalpeloSimplesNacional
+TOMADORDOSERVIÇO CNPJ/CPF/NIF InscriçãoMunicipal Telefone
+60.111.222/0001-03 - (17)3000-0000
+Nome/NomeEmpresarial E-mail
+TECMOBILDOBRASILINDUSTRIAECOMERCIODEMOVEISLTDA-EM compras1.tecmobil@tecmobil.com.br
+RECUPERACAOJUDICIAL
+Endereço Município CEP
+AVMANOELDEOLIVEIRA,1000,DISTRITOINDUSTRIALPREFEITO FlorestaGrande-SP 15991-110
+JOSEFLORIANODASILV
+INTERMEDIÁRIODOSERVIÇONÃOIDENTIFICADONANFS-e
+SERVIÇOPRESTADO
+CódigodeTributaçãoNacional CódigodeTributaçãoMunicipal LocaldaPrestação PaísdaPrestação
+14.01.01-Lubrificação,limpeza, - FlorestaGrande-SP -
+lustração,revisão,cargaerecarg...
+DescriçãodoServiço
+Serviçodemanutençãoemmáquinasindustriais
+TRIBUTAÇÃOMUNICIPAL
+TributaçãodoISSQN PaísResultadodaPrestaçãodoServiço MunicípiodeIncidênciadoISSQN RegimeEspecialdeTributação
+OperaçãoTributável - FlorestaGrande-SP Nenhum
+TipodeImunidade SuspensãodaExigibilidadedoISSQN NúmeroProcessoSuspensão BenefícioMunicipal
+- Não - -
+ValordoServiço DescontoIncondicionado TotalDeduções/Reduções CálculodoBM
+R$626,00 - - -
+BCISSQN AlíquotaAplicada RetençãodoISSQN ISSQNApurado
+- - NãoRetido -
+TRIBUTAÇÃOFEDERAL
+IRRF ContribuiçãoPrevidenciária-Retida ContribuiçõesSociais-Retidas DescriçãoContrib.Sociais-Retidas
+- - - 0-PIS/COFINS/CSLLNãoRetidos
+PIS-DébitoApuraçãoPrópria COFINS-DébitoApuraçãoPrópria
+- -
+VALORTOTALDANFS-E
+ValordoServiço DescontoCondicionado DescontoIncondicionado ISSQNRetido
+R$626,00 - - -
+TotaldasRetençõesFederais PIS/COFINS-DébitoApur.Própria ValorLíquidodaNFS-e
+- - R$626,00
+TOTAISAPROXIMADOSDOSTRIBUTOS
+Federais Estaduais Municipais
+- - -
+INFORMAÇÕESCOMPLEMENTARES
+NBS:120029000

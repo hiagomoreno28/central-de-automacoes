@@ -1,0 +1,8 @@
+{
+ "inventarios": [
+  {"id": "loja", "nome": "Loja", "estabelecimento": "loja", "lancamentos": [{"id": "final", "historico": "FINAL {inventario} {competencia}"}]},
+  {"id": "extra", "nome": "Extra", "estabelecimento": "nenhum", "filial": "", "lancamentos": [{"id": "inicial", "debito": "{estoque_inicial_extra}"}], "desligar": ["final"]},
+  {"id": "ipi", "nome": "Só com IPI", "quando": ["ipi", "rj"]},
+  {"id": "nunca", "nome": "Nunca", "quando": "industria"}
+ ]
+}

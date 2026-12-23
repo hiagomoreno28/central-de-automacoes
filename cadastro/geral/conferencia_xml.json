@@ -1,0 +1,81 @@
+{
+ "_obs": "Conferência dos XMLs de NF-e e NFC-e com a escrituração do Domínio (só na Central nativa). Os XMLs são os .xml e .zip da pasta do mês (AAAA\\MM-AAAA e subpastas) ou da pasta escolhida na tela; entrada ou saída sai do CNPJ dos estabelecimentos da empresa. 'relatorio': padrões do nome do relatório de notas do Domínio na pasta do mês (Excel, CSV ou PDF); todos os que casarem entram (entradas e saídas podem vir em arquivos separados). Entrada ou saída de cada relatório: pelo título ou pelo nome do arquivo. 'colunas': no Excel e no CSV, os nomes possíveis do título de cada coluna (sem diferenciar acento e maiúsculas), procurados nesta ordem; precisa achar pelo menos o número (ou a chave) e o valor. 'modelos_pdf': no PDF, regex de uma linha de nota com grupos de nome (numero e valor obrigatórios; serie, especie, data, cnpj, nome, chave, situacao), tentados na ordem; {V} = valor com vírgula. Linha com a chave de acesso impressa vale sempre. O modelo 'livro' é um palpite: conferir com o relatório real. 'tolerancia': diferença de valor aceita. 'dias_fim_mes': entrada não escriturada emitida nestes últimos dias do mês vira só atenção (pode entrar no mês seguinte). 'especies': a coluna Espécie do Domínio às vezes traz o código numérico; código -> modelo (55 = NF-e, 65 = NFC-e, 0 = de fora). Visto na C D F (06/12/2026): 36 = NF-e (CFOP de mercadoria), 39 = NFS-e (CFOP 1933/2933). Falta o código da NFC-e. Sem código na tabela, vale o texto (NF-e, NFC-e, 55, 65).",
+ "relatorio": [
+  "*ENTRADA*",
+  "*SAIDA*"
+ ],
+ "colunas": {
+  "chave": [
+   "Chave de acesso",
+   "Chave NF-e",
+   "Chave"
+  ],
+  "numero": [
+   "Número documento",
+   "Número nota",
+   "Nº documento",
+   "Nº nota",
+   "Número",
+   "Documento",
+   "Nota",
+   "Nº"
+  ],
+  "serie": [
+   "Série",
+   "Ser"
+  ],
+  "especie": [
+   "Espécie",
+   "Modelo",
+   "Esp"
+  ],
+  "data": [
+   "Data emissão",
+   "Emissão",
+   "Data documento",
+   "Data doc",
+   "Data entrada",
+   "Data saída",
+   "Data"
+  ],
+  "cnpj": [
+   "CNPJ/CPF",
+   "CPF/CNPJ",
+   "CNPJ",
+   "CPF",
+   "Inscrição"
+  ],
+  "nome": [
+   "Fornecedor",
+   "Cliente",
+   "Razão social",
+   "Nome",
+   "Participante"
+  ],
+  "valor": [
+   "Valor contábil",
+   "Vlr contábil",
+   "Valor total",
+   "Total nota",
+   "Valor documento",
+   "Valor",
+   "Total"
+  ],
+  "situacao": [
+   "Situação",
+   "Status"
+  ]
+ },
+ "especies": {
+  "36": 55,
+  "39": 0
+ },
+ "modelos_pdf": [
+  {
+   "nome": "livro",
+   "linha": "^(?:\\d+\\s+)?(?P<data>\\d\\d/\\d\\d/\\d{4})\\s+(?P<especie>[A-Za-z][A-Za-z\\-]{0,5})\\s+(?:(?P<serie>\\d{1,3})\\s+)?(?P<numero>\\d{1,9})\\s+.*?(?P<valor>{V})(?:\\s|$)"
+  }
+ ],
+ "tolerancia": 0.01,
+ "dias_fim_mes": 3
+}

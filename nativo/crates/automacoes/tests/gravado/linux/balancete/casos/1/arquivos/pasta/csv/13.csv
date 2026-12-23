@@ -1,0 +1,63 @@
+﻿Empresa;SEM PERIODO
+C.N.P.J.;12.345.678/0001-90
+Período;julho de 2026
+Balancete;sem_periodo.pdf
+Mês anterior;tecmobil_07.pdf
+
+Gravidade;Grupo;Conta;Classificação;Valor;Problema;O que conferir
+ERRO;Continuidade;900 ATIVO;1;-50,00;Saldo anterior 4.200,00D x saldo final do mês anterior 4.250,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;901 ATIVO CIRCULANTE;1.1;-50,00;Saldo anterior 4.200,00D x saldo final do mês anterior 4.250,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;902 GRUPO 1.1.01;1.1.01;150,00;Saldo anterior 200,00D x saldo final do mês anterior 50,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;903 GRUPO 1.1.01.01;1.1.01.01;-50,00;Saldo anterior 500,00D x saldo final do mês anterior 550,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;201 CAIXA;1.1.01.01.00001;-50,00;Saldo anterior 500,00D x saldo final do mês anterior 550,00D;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;904 GRUPO 1.1.01.02;1.1.01.02;200,00;Saldo anterior 300,00C x saldo final do mês anterior 500,00C;Lançamento retroativo depois do fechamento do mês anterior.
+ERRO;Continuidade;202 BANCO ITAU;1.1.01.02.00002;500,00;Conta tinha saldo 500,00C e sumiu do balancete;
+ERRO;Continuidade;907 GRUPO 1.1.05;1.1.05;4.200,00;Conta tinha saldo 4.200,00D e sumiu do balancete;
+ERRO;Continuidade;908 GRUPO 1.1.05.01;1.1.05.01;4.200,00;Conta tinha saldo 4.200,00D e sumiu do balancete;
+ERRO;Continuidade;204 ESTOQUE DE MATERIA-PRIMA;1.1.05.01.00001;4.200,00;Conta tinha saldo 4.200,00D e sumiu do balancete;
+ERRO;Continuidade;909 PASSIVO;2;3.450,00;Conta tinha saldo 3.450,00D e sumiu do balancete;
+ERRO;Continuidade;910 GRUPO 2.1;2.1;2.400,00;Conta tinha saldo 2.400,00C e sumiu do balancete;
+ERRO;Continuidade;911 GRUPO 2.1.03;2.1.03;2.400,00;Conta tinha saldo 2.400,00C e sumiu do balancete;
+ERRO;Continuidade;912 GRUPO 2.1.03.01;2.1.03.01;2.400,00;Conta tinha saldo 2.400,00C e sumiu do balancete;
+ERRO;Continuidade;205 FORNECEDORES DIVERSOS;2.1.03.01.00001;2.400,00;Conta tinha saldo 2.400,00C e sumiu do balancete;
+ERRO;Continuidade;913 GRUPO 2.2;2.2;800,00;Conta tinha saldo 800,00C e sumiu do balancete;
+ERRO;Continuidade;914 GRUPO 2.2.04;2.2.04;800,00;Conta tinha saldo 800,00C e sumiu do balancete;
+ERRO;Continuidade;915 GRUPO 2.2.04.01;2.2.04.01;800,00;Conta tinha saldo 800,00C e sumiu do balancete;
+ERRO;Continuidade;206 CREDOR RJ;2.2.04.01.00001;800,00;Conta tinha saldo 800,00C e sumiu do balancete;
+ERRO;Continuidade;916 GRUPO 2.3;2.3;6.650,00;Conta tinha saldo 6.650,00D e sumiu do balancete;
+ERRO;Continuidade;917 GRUPO 2.3.01;2.3.01;6.650,00;Conta tinha saldo 6.650,00D e sumiu do balancete;
+ERRO;Continuidade;918 GRUPO 2.3.01.01;2.3.01.01;6.650,00;Conta tinha saldo 6.650,00D e sumiu do balancete;
+ERRO;Continuidade;299 LUCROS ACUMULADOS;2.3.01.01.00001;6.650,00;Conta tinha saldo 6.650,00D e sumiu do balancete;
+ERRO;Continuidade;919 CUSTOS E DESPESAS;4;10.000,00;Conta tinha saldo 10.000,00C e sumiu do balancete;
+ERRO;Continuidade;920 GRUPO 4.1;4.1;10.000,00;Conta tinha saldo 10.000,00C e sumiu do balancete;
+ERRO;Continuidade;921 GRUPO 4.1.01;4.1.01;12.000,00;Conta tinha saldo 12.000,00C e sumiu do balancete;
+ERRO;Continuidade;922 GRUPO 4.1.01.01;4.1.01.01;12.000,00;Conta tinha saldo 12.000,00C e sumiu do balancete;
+ERRO;Continuidade;207 RECEITA DE VENDAS;4.1.01.01.00001;12.000,00;Conta tinha saldo 12.000,00C e sumiu do balancete;
+ERRO;Continuidade;923 GRUPO 4.1.03;4.1.03;2.000,00;Conta tinha saldo 2.000,00D e sumiu do balancete;
+ERRO;Continuidade;924 GRUPO 4.1.03.01;4.1.03.01;2.000,00;Conta tinha saldo 2.000,00D e sumiu do balancete;
+ERRO;Continuidade;208 ICMS SOBRE VENDAS;4.1.03.01.00001;2.000,00;Conta tinha saldo 2.000,00D e sumiu do balancete;
+ERRO;Continuidade;925 OUTRAS;5;2.300,00;Conta tinha saldo 2.300,00D e sumiu do balancete;
+ERRO;Continuidade;926 GRUPO 5.3;5.3;200,00;Conta tinha saldo 200,00C e sumiu do balancete;
+ERRO;Continuidade;927 GRUPO 5.3.01;5.3.01;200,00;Conta tinha saldo 200,00C e sumiu do balancete;
+ERRO;Continuidade;928 GRUPO 5.3.01.01;5.3.01.01;200,00;Conta tinha saldo 200,00C e sumiu do balancete;
+ERRO;Continuidade;209 ESTOQUE INICIAL MP;5.3.01.01.00003;800,00;Conta tinha saldo 800,00D e sumiu do balancete;
+ERRO;Continuidade;210 ESTOQUE FINAL MP;5.3.01.01.00018;1.000,00;Conta tinha saldo 1.000,00C e sumiu do balancete;
+ERRO;Continuidade;929 GRUPO 5.7;5.7;2.500,00;Conta tinha saldo 2.500,00D e sumiu do balancete;
+ERRO;Continuidade;930 GRUPO 5.7.01;5.7.01;2.500,00;Conta tinha saldo 2.500,00D e sumiu do balancete;
+ERRO;Continuidade;931 GRUPO 5.7.01.01;5.7.01.01;2.500,00;Conta tinha saldo 2.500,00D e sumiu do balancete;
+ERRO;Continuidade;211 DESPESAS GERAIS;5.7.01.01.00001;2.800,00;Conta tinha saldo 2.800,00D e sumiu do balancete;
+ERRO;Continuidade;212 DESPESA CREDORA;5.7.01.01.00002;300,00;Conta tinha saldo 300,00C e sumiu do balancete;
+ERRO;Leitura;;;50,00;Total de débitos (1.100,00) diferente do total de créditos (1.050,00);Lançamento sem contrapartida ou linha do PDF não lida.
+ERRO;Leitura;;;4.200,00;Saldos devedores e credores não fecham (saldo anterior);
+ERRO;Leitura;;;4.250,00;Saldos devedores e credores não fecham (saldo atual);
+ERRO;Leitura;901 ATIVO CIRCULANTE;1.1;1.000,00;Soma das contas filhas (debito) não bate com a sintética: 100,00;Linha do PDF não lida ou conta sem classificação – use 'Ver texto'.
+ERRO;Leitura;901 ATIVO CIRCULANTE;1.1;800,00;Soma das contas filhas (credito) não bate com a sintética: 250,00;Linha do PDF não lida ou conta sem classificação – use 'Ver texto'.
+ATENÇÃO;;904 GRUPO 1.1.01.02;1.1.01.02;500,00;Natureza invertida: 500,00C (esperado D);Conferir o razão da conta.
+INFO;Cruzamentos;;;;Estoque final x estoque do ativo: não configurado (falta a conta de estoque_ativo, estoque_final);Preencher o contas.json da empresa no cadastro.
+INFO;Cruzamentos;;;;Estoque inicial x estoque anterior: não configurado (falta a conta de estoque_ativo, estoque_inicial);Preencher o contas.json da empresa no cadastro.
+INFO;Cruzamentos;;;;ICMS s/ venda x ICMS a recolher: não configurado (falta a conta de icms_recolher, icms_sobre_vendas);Preencher o contas.json da empresa no cadastro.
+INFO;Cruzamentos;;;;ICMS s/ compra x ICMS a recuperar: não configurado (falta a conta de icms_recuperar, icms_sobre_compras);Preencher o contas.json da empresa no cadastro.
+INFO;Cruzamentos;;;;PIS s/ venda x PIS a recolher: não configurado (falta a conta de pis_recolher, pis_sobre_vendas);Preencher o contas.json da empresa no cadastro.
+INFO;Cruzamentos;;;;COFINS s/ venda x COFINS a recolher: não configurado (falta a conta de cofins_recolher, cofins_sobre_vendas);Preencher o contas.json da empresa no cadastro.
+INFO;Cruzamentos;;;;Depreciação x depreciação acumulada: não configurado (falta a conta de depreciacao, depreciacao_acumulada);Preencher o contas.json da empresa no cadastro.
+INFO;Cruzamentos;;;;Pró-labore x pró-labore a pagar: não configurado (falta a conta de prolabore, prolabore_pagar);Preencher o contas.json da empresa no cadastro.

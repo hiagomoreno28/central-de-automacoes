@@ -1,0 +1,19 @@
+﻿Arquivo;Situação;Modelo;Prestador;CNPJ prestador;Número;Emissão;Valor serviço;ISS;ISS retido;Retenções federais;Valor Domínio;Observação
+campinas.pdf;NÃO LANÇADA;NFS-e Campinas;BELVAR ASSESSORIA EMPRESARIAL LTDA.;54.222.888/0001-36;44206;;2.870,00;143,50;Não;43,05;;fornecedor não está na relação do Domínio
+feira_de_santana.pdf;NÃO LANÇADA;NFS-e Feira de Santana (WebISS);F J S DE FARIAS LTDA;40.222.999/0001-38;2026000000015;06/07/2026;182,33;3,65;Não;2,73;;fornecedor não está na relação do Domínio
+ginfes.pdf;NÃO LANÇADA;NFS-e Ginfes (Votuporanga, Rio Preto);FLAMA SERVICOS DIGITAIS LTDA;53.222.555/0001-44;400784;05/06/2026;12,90;0,26;Não;0,00;;fornecedor não está na relação do Domínio
+nacional_v1.pdf;NÃO LANÇADA;DANFSe nacional v1.0;KREMERSERVICOSDEMANUTENCAOLTDA;11.222.777/0001-17;132;26/06/2026;626,00;;Não;0,00;;fornecedor não está na relação do Domínio
+Nacional_v2 copia.pdf;NÃO LANÇADA;DANFSe nacional v2.0;GNVIRTUALSITESESISTEMASWEBSOCIEDADEUNIPESSOALLTDA;07.222.444/0001-10;311;24/08/2026;808,40;;Não;0,00;;fornecedor não está na relação do Domínio
+nacional_v2_espacado.pdf;NÃO LANÇADA;DANFSe nacional v2.0;HB INSTALACAO, SEGURANCA E MONITORAMENTO LTDA;14.222.666/0001-07;312;18/08/2026;427,00;10,25;Sim;0,00;;fornecedor não está na relação do Domínio
+rio_preto.pdf;NÃO LANÇADA;NFS-e São José do Rio Preto;UNIVID SAO JOSE DO RIO PRETO COOPERATIVA DE TRABALHO MEDICO;45.333.111/0001-58;1326128;02/08/2026;18.770,36;;Não;0,00;;fornecedor não está na relação do Domínio
+sao_paulo.pdf;NÃO LANÇADA;NFS-e São Paulo;LUV ENERGY GESTAO EMPRESARIAL LTDA;35.222.111/0001-27;5953;03/08/2026;4.393,04;219,65;Não;270,17;;fornecedor não está na relação do Domínio
+votuporanga.pdf;NÃO LANÇADA;NFS-e Votuporanga (SBSG);Melro & Melro Ltda;04.222.333/0001-16;3356;10/07/2026;6.454,10;129,08;Sim;0,00;;fornecedor não está na relação do Domínio
+DIADEMAS 691.pdf;NÃO CONFERIDA;;;;;;;;;;;PDF sem texto (imagem escaneada): conferir manualmente
+foto 1892.jpeg;NÃO CONFERIDA;;;;;;;;;;;arquivo .jpeg: não é PDF, conferir manualmente
+LEIAME;NÃO CONFERIDA;;;;;;;;;;;arquivo sem extensão: não é PDF, conferir manualmente
+nota.XML;NÃO CONFERIDA;;;;;;;;;;;arquivo .xml: não é PDF, conferir manualmente
+sem modelo.pdf;NÃO CONFERIDA;Genérico;;;42;05/08/2026;150,00;;Não;0,00;;"estrutura sem modelo próprio: lida pelo modelo genérico, confira os valores; CNPJ do prestador não encontrado"
+so tomador.pdf;NÃO CONFERIDA;Genérico;;;;;;;Não;0,00;;"estrutura sem modelo próprio: lida pelo modelo genérico, confira os valores; valor do serviço não encontrado; CNPJ do prestador não encontrado; número da nota não encontrado"
+nacional_v2.pdf;DUPLICADA;DANFSe nacional v2.0;GNVIRTUALSITESESISTEMASWEBSOCIEDADEUNIPESSOALLTDA;07.222.444/0001-10;311;24/08/2026;808,40;;Não;0,00;;mesma nota de Nacional_v2 copia.pdf
+mtr.pdf;IGNORADO;;;;;;;;;;;MTR (não é nota)
+perrone 77.pdf;IGNORADO;;;;;;;;;;;nota de outro tomador (11.222.333/0001-81)

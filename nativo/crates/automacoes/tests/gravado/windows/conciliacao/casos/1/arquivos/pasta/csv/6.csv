@@ -1,0 +1,31 @@
+﻿OFX;sicoob.xlsx
+Razão;razao.xlsx;11012 - BANCO SICOOB 95.678-9
+
+Data;Saldo extrato;Saldo razão;Diferença;Mov. extrato;Mov. razão;Divergência nova;Saldo do banco mudou sem lançamento
+Saldo anterior;5.000,00;5.000,00;0,00;0,00;0,00;;
+01/09/2026;6.964,10;6.964,10;0,00;1.964,10;1.964,10;;
+02/09/2026;5.264,10;5.464,10;200,00;-1.500,00;-1.500,00;200,00;-200,00
+03/09/2026;6.064,10;4.464,10;-1.600,00;800,00;-1.000,00;-1.800,00;
+04/09/2026;6.064,10;4.464,20;-1.599,90;0,00;0,10;0,10;
+05/09/2026;6.064,10;4.344,20;-1.719,90;0,00;-120,00;-120,00;
+06/09/2026;6.064,10;3.144,20;-2.919,90;0,00;-1.200,00;-1.200,00;
+08/09/2026;6.064,10;3.444,20;-2.619,90;0,00;300,00;300,00;
+
+Lançamentos sem par nos dias com divergência nova
+Data;Lado;Valor;Doc.;Histórico;Mesmo valor do outro lado em;Histórico conhecido
+03/09/2026;Extrato;800,00;12.5;DEP.CHEQUE BLOQ;;cheque bloqueado: o razão e o saldo do banco contam na liberação (dia seguinte)
+03/09/2026;Razão;-300,00;7;PAGTO FULANO LTDA NF 77;;
+03/09/2026;Razão;-500,00;7;PAGTO FULANO LTDA NF 78;;
+03/09/2026;Razão;-200,00;7;PAGTO FULANO LTDA NF 79;;
+04/09/2026;Razão;0,10;10;LANÇAMENTO FORA DE ORDEM;;
+05/09/2026;Razão;-120,00;8;AGUA;;
+06/09/2026;Razão;-400,00;9;PAGTO X NF 1;;
+06/09/2026;Razão;-200,00;9;PAGTO X NF 2;;
+06/09/2026;Razão;-100,00;9;PAGTO Y NF 3;;
+06/09/2026;Razão;-500,00;9;PAGTO Y NF 4;;
+08/09/2026;Razão;300,00;11;DEPOSITO;;
+
+Pagamentos de várias NFs juntas (um lançamento do extrato = soma de vários do razão)
+Data;Valor no extrato;Histórico do extrato;Valor no razão;Lote;Histórico do razão
+02/09/2026;-1.500,00;DÉB.TIT.COMPE | ARCOS S/A;-1.000,00;L-5;PAGTO ARCOS S/A NF 22347864
+02/09/2026;;;-500,00;L-5;PAGTO ARCOS S/A NF 22347863

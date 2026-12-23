@@ -1,0 +1,142 @@
+{
+ "_obs": "Códigos e classificações do balancete de 07/2026 (PDF do Domínio). Os da EFD Contribuições batem com os conferidos no ECD 2025 (384/385, 3050/3051, 1556/1552, 2829/2830).",
+ "pis_recuperar": {
+  "codigo": "384",
+  "classificacao": "1.1.04.19.00004"
+ },
+ "cofins_recuperar": {
+  "codigo": "9999",
+  "classificacao": "1.1.04.19.00005"
+ },
+ "pis_sobre_compras": {
+  "codigo": "3050",
+  "classificacao": "5.3.01.01.00012"
+ },
+ "cofins_sobre_compras": "",
+ "pis_sobre_vendas": {
+  "codigo": "2829",
+  "classificacao": "4.1.03.05.00004"
+ },
+ "cofins_sobre_vendas": {
+  "codigo": "2830",
+  "classificacao": "4.1.03.05.00005"
+ },
+ "pis_recolher": {
+  "codigo": "1556",
+  "classificacao": "2.1.05.01.00021"
+ },
+ "cofins_recolher": {
+  "codigo": "1552",
+  "classificacao": "2.1.05.01.00001"
+ },
+ "icms_recuperar": {
+  "codigo": "382",
+  "classificacao": "1.1.04.19.00002"
+ },
+ "icms_sobre_compras": {
+  "codigo": "3097",
+  "classificacao": "5.3.01.01.00010"
+ },
+ "icms_sobre_vendas": {
+  "codigo": "2827",
+  "classificacao": "4.1.03.05.00002"
+ },
+ "icms_recolher": {
+  "codigo": "1541",
+  "classificacao": "2.1.05.01.00005"
+ },
+ "ipi_recuperar": {
+  "codigo": "381",
+  "classificacao": "1.1.04.19.00001"
+ },
+ "ipi_sobre_compras": {
+  "codigo": "3098",
+  "classificacao": "5.3.01.01.00011"
+ },
+ "ipi_sobre_vendas": {
+  "codigo": "2826",
+  "classificacao": "4.1.03.05.00001"
+ },
+ "ipi_recolher": {
+  "codigo": "1543",
+  "classificacao": "2.1.05.01.00010"
+ },
+ "estoque_ativo": {
+  "classificacao": "1.1.08"
+ },
+ "depreciacao_acumulada": {
+  "classificacao": "1.2.05.05"
+ },
+ "prolabore": {
+  "codigo": "3122",
+  "classificacao": "5.3.01.03.00002"
+ },
+ "prolabore_pagar": {
+  "codigo": "1635",
+  "classificacao": "2.1.07.01.00003",
+  "nome": "PRO LABORE A PAGAR"
+ },
+ "salarios_pagar": {
+  "codigo": "1634",
+  "classificacao": "2.1.07.01.00001",
+  "nome": "SALARIOS E ORDENADOS A PAGAR"
+ },
+ "ferias_pagar": {
+  "codigo": "548504",
+  "classificacao": "2.1.07.01.00010",
+  "nome": "FERIAS A PAGAR"
+ },
+ "rescisoes_pagar": {
+  "codigo": "4858",
+  "classificacao": "2.1.07.01.00006",
+  "nome": "RESCISOES DE CONTRATO A PAGAR"
+ },
+ "inss_recolher": {
+  "codigo": "1659",
+  "classificacao": "2.1.07.03.00001",
+  "nome": "INSS A RECOLHER"
+ },
+ "fgts_pagar": {
+  "codigo": "1660",
+  "classificacao": "2.1.07.03.00002",
+  "nome": "FGTS A RECOLHER"
+ },
+ "credores_rj": {
+  "classificacao": "2.2.04"
+ },
+ "autonomos_pagar": {
+  "codigo": "547978",
+  "classificacao": "2.1.07.01.00009",
+  "nome": "AUTÔNOMOS A PAGAR"
+ },
+ "estoque_final": {
+  "codigo": "3099",
+  "classificacao": "5.3.01.01.00018",
+  "nome": "(-) ESTOQUE FINAL DE MATERIAS-PRIMAS"
+ },
+ "estoque_final_produto_acabado": {
+  "codigo": "3631",
+  "classificacao": "5.3.09.03.00001",
+  "nome": "(-) ESTOQUE FINAL DE PRODUTOS ACABADOS"
+ },
+ "estoque": {
+  "codigo": "504",
+  "classificacao": "1.1.08.01.00001",
+  "nome": "MATERIA PRIMA"
+ },
+ "estoque_inicial": {
+  "codigo": "3091",
+  "classificacao": "5.3.01.01.00003",
+  "nome": "ESTOQUE INICIAL MATERIAS-PRIMAS"
+ },
+ "estoque_produto_acabado": {
+  "codigo": "510",
+  "classificacao": "1.1.08.01.00007",
+  "nome": "PRODUTOS ACABADOS"
+ },
+ "estoque_inicial_produto_acabado": {
+  "codigo": "5048",
+  "classificacao": "5.3.08.03.00001",
+  "nome": "ESTOQUE INICIAL DE PRODUTOS ACABADOS"
+ }
+}

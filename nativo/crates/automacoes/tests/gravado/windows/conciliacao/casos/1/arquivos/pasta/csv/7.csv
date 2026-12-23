@@ -1,0 +1,38 @@
+﻿OFX;2 arquivos em C:\Clientes\Tecmobil\2026\09-2026
+Razão;razao.xls;11012 - BANCO SICOOB 95.678-9
+
+Data;Saldo extrato;Saldo razão;Diferença;Mov. extrato;Mov. razão;Divergência nova;Saldo do banco mudou sem lançamento
+Saldo anterior;5.000,00;5.000,00;0,00;0,00;0,00;;
+01/09/2026;6.964,10;6.964,10;0,00;1.964,10;1.964,10;;
+02/09/2026;5.464,10;5.464,10;0,00;-1.500,00;-1.500,00;;
+03/09/2026;4.664,10;4.464,10;-200,00;-800,00;-1.000,00;-200,00;
+04/09/2026;4.544,10;4.464,20;-79,90;-120,00;0,10;120,10;
+05/09/2026;4.544,30;4.344,20;-200,10;0,20;-120,00;-120,20;
+06/09/2026;4.294,30;3.144,20;-1.150,10;-250,00;-1.200,00;-950,00;
+07/09/2026;3.294,30;3.144,20;-150,10;-1.000,00;0,00;1.000,00;
+08/09/2026;3.594,30;3.444,20;-150,10;300,00;300,00;;
+10/09/2026;3.599,30;3.444,20;-155,10;5,00;0,00;-5,00;
+
+Lançamentos sem par nos dias com divergência nova
+Data;Lado;Valor;Doc.;Histórico;Mesmo valor do outro lado em;Histórico conhecido
+03/09/2026;Razão;-200,00;7;PAGTO FULANO LTDA NF 79;;
+04/09/2026;Extrato;-120,00;;DÉB. CONCESSIONÁRIA € | ÁGUA;05/09;conta de consumo
+04/09/2026;Razão;0,10;10;LANÇAMENTO FORA DE ORDEM;05/09;
+05/09/2026;Extrato;0,10;;RENDIMENTO;04/09;
+05/09/2026;Extrato;0,10;;RENDIMENTO �;04/09;
+05/09/2026;Razão;-120,00;8;AGUA;04/09;
+06/09/2026;Extrato;-600,00;;PAGTO LOTE;;
+06/09/2026;Extrato;350,00;;RDC AUTOMATICO;;aplicação automática (RDC): costuma faltar no razão
+06/09/2026;Razão;-400,00;9;PAGTO X NF 1;;
+06/09/2026;Razão;-200,00;9;PAGTO X NF 2;;
+06/09/2026;Razão;-100,00;9;PAGTO Y NF 3;;
+06/09/2026;Razão;-500,00;9;PAGTO Y NF 4;;
+07/09/2026;Extrato;-1.000,00;;BLOQUEIO JUDICIAL;02/09;bloqueio judicial: confirmar como entra na contabilidade
+10/09/2026;Extrato;5,00;;DEPOIS DO SALDO;;
+
+Pagamentos de várias NFs juntas (um lançamento do extrato = soma de vários do razão)
+Data;Valor no extrato;Histórico do extrato;Valor no razão;Lote;Histórico do razão
+02/09/2026;-1.500,00;PAGTO TITULO | ARCOS S/A;-1.000,00;L-5;PAGTO ARCOS S/A NF 22347864
+02/09/2026;;;-500,00;L-5;PAGTO ARCOS S/A NF 22347863
+03/09/2026;-800,00;PIX ENVIADO | FULANO LTDA;-300,00;7;PAGTO FULANO LTDA NF 77
+03/09/2026;;;-500,00;7;PAGTO FULANO LTDA NF 78

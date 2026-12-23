@@ -1,0 +1,329 @@
+//! "Relatório de Extrato do Conta Corrente Agrupado por conta" do Sisplan, em PDF: faz o papel
+//! do Lançamentos BANCOS na Importação de Extrato (pedido do escritório, 22/12/2026).
+//!
+//! Colunas: Dt. Cont., Documento, Classe Gerencial, Observações, Crédito, Débito e Saldo. Um arquivo por conta
+//! (banco ou cartão), com o saldo inicial e o final. A classe comprida quebra em duas linhas e só a primeira vale
+//! (é a que o escritório usava no histórico: "TRANSF ENTRE CONTAS MESMA"). A observação comprida passa por cima dos
+//! valores, então o PDF é lido pelos pedaços de texto na ordem em que foram escritos, não pela linha.
+//!
+//! O histórico da regra é a classe e o nome é a observação sem o " - AP NR:..."; o saldo é conferido linha a linha.
+
+use super::{arred, dinheiro, erro, norm, val, Banco, Erro, Importado, Lanc, LinhaSistema};
+use super::{JA_LANCADO, OK};
+use chrono::NaiveDate;
+use leitura::plumber::Caractere;
+use std::collections::HashMap;
+use std::path::Path;
+use std::sync::Mutex;
+use std::time::SystemTime;
+
+/// Marca (`tipo`) das linhas que vieram deste relatório.
+pub const TIPO: &str = "SISPLAN";
+const TITULO: &str = "RELATORIO DE EXTRATO DO CONTA CORRENTE";
+/// Classe das transferências entre bancos e cartões da própria empresa.
+const TRANSFERENCIA: &str = "TRANSF ENTRE CONTAS";
+
+/// Um pedaço de texto do PDF (uma célula do relatório).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Pedaco {
+    pub topo: f64,
+    pub x0: f64,
+    pub x1: f64,
+    pub texto: String,
+}
+
+/// Junta os caracteres seguidos (na ordem em que o PDF escreve) nas células do relatório.
+fn pedacos(cs: &[Caractere]) -> Vec<Pedaco> {
+    let mut v: Vec<Pedaco> = Vec::new();
+    for c in cs {
+        if let Some(p) = v.last_mut() {
+            if (p.topo - c.top).abs() < 0.5 && (c.x0 - p.x1).abs() < 1.0 {
+                p.x1 = c.x1;
+                p.texto.push_str(&c.texto);
+                continue;
+            }
+        }
+        v.push(Pedaco {
+            topo: c.top,
+            x0: c.x0,
+            x1: c.x1,
+            texto: c.texto.clone(),
+        });
+    }
+    v
+}
+
+/// "1.234,56" (ou "-1.234,56") -> valor; outra coisa não é valor.
+fn valor(t: &str) -> Option<f64> {
+    let t = t.trim();
+    let (inteiro, centavos) = t.strip_prefix('-').unwrap_or(t).rsplit_once(',')?;
+    let digitos = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_digit());
+    (centavos.len() == 2 && digitos(centavos) && digitos(&inteiro.replace('.', "")))
+        .then(|| arred(val(t)))
+}
+
+fn data(t: &str) -> Option<NaiveDate> {
+    NaiveDate::parse_from_str(t.trim(), "%d/%m/%Y").ok()
+}
+
+/// O nome que acha a conta: a observação sem o número da AP ou da duplicata, sem o valor digitado no fim
+/// ("DESCONTO DUPLICATAS BANCO 1.234,56") e sem o CPF depois do nome da pessoa; na transferência entre contas, também sem o comentário entre parênteses.
+fn nome_da_observacao(obs: &str) -> String {
+    let o = norm(obs);
+    let corte = ["- AP NR:", "- DPL NR:"]
+        .iter()
+        .filter_map(|k| o.find(k))
+        .min()
+        .unwrap_or(o.len());
+    let mut n = o[..corte].trim().to_string();
+    if let Some((antes, fim)) = n.rsplit_once(' ') {
+        let cpf = fim.len() == 11 && super::so_digitos(fim);
+        if cpf || valor(fim).is_some() {
+            n = antes.trim().to_string();
+        }
+    }
+    if n.starts_with("TRANSF ") {
+        if let Some(i) = n.find('(') {
+            n = n[..i].trim().to_string();
+        }
+    }
+    n
+}
+
+/// Lê as células do relatório (uma lista por página). `None` = não é o relatório do Sisplan.
+pub fn ler_pedacos(arquivo: &str, paginas: &[Vec<Pedaco>]) -> Option<Result<Importado, Erro>> {
+    paginas
+        .iter()
+        .take(1)
+        .flatten()
+        .any(|p| norm(&p.texto).starts_with(TITULO))
+        .then(|| ler_relatorio(arquivo, paginas))
+}
+
+fn ler_relatorio(arquivo: &str, paginas: &[Vec<Pedaco>]) -> Result<Importado, Erro> {
+    let mut banco = String::new();
+    let (mut inicial, mut fim): (Option<f64>, Option<f64>) = (None, None);
+    // início das colunas de texto e fim (à direita) das de valor
+    let mut col: HashMap<String, (f64, f64)> = HashMap::new();
+    let mut linhas: Vec<LinhaSistema> = Vec::new();
+    let (mut saldo, mut sc, mut sd) = (0.0, 0.0, 0.0);
+    let mut usados: HashMap<String, usize> = HashMap::new();
+    for pagina in paginas {
+        // as células da mesma altura, de cima para baixo
+        let mut alturas: Vec<Vec<&Pedaco>> = Vec::new();
+        let mut ps: Vec<&Pedaco> = pagina
+            .iter()
+            .filter(|p| !p.texto.trim().is_empty())
+            .collect();
+        ps.sort_by(|a, b| a.topo.total_cmp(&b.topo));
+        for p in ps {
+            match alturas.last_mut() {
+                Some(l) if (l[0].topo - p.topo).abs() < 2.0 => l.push(p),
+                _ => alturas.push(vec![p]),
+            }
+        }
+        for mut l in alturas {
+            l.sort_by(|a, b| a.x0.total_cmp(&b.x0));
+            let texto = |i: usize| norm(&l[i].texto);
+            let da_direita = || l.iter().rev().find_map(|p| valor(&p.texto));
+            if texto(0).starts_with("CONTA:") {
+                if inicial.is_some() {
+                    return erro("NÃO IMPORTADO: o relatório do Sisplan tem mais de uma conta. Tire um relatório por conta.");
+                }
+                let todo: Vec<String> = (0..l.len()).map(texto).collect();
+                let todo = todo.join(" ");
+                let nome = todo.trim_start_matches("CONTA:");
+                banco = nome
+                    .split("SALDO INICIAL")
+                    .next()
+                    .unwrap_or("")
+                    .trim()
+                    .to_string();
+                inicial = da_direita();
+                saldo = inicial.unwrap_or(0.0);
+                continue;
+            }
+            if l.iter().any(|p| norm(&p.texto).starts_with("SALDO FINAL")) {
+                fim = da_direita();
+                continue;
+            }
+            if texto(0).starts_with("DT. CONT") {
+                for p in &l {
+                    col.insert(norm(&p.texto), (p.x0, p.x1));
+                }
+                continue;
+            }
+            let Some(dt) = data(&l[0].texto) else {
+                continue;
+            };
+            let pos = |k: &str| col.get(k).copied();
+            let (Some(classe), Some(obs), Some(cred), Some(deb), Some(sal)) = (
+                pos("CLASSE GERENCIAL"),
+                pos("OBSERVACOES"),
+                pos("CREDITO"),
+                pos("DEBITO"),
+                pos("SALDO"),
+            ) else {
+                // a data da emissão, no alto da página, antes do cabeçalho
+                continue;
+            };
+            // a data da emissão também fica à direita, nas outras páginas
+            if l[0].x0 > classe.0 {
+                continue;
+            }
+            // os valores são alinhados à direita com o título da coluna
+            let no_fim = |x: f64| {
+                l.iter()
+                    .filter(|p| (p.x1 - x).abs() < 2.0)
+                    .find_map(|p| valor(&p.texto))
+            };
+            let entre = |de: f64, ate: f64| {
+                l.iter()
+                    .skip(1)
+                    .filter(|p| p.x0 >= de - 2.0 && p.x0 < ate - 2.0)
+                    .map(|p| p.texto.trim())
+                    .collect::<Vec<_>>()
+                    .join(" ")
+            };
+            let (Some(c), Some(d), Some(s)) = (no_fim(cred.1), no_fim(deb.1), no_fim(sal.1)) else {
+                return erro(format!(
+                    "NÃO IMPORTADO: não consegui ler os valores da linha de {} ({}).",
+                    dt.format("%d/%m/%Y"),
+                    entre(obs.0, obs.0 + 5.0)
+                ));
+            };
+            saldo = arred(saldo + c - d);
+            if (saldo - s).abs() > 0.004 {
+                return erro(format!(
+                    "NÃO IMPORTADO: o saldo não fecha na linha de {} ({}): calculado {}, no relatório {}.",
+                    dt.format("%d/%m/%Y"),
+                    entre(obs.0, obs.0 + 5.0),
+                    dinheiro(saldo),
+                    dinheiro(s)
+                ));
+            }
+            sc += c;
+            sd += d;
+            let doc = norm(&entre(l[0].x1 + 2.0, classe.0));
+            let historico = norm(&entre(classe.0, obs.0));
+            let observacao = norm(&entre(obs.0, obs.0 + 5.0));
+            // o documento se repete (parcelas da mesma nota, em dias diferentes ou não)
+            let chave = format!("{}|{doc}|{}", dt.format("%Y%m%d"), arred(c - d));
+            let n = usados.entry(chave.clone()).or_insert(0);
+            *n += 1;
+            let interno = if *n > 1 {
+                format!("{chave}#{n}")
+            } else {
+                chave
+            };
+            linhas.push(LinhaSistema {
+                banco: banco.clone(),
+                e: String::new(),
+                data: Some(dt),
+                tipo: TIPO.into(),
+                interno,
+                doc,
+                credito: c,
+                debito: d,
+                historico,
+                contra: String::new(),
+                chave_nome: nome_da_observacao(&observacao),
+                nome: nome_da_observacao(&observacao),
+                obs: observacao,
+            });
+        }
+    }
+    let (Some(si), Some(sf)) = (inicial, fim) else {
+        return erro("NÃO IMPORTADO: relatório do Sisplan sem o Saldo Inicial ou o Saldo Final. O arquivo pode estar cortado.");
+    };
+    if (saldo - sf).abs() > 0.004 {
+        return erro(format!(
+            "NÃO IMPORTADO: o saldo não fecha. Saldo calculado {} / Saldo Final do relatório {}.",
+            dinheiro(saldo),
+            dinheiro(sf)
+        ));
+    }
+    if linhas.is_empty() {
+        return erro("NÃO IMPORTADO: nenhum lançamento encontrado.");
+    }
+    Ok(Importado {
+        arquivo: arquivo.to_string(),
+        linhas,
+        saldo_inicial: si,
+        saldo_final: sf,
+        creditos: arred(sc),
+        debitos: arred(sd),
+        repetidos: 0,
+        bancos: vec![banco.clone()],
+        banco,
+        avisos: Vec::new(),
+        so_pagamentos: false,
+    })
+}
+
+/// O que já foi lido (a busca abre todos os PDF da pasta para cada banco): vale enquanto o arquivo não muda.
+type Lidos = HashMap<(String, Option<SystemTime>), Option<Result<Importado, Erro>>>;
+static LIDOS: Mutex<Option<Lidos>> = Mutex::new(None);
+
+/// Lê o PDF. `None` = é um PDF, mas não o relatório do Sisplan (o extrato do banco, uma fatura...).
+pub fn ler_arquivo(arquivo: &str) -> Option<Result<Importado, Erro>> {
+    let quando = std::fs::metadata(arquivo).and_then(|m| m.modified()).ok();
+    let chave = (arquivo.to_string(), quando);
+    if let Some(r) = LIDOS
+        .lock()
+        .ok()
+        .and_then(|l| l.as_ref().and_then(|m| m.get(&chave).cloned()))
+    {
+        return r;
+    }
+    let r = match leitura::pdf::caracteres(Path::new(arquivo), true) {
+        // erro de leitura não fica guardado (o arquivo pode estar aberto ou sendo copiado)
+        Err(e) => return Some(erro(format!("{arquivo}: {e}"))),
+        Ok(ps) => {
+            let ps: Vec<Vec<Pedaco>> = ps.iter().map(|p| pedacos(p)).collect();
+            ler_pedacos(arquivo, &ps)
+        }
+    };
+    if let Ok(mut l) = LIDOS.lock() {
+        l.get_or_insert_with(HashMap::new).insert(chave, r.clone());
+    }
+    r
+}
+
+/// O relatório é da conta do banco escolhido (o `sistema` do `bancos.json` = a linha "Conta:" do relatório).
+pub fn importar(arquivo: &str, banco: Option<&Banco>) -> Result<Importado, Erro> {
+    let i = ler_arquivo(arquivo).unwrap_or_else(|| {
+        erro("NÃO IMPORTADO: o PDF não é o Relatório de Extrato do Conta Corrente do Sisplan.")
+    })?;
+    if let Some(b) = banco {
+        let esperado = norm(&b.sistema);
+        if !esperado.is_empty() && i.banco != esperado {
+            return erro(format!(
+                "NÃO IMPORTADO: o banco escolhido é o {} ({}) e o arquivo tem a conta {}.",
+                b.banco, b.sistema, i.banco
+            ));
+        }
+    }
+    Ok(i)
+}
+
+/// O que muda no lançamento deste relatório depois de achada a conta: o histórico como o escritório já importava
+/// ("PGTO {observação} {classe}") e a transferência que tem a própria conta como contrapartida. Esta aparece nos
+/// dois relatórios (o banco que recebeu e o cartão de onde saiu) e já sai no TXT do outro.
+pub fn ajustar(l: &mut Lanc, banco: &Banco) {
+    let p = if l.credito > 0.0 { "RCTO" } else { "PGTO" };
+    l.texto = [p, &l.obs, &l.historico]
+        .iter()
+        .filter(|t| !t.is_empty())
+        .map(|t| t.replace(';', ","))
+        .collect::<Vec<_>>()
+        .join(" ");
+    let zeros = |s: &str| norm(s).trim_start_matches('0').to_string();
+    if l.situacao != OK
+        && !l.conta.is_empty()
+        && l.historico.starts_with(TRANSFERENCIA)
+        && zeros(&l.conta) == zeros(&banco.contabil)
+    {
+        l.situacao = JA_LANCADO.into();
+    }
+}

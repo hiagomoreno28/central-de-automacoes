@@ -1,0 +1,62 @@
+Número NFS-e
+PREFEITURA MUNICIPAL DE
+400784
+SÃO JOSÉ DO RIO PRETO / SP Data e Hora de Emissão
+05/06/2026 08:10:56
+NOTA FISCAL DE SERVIÇOS ELETRÔNICA - NFS-e Código de Verificação
+Y8AAAAA9M
+RPS Nº:440044 Série:1 Emitido em:05/06/2026
+PRESTADOR DE SERVIÇOS
+CNPJ / CPF: 53.222.555/0001-44 Inscrição Municipal: 4000010 Inscrição Estadual:
+Nome/Razão Social: FLAMA SERVICOS DIGITAIS LTDA
+Endereço: R VOLUNTARIOS DA PATRIA SP 1000 CONJ CJ 507 5-AND , CENTRO
+Município: SÃO JOSÉ DO RIO PRETO UF: SP CEP:15015-000
+Fone: (17) 3000-0000 E-mail:
+TOMADOR DE SERVIÇOS
+CNPJ / CPF: 60.111.222/0001-03 Inscrição Municipal: Inscrição Estadual:
+Nome/Razão Social: TECMOBIL DO BRASIL INDUSTRIA E COMERCIO DE MOVEIS LTDA
+Endereço: AV MANOEL DE OLIVEIRA 1000 Barracao TECMOBIL Centro
+Município: Floresta Grande UF:SP CEP: 15990-001 PAÍS: Brasil
+Fone: (17) 90000-0000 E-mail: fabricio.perrone@tecmobil.com.br
+DISCRIMINAÇÃO DOS SERVIÇOS
+PLATAFORMA PLAYHUB
+TRIBUTAÇÃO DE ISSQN
+Competência: 05/06/2026 Regime Especial de Tributação:
+ISS Retido: Natureza da Operação: 1 - Tributação no município
+Optante Simples: NÃO Local de Prestação: SÃO JOSÉ DO RIO PRETO / SP
+Incentivador Cultural: NÃO Município de Incidência: FLORESTA GRANDE / SP
+Atividade:0105 - Licenciamento ou cessão de direito de uso de programas de computação.
+Cód. Trib. Municipal: 01.05.01.000
+CNAE:6202300 - Desenvolvimento e licenciamento de programas de computador customizáveis
+IBS/CBS
+Finalidade:NFS-e regular Ente Governamental:Não Tipo de Operação:
+Destinatário:Tomador/Adquirente igual ao Destinatário Uso/Consumo Pessoal: Sim
+Indicador da Operação:100301 - Local do domicílio principal do adquirente
+Classificação Tributária:000001 - Situações tributadas integralmente pelo IBS e CBS.
+NBS:111032200 - Licenciamento de direitos de uso de programas de computador (software)
+CST:000 - Tributação integral
+Crédito Presumido:
+VALORES
+Valor Serviço Desc. Cond. Desc. Incond. Deduções Base de Cálculo Aliq. ISS (%) Valor ISS ISSQN Retido Valor Liquido ISS Retido
+R$ 12,90 R$ 0,00 R$ 0,00 R$ 0,00 R$ 12,90 2,0000 R$ 0,26 R$ 0,00 R$ 12,90 NÃO
+RETENÇÕES FEDERAIS
+INSS Retido IRRF Retido PIS/COFINS/CSLL Retidos COFINS DevidoPIS Devido Retenção do PIS/COFINS/CSLL Ret. FederaisRet. EstaduaisRet. MunicipaisOutras Retenções
+R$ 0,00 R$ 0,00 R$ 0,00 R$ 0,00 R$ 0,00 R$ 0,00 R$ 0,00 R$ 0,00 R$ 0,00
+VALORES IBS/CBS
+Valor BC Vlr Tot IBS Vlr IBS UF Aliq IBS UF Aliq Ef IBS UF Vlr IBS Mun Aliq IBS Mun Aliq Ef IBS Mun Valor CBS Aliq CBS Aliq Ef CBS
+R$ 0,00 R$ 0,00 R$ 0,01 0,1000 0,0000 R$ 0,00 0,0000 0,0000 R$ 0,12 0,9000 0,0000
+OUTRAS INFORMAÇÕES
+- Esta NFS-e foi emitida através do RPS N° 440044 série 1, emitido em 05/06/26.
+- Uma via desta Nota Fiscal será enviada através do e-mail fornecido pelo tomador dos serviços.
+- A autenticidade desta nota poderá ser verificada no link: http://sjrp.ginfes.com.br/
+Você pagou aproximadamente R$ 1,74 de tributos federais, R$ 0,00 de tributos estaduais, R$ 0,27 de tributos municipais, R$ 12,90 pelos
+produtos/serviçosFonte: IBPT 1C2537
+--------------------------------------------------------------------------------------------------------------------------------------------
+Recebi(emos) de FLAMA SERVICOS DIGITAIS LTDA, CNPJ: 53.222.555/0001-44 os serviços constantes na Nota Fiscal de Serviço
+especificada abaixo:
+NFS-e
+/ /
+Data do Recebimento Número do RG / CPF Nome / Assinatura do Recebedor
+Nota Fiscal de Número RPS Série Emitido em Número NFS-e Código de Verificação
+Serviços Eletrônica
+440044 1 05/06/2026 400784 Y8AAAAA9M
