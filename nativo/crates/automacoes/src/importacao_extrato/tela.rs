@@ -423,7 +423,9 @@ impl ImportacaoExtrato {
     }
 
     fn salvar_conta(&mut self) {
-        let (Some(cfg), Some(ed)) = (self.cfg.clone(), self.editando.clone()) else {
+        let (Some(cfg), Some(banco), Some(ed)) =
+            (self.cfg.clone(), self.banco_atual(), self.editando.clone())
+        else {
             return;
         };
         if let Some(entrada) = ed.ofx {
@@ -451,7 +453,7 @@ impl ImportacaoExtrato {
             return;
         }
         let conta = norm(&self.digitada);
-        match gravar_conta(&cfg.arquivo_empresa, &ed.historico, &ed.nome, &conta) {
+        match gravar_conta(cfg.arquivo_de(&banco), &ed.historico, &ed.nome, &conta) {
             Ok(()) => {
                 let quem = if ed.nome.is_empty() {
                     ed.historico.clone()
@@ -736,7 +738,9 @@ impl ImportacaoExtrato {
                         ui.vertical(|ui| {
                             ui.spacing_mut().item_spacing.y = 4.0;
                             ui.label(RichText::new(&b.banco).font(fonte("corpo_m")).color(TINTA));
-                            let data = if b.compensacao {
+                            let data = if b.desconto {
+                                "desconto de duplicatas"
+                            } else if b.compensacao {
                                 "data de compensação"
                             } else {
                                 "data de lançamento"
@@ -751,7 +755,7 @@ impl ImportacaoExtrato {
                                     .font(fonte("legenda"))
                                     .color(APAGADO),
                             );
-                            if b.conta_ofx.is_empty() {
+                            if b.conta_ofx.is_empty() && !b.desconto {
                                 selo_tom(ui, "falta a conta do OFX", Tom::Atencao);
                             }
                         });
@@ -1157,7 +1161,9 @@ impl ImportacaoExtrato {
 
     /// Grava no cadastro todas as linhas com conta (ou Ignorar) e relê: a tela volta só com o que falta.
     fn gravar_contrapartidas(&mut self) {
-        let Some(cfg) = self.cfg.clone() else { return };
+        let (Some(cfg), Some(banco)) = (self.cfg.clone(), self.banco_atual()) else {
+            return;
+        };
         let (mut feitas, mut erros) = (Vec::new(), Vec::new());
         for x in self.grupos_pendentes() {
             let k = chave_grupo(&x);
@@ -1192,7 +1198,7 @@ impl ImportacaoExtrato {
                     } else {
                         format!("{} | {}", x.ed.historico, x.ed.nome)
                     },
-                    gravar_conta(&cfg.arquivo_empresa, &x.ed.historico, &x.ed.nome, &conta),
+                    gravar_conta(cfg.arquivo_de(&banco), &x.ed.historico, &x.ed.nome, &conta),
                 ),
             };
             match r {
@@ -1228,11 +1234,11 @@ impl ImportacaoExtrato {
     fn ler_contas_cadastradas(&mut self) {
         self.cad_para.clear();
         self.cad_apagar.clear();
-        let Some(cfg) = &self.cfg else {
+        let (Some(cfg), Some(banco)) = (&self.cfg, self.banco_atual()) else {
             self.cad.clear();
             return;
         };
-        match contas_da_empresa(&cfg.arquivo_empresa) {
+        match contas_da_empresa(cfg.arquivo_de(&banco)) {
             Ok(v) => self.cad = v,
             Err(e) => {
                 self.cad.clear();
@@ -1294,7 +1300,12 @@ impl ImportacaoExtrato {
             nota(ui, &format!("{} conta(s) no cadastro", self.cad.len()));
         });
         ui.add_space(6.0);
-        nota(ui, "Digite a conta certa em \"Nova conta\" (ou marque Apagar) e clique em Gravar. Vale para todos os bancos e os próximos meses. IGNORAR tira do TXT; apagar faz o lançamento voltar para o passo 2 sem conta.");
+        let vale = if self.banco_atual().is_some_and(|b| b.desconto) {
+            "Contas do desconto de duplicatas: valem só para os fundos, não para os bancos."
+        } else {
+            "Vale para todos os bancos e os próximos meses."
+        };
+        nota(ui, &format!("Digite a conta certa em \"Nova conta\" (ou marque Apagar) e clique em Gravar. {vale} IGNORAR tira do TXT; apagar faz o lançamento voltar para o passo 2 sem conta."));
         ui.add_space(8.0);
         let busca = norm(&self.cad_busca);
         let linhas: Vec<Regra> = self
@@ -1452,7 +1463,9 @@ impl ImportacaoExtrato {
 
     /// Grava as contas novas e apaga as marcadas; conta fora do plano não vai (fica na tela com o motivo).
     fn gravar_cadastro(&mut self) {
-        let Some(cfg) = self.cfg.clone() else { return };
+        let (Some(cfg), Some(banco)) = (self.cfg.clone(), self.banco_atual()) else {
+            return;
+        };
         let (mut feitas, mut erros) = (Vec::new(), Vec::new());
         let mut falhas: HashSet<String> = HashSet::new();
         for r in self.cad.clone() {
@@ -1476,7 +1489,7 @@ impl ImportacaoExtrato {
                 }
                 c
             };
-            match gravar_conta(&cfg.arquivo_empresa, &r.historico, &r.nome, &conta) {
+            match gravar_conta(cfg.arquivo_de(&banco), &r.historico, &r.nome, &conta) {
                 Ok(()) if conta.is_empty() => feitas.push(format!("  {quem}: {} apagada", r.conta)),
                 Ok(()) => feitas.push(format!("  {quem}: {} -> {conta}", r.conta)),
                 Err(e) => {
