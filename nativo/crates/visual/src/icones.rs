@@ -1,16 +1,17 @@
 //! Ícones de linha no estilo Lucide, os mesmos de `ICONES` do `visual.py`, numa grade 24 x 24, desenhados
 //! com o pincel do egui (sem arquivo de imagem).
 
-use eframe::egui::{pos2, vec2, Color32, Painter, Pos2, Rect, Stroke, StrokeKind};
+use eframe::egui::{pos2, vec2, Color32, Painter, Pos2, Rect, Shape, Stroke, StrokeKind};
 
 /// Pedaço de ícone: L = linha (pontos), C = círculo, E = elipse (rx, ry), R = retângulo arredondado,
-/// A = arco (caixa, início, extensão em graus, anti-horário a partir das 3 h, como no Tk).
+/// P = polígono cheio, A = arco (caixa, início, extensão em graus, anti-horário a partir das 3 h, como no Tk).
 pub enum Traco {
     L(&'static [f32]),
     C(f32, f32, f32),
     E(f32, f32, f32, f32),
     R(f32, f32, f32, f32, f32),
     A(f32, f32, f32, f32, f32, f32),
+    P(&'static [f32]),
 }
 
 use Traco::*;
@@ -144,6 +145,36 @@ pub const ICONES: &[(&str, &[Traco])] = &[
         ],
     ),
     ("check", &[L(&[5., 12.5, 10., 17.5, 19., 7.])]),
+    // situações das tarefas: a fazer, em andamento (meio cheio) e com erro; aguardando é o relógio, feita o check
+    ("a_fazer", &[C(12., 12., 7.)]),
+    (
+        "andamento",
+        &[
+            C(12., 12., 8.),
+            P(&[
+                12., 4., 15.1, 4.6, 17.7, 6.3, 19.4, 8.9, 20., 12., 19.4, 15.1, 17.7, 17.7, 15.1,
+                19.4, 12., 20.,
+            ]),
+        ],
+    ),
+    (
+        "alerta",
+        &[
+            L(&[12., 4., 21., 20., 3., 20., 12., 4.]),
+            L(&[12., 10., 12., 14.]),
+            C(12., 17., 0.9),
+        ],
+    ),
+    (
+        "tema",
+        &[
+            C(12., 12., 9.),
+            P(&[
+                12., 3., 15.4, 3.7, 18.4, 5.6, 20.3, 8.6, 21., 12., 20.3, 15.4, 18.4, 18.4, 15.4,
+                20.3, 12., 21.,
+            ]),
+        ],
+    ),
 ];
 
 /// Desenha o ícone com o canto superior esquerdo em `canto` e `tam` px de lado.
@@ -163,6 +194,10 @@ pub fn icone(p: &Painter, nome: &str, canto: Pos2, tam: f32, cor: Color32) {
                 for q in pts {
                     p.circle_filled(q, traco.width / 2.0, cor);
                 }
+            }
+            P(v) => {
+                let pts: Vec<Pos2> = v.chunks(2).map(|c| pt(c[0], c[1])).collect();
+                p.add(Shape::convex_polygon(pts, cor, Stroke::NONE));
             }
             C(x, y, r) if r < 1.0 => {
                 p.circle_filled(pt(x, y), (r * s).max(0.8), cor);

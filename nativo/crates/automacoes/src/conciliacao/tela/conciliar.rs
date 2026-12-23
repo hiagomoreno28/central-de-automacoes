@@ -10,7 +10,7 @@ use super::super::pares::{
     pasta_txt, tipo, Criterios, Gerar, Pareamento,
 };
 use super::super::{brl, Mov};
-use super::{Conciliacao, ERRO, GRUPO};
+use super::Conciliacao;
 use crate::comum::tela::{
     aviso, cabecalho, campo, campo_rotulado, divisor, entrada, nota, rotulo, selo_tom, tabela,
     LinhaTabela, Tom,
@@ -20,7 +20,7 @@ use chrono::{Datelike, NaiveDate};
 use eframe::egui::{self, vec2, Align, Layout, RichText, ScrollArea, TextEdit, Ui};
 use serde_json::Value;
 use std::collections::BTreeSet;
-use visual::{fonte, Botao, Estilo, APAGADO, TINTA};
+use visual::{fonte, tema, Botao, Estilo};
 
 /// O que a vista "Conciliar lançamentos" guarda.
 #[derive(Default)]
@@ -419,7 +419,7 @@ impl Conciliacao {
                     ui.label(
                         RichText::new(if n.is_empty() { "—".into() } else { n })
                             .font(fonte("corpo_m"))
-                            .color(TINTA),
+                            .color(tema().tinta),
                     );
                 });
             });
@@ -517,7 +517,11 @@ impl Conciliacao {
                         .zip(&ext_l)
                         .map(|(&i, v)| {
                             let s = marc(&self.conc.sel_ext, i);
-                            (if s { GRUPO } else { TINTA }, s, v.as_slice())
+                            (
+                                if s { tema().info_tinta } else { tema().tinta },
+                                s,
+                                v.as_slice(),
+                            )
                         })
                         .collect();
                     clicou_e = tabela(
@@ -545,7 +549,11 @@ impl Conciliacao {
                         .zip(&raz_l)
                         .map(|(&j, v)| {
                             let s = marc(&self.conc.sel_raz, j);
-                            (if s { GRUPO } else { TINTA }, s, v.as_slice())
+                            (
+                                if s { tema().info_tinta } else { tema().tinta },
+                                s,
+                                v.as_slice(),
+                            )
                         })
                         .collect();
                     clicou_r = tabela(
@@ -672,7 +680,17 @@ impl Conciliacao {
         let linhas: Vec<LinhaTabela> = linhas_c
             .iter()
             .enumerate()
-            .map(|(k, v)| (if k < n_pares { TINTA } else { GRUPO }, false, v.as_slice()))
+            .map(|(k, v)| {
+                (
+                    if k < n_pares {
+                        tema().tinta
+                    } else {
+                        tema().info_tinta
+                    },
+                    false,
+                    v.as_slice(),
+                )
+            })
             .collect();
         let w = ((ui.available_width() - 660.0) / 2.0).max(140.0);
         if let Some((k, _)) = tabela(
@@ -740,7 +758,7 @@ impl Conciliacao {
             ui.label(
                 RichText::new("Gerar lançamentos")
                     .font(fonte("nav"))
-                    .color(TINTA),
+                    .color(tema().tinta),
             );
             nota(
                 ui,
@@ -785,7 +803,7 @@ impl Conciliacao {
                         .spacing(vec2(10.0, 4.0))
                         .show(ui, |ui| {
                             for t in ["Data", "Valor", "Tipo", "Contrapartida", "Histórico", "De onde"] {
-                                ui.label(RichText::new(t).font(fonte("legenda_m")).color(APAGADO));
+                                ui.label(RichText::new(t).font(fonte("legenda_m")).color(tema().apagado));
                             }
                             ui.end_row();
                             for g in &mut j.linhas {
@@ -801,14 +819,14 @@ impl Conciliacao {
                                         &g.origem
                                     })
                                     .font(fonte("legenda"))
-                                    .color(APAGADO),
+                                    .color(tema().apagado),
                                 );
                                 ui.end_row();
                             }
                         });
                 });
             for e in &j.erros {
-                ui.label(RichText::new(e).font(fonte("corpo")).color(ERRO));
+                ui.label(RichText::new(e).font(fonte("corpo")).color(tema().vermelho_tinta));
             }
             ui.add_space(10.0);
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -855,6 +873,6 @@ fn totais(ui: &mut Ui, n: usize, total: f64, n_sel: usize, sel: f64) {
         if n_sel > 0 {
             t += &format!(" · marcados {n_sel}: {}", brl(sel));
         }
-        ui.label(RichText::new(t).font(fonte("corpo_m")).color(TINTA));
+        ui.label(RichText::new(t).font(fonte("corpo_m")).color(tema().tinta));
     });
 }

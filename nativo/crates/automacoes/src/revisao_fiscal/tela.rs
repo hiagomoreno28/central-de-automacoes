@@ -9,18 +9,15 @@ use crate::comum::carregar_historico;
 use crate::comum::tela::{campo, modal, registro, rotulo, tabela, LinhaTabela};
 use crate::Automacao;
 use eframe::egui::{Align, Color32, Key, Layout, RichText, Ui};
-use visual::{fonte, Botao, Estilo, APAGADO, POSITIVO, TINTA};
-
-const COR_ATENCAO: Color32 = Color32::from_rgb(0xB3, 0x6B, 0x00);
-const COR_INFO: Color32 = Color32::from_rgb(0x1F, 0x4E, 0x9C);
+use visual::{fonte, tema, Botao, Estilo};
 
 fn cor(sev: &str) -> Color32 {
     match sev {
-        ERRO => visual::ERRO,
-        ATENCAO => COR_ATENCAO,
-        INFO => COR_INFO,
-        "ok" => POSITIVO,
-        _ => TINTA,
+        ERRO => visual::tema().vermelho_tinta,
+        ATENCAO => tema().ambar_tinta,
+        INFO => tema().info_tinta,
+        "ok" => tema().positivo,
+        _ => tema().tinta,
     }
 }
 
@@ -179,7 +176,7 @@ impl RevisaoFiscal {
             ui.label(
                 RichText::new("Revisão Fiscal × Balancete")
                     .font(fonte("titulo"))
-                    .color(TINTA),
+                    .color(tema().tinta),
             );
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.spacing_mut().item_spacing.x = 8.0;
@@ -202,7 +199,11 @@ impl RevisaoFiscal {
                 .empresa
                 .as_ref()
                 .map_or("-".to_string(), |(_, e)| e.nome.clone());
-            ui.label(RichText::new(nome).font(fonte("corpo_m")).color(TINTA));
+            ui.label(
+                RichText::new(nome)
+                    .font(fonte("corpo_m"))
+                    .color(tema().tinta),
+            );
             ui.add_space(16.0);
             rotulo(ui, "Competência (MM/AAAA)");
             let r = campo(ui, &mut self.comp, 80.0, false);
@@ -217,7 +218,11 @@ impl RevisaoFiscal {
                 Some(p) => crate::caminho::nome(&p),
                 None => "o \"BALANCETE\" da pasta do mês (Excel ou PDF)".to_string(),
             };
-            ui.label(RichText::new(txt).font(fonte("corpo")).color(APAGADO));
+            ui.label(
+                RichText::new(txt)
+                    .font(fonte("corpo"))
+                    .color(tema().apagado),
+            );
             if self.escolhido_valido().is_some() && ui.add(Botao::new("×")).clicked() {
                 self.escolhido = None;
             }
@@ -250,7 +255,7 @@ impl RevisaoFiscal {
                     ui.label(
                         RichText::new(resumo(&r.apontamentos))
                             .font(fonte("corpo_m"))
-                            .color(TINTA),
+                            .color(tema().tinta),
                     );
                 });
             }
@@ -271,7 +276,7 @@ impl RevisaoFiscal {
                     ui.label(
                         RichText::new("Nenhum problema: a apuração está no balancete e os impostos do mês anterior foram pagos.")
                             .font(fonte("corpo_m"))
-                            .color(POSITIVO),
+                            .color(tema().positivo),
                     );
                     return;
                 }
@@ -302,7 +307,17 @@ impl RevisaoFiscal {
                 let linhas = linhas_por_conta(r);
                 let ls: Vec<LinhaTabela> = linhas
                     .iter()
-                    .map(|(ok, v)| (if *ok { TINTA } else { visual::ERRO }, false, &v[..]))
+                    .map(|(ok, v)| {
+                        (
+                            if *ok {
+                                tema().tinta
+                            } else {
+                                visual::tema().vermelho_tinta
+                            },
+                            false,
+                            &v[..],
+                        )
+                    })
                     .collect();
                 tabela(
                     ui,

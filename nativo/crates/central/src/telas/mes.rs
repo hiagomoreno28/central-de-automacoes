@@ -14,12 +14,7 @@ use nucleo::fechamento::{self, Depto, Situacao, Tarefa, Tipo};
 use serde_json::{Map, Value};
 use std::collections::HashSet;
 use std::time::{Duration, Instant};
-use visual::{
-    cor_depto, fonte, icone, medir, Botao, Estilo, ACENTO, AMBAR, AMBAR_FUNDO, AMBAR_TINTA,
-    APAGADO, AZUL, AZUL_FUNDO, AZUL_TINTA, ELEVADO, INATIVO, LINHA, LINHA_CAMPO, PAINEL, POSITIVO,
-    POSITIVO_FUNDO, SOBRE, SUTIL, TINTA, TRILHO, TRILHO_TINTA, VERDE, VERMELHO, VERMELHO_FUNDO,
-    VERMELHO_TINTA,
-};
+use visual::{cor_depto, fonte, icone, medir, tema, Botao, Estilo};
 
 /// cartões por coluna antes do "+ N tarefas"
 const POR_COLUNA: usize = 6;
@@ -83,12 +78,13 @@ pub(super) fn ddmm(d: NaiveDate) -> String {
 
 /// Fundo, texto e cor forte de cada situação.
 pub(super) fn cores_situacao(s: Situacao) -> (Color32, Color32, Color32) {
+    let t = tema();
     match s {
-        Situacao::AFazer => (PAINEL, APAGADO, SUTIL),
-        Situacao::Andamento => (AZUL_FUNDO, AZUL_TINTA, AZUL),
-        Situacao::Aguardando => (AMBAR_FUNDO, AMBAR_TINTA, AMBAR),
-        Situacao::Erro => (VERMELHO_FUNDO, VERMELHO_TINTA, VERMELHO),
-        Situacao::Feita => (POSITIVO_FUNDO, POSITIVO, VERDE),
+        Situacao::AFazer => (t.painel, t.apagado, t.sutil),
+        Situacao::Andamento => (t.marcado, t.tinta, t.tinta),
+        Situacao::Aguardando => (t.ambar_fundo, t.ambar_tinta, t.ambar),
+        Situacao::Erro => (t.vermelho_fundo, t.vermelho_tinta, t.vermelho),
+        Situacao::Feita => (t.positivo_fundo, t.positivo, t.verde),
     }
 }
 
@@ -103,15 +99,27 @@ pub(super) fn selo(ui: &Ui, canto: egui::Pos2, texto: &str, fundo: Color32, cor:
     w
 }
 
-/// Cartão branco com sombra curta; devolve a área de dentro (18 de margem).
+/// Ícone de cada situação: ela nunca aparece só pela cor.
+pub(super) fn icone_situacao(s: Situacao) -> &'static str {
+    match s {
+        Situacao::AFazer => "a_fazer",
+        Situacao::Andamento => "andamento",
+        Situacao::Aguardando => "relogio",
+        Situacao::Erro => "alerta",
+        Situacao::Feita => "check",
+    }
+}
+
+/// Cartão com contorno fino e sombra curta; devolve a área de dentro (18 de margem).
 pub(super) fn cartao(ui: &Ui, r: Rect) -> Rect {
     let p = ui.painter();
     p.rect_filled(
         r.translate(vec2(0.0, 1.0)),
-        18.0,
+        16.0,
         Color32::from_black_alpha(10),
     );
-    p.rect_filled(r, 18.0, ELEVADO);
+    p.rect_filled(r, 16.0, tema().elevado);
+    p.rect_stroke(r, 16.0, Stroke::new(1.0, tema().linha), StrokeKind::Inside);
     r.shrink(18.0)
 }
 
@@ -198,8 +206,8 @@ impl Central {
         };
         let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 52.0), Sense::hover());
         let p = ui.painter().clone();
-        p.rect_filled(r, 14.0, ELEVADO);
-        p.rect_stroke(r, 14.0, Stroke::new(1.0, LINHA), StrokeKind::Inside);
+        p.rect_filled(r, 14.0, tema().elevado);
+        p.rect_stroke(r, 14.0, Stroke::new(1.0, tema().linha), StrokeKind::Inside);
         let mut x = r.left() + 14.0;
         let y = r.center().y;
         let mes = nome_mes(&self.competencia);
@@ -208,7 +216,7 @@ impl Central {
             Align2::LEFT_CENTER,
             format!("Tarefa de {mes}"),
             fonte("legenda"),
-            SUTIL,
+            tema().sutil,
         );
         x += medir(
             ui,
@@ -228,7 +236,7 @@ impl Central {
             Align2::LEFT_CENTER,
             prazo,
             fonte("legenda"),
-            APAGADO,
+            tema().apagado,
         );
         // à direita: as situações e "Ver no Mês"
         let mut xr = r.right() - 14.0;
@@ -243,7 +251,11 @@ impl Central {
             Align2::RIGHT_CENTER,
             ver,
             fonte("legenda_m"),
-            if resp.hovered() { TINTA } else { AZUL },
+            if resp.hovered() {
+                tema().tinta
+            } else {
+                tema().acento
+            },
         );
         let mut acao = None;
         if resp.clicked() {
@@ -266,7 +278,14 @@ impl Central {
                 p.rect_stroke(
                     b,
                     8.0,
-                    Stroke::new(1.0, if resp.hovered() { forte } else { LINHA_CAMPO }),
+                    Stroke::new(
+                        1.0,
+                        if resp.hovered() {
+                            forte
+                        } else {
+                            tema().linha_campo
+                        },
+                    ),
                     StrokeKind::Inside,
                 );
             }
@@ -275,7 +294,7 @@ impl Central {
                 Align2::CENTER_CENTER,
                 s.nome(),
                 f,
-                if on { tinta } else { APAGADO },
+                if on { tinta } else { tema().apagado },
             );
             if resp.clicked() && !on {
                 acao = Some(Some(s));
@@ -318,8 +337,16 @@ impl Central {
             return;
         };
         let quando = Local::now().naive_local();
+        let antes = fechamento::guardada(&base, &self.competencia, &tarefa.chave);
         match fechamento::marcar(&base, &self.competencia, tarefa, s, motivo, quando) {
-            Ok(()) => self.mes = None,
+            Ok(()) => {
+                let texto = if s == tarefa.situacao {
+                    format!("Motivo salvo: {}, {}", tarefa.nome, tarefa.empresa)
+                } else {
+                    format!("{}: {}, {}", s.nome(), tarefa.nome, tarefa.empresa)
+                };
+                self.oferecer_desfazer(texto, &tarefa.chave, antes);
+            }
             Err(e) => self.avisar("Mês", format!("Não gravei a situação:\n{e}"), true),
         }
     }
@@ -329,8 +356,13 @@ impl Central {
             return;
         };
         let quando = Local::now().naive_local();
+        let antes = fechamento::guardada(&base, &self.competencia, &tarefa.chave);
         match fechamento::marcar_item(&base, &self.competencia, tarefa, i, marcado, quando) {
-            Ok(()) => self.mes = None,
+            Ok(()) => {
+                let feito = if marcado { "marcado" } else { "desmarcado" };
+                let texto = format!("Passo {feito}: {}, {}", tarefa.nome, tarefa.empresa);
+                self.oferecer_desfazer(texto, &tarefa.chave, antes);
+            }
             Err(e) => self.avisar("Mês", format!("Não gravei o passo:\n{e}"), true),
         }
     }
@@ -398,7 +430,7 @@ impl Central {
                             dados.erros_modelo.join("; ")
                         ))
                         .font(fonte("legenda"))
-                        .color(VERMELHO_TINTA),
+                        .color(tema().vermelho_tinta),
                     );
                 }
                 ui.add_space(8.0);
@@ -470,14 +502,14 @@ impl Central {
                 .interact(b, ui.scope_id().with(id), Sense::click())
                 .on_hover_cursor(CursorIcon::PointingHand);
             if resp.hovered() {
-                ui.painter().rect_filled(b, 8.0, SOBRE);
+                ui.painter().rect_filled(b, 8.0, tema().sobre);
             }
             ui.painter().text(
                 b.center(),
                 Align2::CENTER_CENTER,
                 t,
                 fonte("secao"),
-                APAGADO,
+                tema().apagado,
             );
             resp.clicked()
         };
@@ -489,7 +521,7 @@ impl Central {
             Align2::LEFT_CENTER,
             &titulo,
             f_titulo,
-            TINTA,
+            tema().tinta,
         );
         if seta(ui, r.left() + 30.0 + w, "›", "mes_prox") {
             *passo = 1;
@@ -509,7 +541,7 @@ impl Central {
             Align2::LEFT_CENTER,
             sub,
             fonte("corpo"),
-            APAGADO,
+            tema().apagado,
         );
         // anel do andamento, à direita
         let c = pos2(r.right() - 34.0, r.center().y);
@@ -529,7 +561,7 @@ impl Central {
             Align2::CENTER_CENTER,
             format!("{pct}%"),
             fonte("corpo_m"),
-            TINTA,
+            tema().tinta,
         );
     }
 
@@ -537,6 +569,7 @@ impl Central {
         let est = &mut self.mes_estado;
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
+            ui.spacing_mut().interact_size.y = 30.0;
             let chip = |ui: &mut Ui, t: &str, on: bool, cor: Option<Color32>| -> bool {
                 visual::chip(ui, t, on, cor).clicked()
             };
@@ -555,7 +588,7 @@ impl Central {
                     continue;
                 }
                 let txt = format!("{} {f}/{t}", d.nome());
-                if chip(ui, &txt, est.depto == Some(d), Some(cor_depto(d.nome()).0)) {
+                if chip(ui, &txt, est.depto == Some(d), None) {
                     est.depto = if est.depto == Some(d) { None } else { Some(d) };
                 }
             }
@@ -633,23 +666,28 @@ impl Central {
                 }
                 + 6.0;
             let col = Rect::from_min_size(pos2(x, topo_fileira), vec2(lc, alt.max(120.0)));
-            ui.painter().rect_filled(col, 16.0, PAINEL);
+            ui.painter().rect_filled(col, 16.0, tema().painel);
             let (_, _, forte) = cores_situacao(s);
-            ui.painter()
-                .circle_filled(pos2(col.left() + 18.0, col.top() + 22.0), 4.0, forte);
+            icone(
+                ui.painter(),
+                icone_situacao(s),
+                pos2(col.left() + 10.0, col.top() + 15.0),
+                14.0,
+                forte,
+            );
             ui.painter().text(
                 pos2(col.left() + 28.0, col.top() + 22.0),
                 Align2::LEFT_CENTER,
                 s.nome(),
                 fonte("legenda_m"),
-                TINTA,
+                tema().tinta,
             );
             ui.painter().text(
                 pos2(col.right() - 14.0, col.top() + 22.0),
                 Align2::RIGHT_CENTER,
                 lista.len().to_string(),
                 fonte("legenda_m"),
-                SUTIL,
+                tema().sutil,
             );
             let mut y = col.top() + 44.0;
             for t in &lista[..mostrar] {
@@ -675,7 +713,11 @@ impl Central {
                     Align2::LEFT_CENTER,
                     txt,
                     fonte("legenda"),
-                    if resp.hovered() { AZUL } else { APAGADO },
+                    if resp.hovered() {
+                        tema().acento
+                    } else {
+                        tema().apagado
+                    },
                 );
                 if resp.clicked() {
                     if todas {
@@ -715,7 +757,7 @@ impl Central {
                     Align2::LEFT_CENTER,
                     prazo_txt,
                     fonte("legenda"),
-                    APAGADO,
+                    tema().apagado,
                 );
                 let x = Rect::from_center_size(
                     pos2(topo.right() - 10.0, topo.top() + 9.0),
@@ -729,7 +771,11 @@ impl Central {
                     "x",
                     x.min + vec2(3.0, 3.0),
                     16.0,
-                    if resp.hovered() { TINTA } else { SUTIL },
+                    if resp.hovered() {
+                        tema().tinta
+                    } else {
+                        tema().sutil
+                    },
                 );
                 if resp.clicked() {
                     *acao = Some(AcaoMes::Fechar);
@@ -741,13 +787,13 @@ impl Central {
                             22.0,
                             egui::FontFamily::Name(visual::MEDIO.into()),
                         ))
-                        .color(TINTA),
+                        .color(tema().tinta),
                 );
                 let emp = ui.add(
                     egui::Label::new(
                         egui::RichText::new(&t.empresa)
                             .font(fonte("corpo"))
-                            .color(AZUL),
+                            .color(tema().acento),
                     )
                     .sense(Sense::click()),
                 );
@@ -760,7 +806,7 @@ impl Central {
                 ui.label(
                     egui::RichText::new("Situação")
                         .font(fonte("legenda_m"))
-                        .color(SUTIL),
+                        .color(tema().sutil),
                 );
                 ui.horizontal_wrapped(|ui| {
                     ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
@@ -778,7 +824,14 @@ impl Central {
                             p.rect_stroke(
                                 r,
                                 8.0,
-                                Stroke::new(1.0, if resp.hovered() { forte } else { LINHA_CAMPO }),
+                                Stroke::new(
+                                    1.0,
+                                    if resp.hovered() {
+                                        forte
+                                    } else {
+                                        tema().linha_campo
+                                    },
+                                ),
                                 StrokeKind::Inside,
                             );
                         }
@@ -787,7 +840,7 @@ impl Central {
                             Align2::CENTER_CENTER,
                             s.nome(),
                             f,
-                            if on { cor } else { APAGADO },
+                            if on { cor } else { tema().apagado },
                         );
                         if resp.on_hover_cursor(CursorIcon::PointingHand).clicked() && !on {
                             *acao = Some(AcaoMes::Situacao(t.clone(), s));
@@ -796,17 +849,21 @@ impl Central {
                 });
                 // o que a Central viu nos arquivos e se é isso que vale ou a marcação
                 if let Some(txt) = texto_visto(t) {
-                    ui.label(egui::RichText::new(txt).font(fonte("legenda")).color(SUTIL));
+                    ui.label(
+                        egui::RichText::new(txt)
+                            .font(fonte("legenda"))
+                            .color(tema().sutil),
+                    );
                 }
                 ui.add_space(4.0);
                 ui.label(
                     egui::RichText::new("Motivo (aguardando ou com erro)")
                         .font(fonte("legenda_m"))
-                        .color(SUTIL),
+                        .color(tema().sutil),
                 );
                 let campo = ui.add(
                     egui::TextEdit::multiline(&mut self.mes_estado.motivo)
-                        .hint_text("Ex.: falta o OFX do Bradesco")
+                        .hint_text("Ex.: falta o OFX do banco")
                         .desired_rows(2)
                         .desired_width(f32::INFINITY),
                 );
@@ -830,7 +887,7 @@ impl Central {
                             ui.label(
                                 egui::RichText::new(desc)
                                     .font(fonte("legenda"))
-                                    .color(APAGADO),
+                                    .color(tema().apagado),
                             );
                         }
                         ui.add_space(4.0);
@@ -850,7 +907,7 @@ impl Central {
                         ui.label(
                             egui::RichText::new(format!("Passos · {feitos} de {}", t.itens.len()))
                                 .font(fonte("legenda_m"))
-                                .color(SUTIL),
+                                .color(tema().sutil),
                         );
                         for (i, (txt, marcado)) in t.itens.iter().enumerate() {
                             if passo_checklist(ui, txt, *marcado, i) {
@@ -864,7 +921,7 @@ impl Central {
                     ui.label(
                         egui::RichText::new(format!("Última mudança: {}", data_br(&t.quando)))
                             .font(fonte("legenda"))
-                            .color(SUTIL),
+                            .color(tema().sutil),
                     );
                 }
             });
@@ -912,7 +969,7 @@ fn proximo_prazo(dados: &Dados, hoje: NaiveDate) -> Option<(&'static str, NaiveD
 
 fn anel(ui: &Ui, c: egui::Pos2, raio: f32, frac: f32) {
     let p = ui.painter();
-    p.circle_stroke(c, raio, Stroke::new(7.0, PAINEL));
+    p.circle_stroke(c, raio, Stroke::new(7.0, tema().painel));
     if frac > 0.0 {
         let n = 64;
         let pts: Vec<egui::Pos2> = (0..=n)
@@ -922,7 +979,7 @@ fn anel(ui: &Ui, c: egui::Pos2, raio: f32, frac: f32) {
                 c + vec2(a.cos(), a.sin()) * raio
             })
             .collect();
-        p.add(Shape::line(pts, Stroke::new(7.0, VERDE)));
+        p.add(Shape::line(pts, Stroke::new(7.0, tema().verde)));
     }
 }
 
@@ -932,11 +989,16 @@ fn cartao_tarefa(ui: &mut Ui, r: Rect, t: &Tarefa, selecionada: bool, dados: &Da
         .interact(r, ui.scope_id().with(("tarefa", &t.chave)), Sense::click())
         .on_hover_cursor(CursorIcon::PointingHand);
     let p = ui.painter();
-    p.rect_filled(r, 12.0, ELEVADO);
+    p.rect_filled(r, 12.0, tema().elevado);
     if selecionada {
-        p.rect_stroke(r, 12.0, Stroke::new(2.0, AZUL), StrokeKind::Inside);
+        p.rect_stroke(r, 12.0, Stroke::new(1.5, tema().tinta), StrokeKind::Inside);
     } else if resp.hovered() {
-        p.rect_stroke(r, 12.0, Stroke::new(1.0, LINHA_CAMPO), StrokeKind::Inside);
+        p.rect_stroke(
+            r,
+            12.0,
+            Stroke::new(1.0, tema().linha_campo),
+            StrokeKind::Inside,
+        );
     }
     let (_, fundo, cor) = cor_depto(t.depto.nome());
     let mut x = r.left() + 10.0;
@@ -947,8 +1009,8 @@ fn cartao_tarefa(ui: &mut Ui, r: Rect, t: &Tarefa, selecionada: bool, dados: &Da
             ui,
             pos2(x, r.top() + 10.0),
             &format!("{feitos}/{}", t.itens.len()),
-            PAINEL,
-            APAGADO,
+            tema().painel,
+            tema().apagado,
         );
     }
     texto(
@@ -956,7 +1018,7 @@ fn cartao_tarefa(ui: &mut Ui, r: Rect, t: &Tarefa, selecionada: bool, dados: &Da
         pos2(r.left() + 10.0, r.top() + 32.0),
         &t.nome,
         fonte("corpo_m"),
-        TINTA,
+        tema().tinta,
         r.width() - 20.0,
         1,
     );
@@ -969,17 +1031,17 @@ fn cartao_tarefa(ui: &mut Ui, r: Rect, t: &Tarefa, selecionada: bool, dados: &Da
         Situacao::Aguardando | Situacao::Erro if !explicacao.is_empty() => (
             format!("{} · {}", t.empresa, explicacao),
             if t.situacao == Situacao::Erro {
-                VERMELHO_TINTA
+                tema().vermelho_tinta
             } else {
-                AMBAR_TINTA
+                tema().ambar_tinta
             },
         ),
-        Situacao::Feita => (t.empresa.clone(), POSITIVO),
+        Situacao::Feita => (t.empresa.clone(), tema().positivo),
         _ => {
             let pz = fechamento::prazo(t.depto, &dados.competencia).limite;
             match pz {
-                Some(l) => (format!("{} · até {}", t.empresa, ddmm(l)), APAGADO),
-                None => (t.empresa.clone(), APAGADO),
+                Some(l) => (format!("{} · até {}", t.empresa, ddmm(l)), tema().apagado),
+                None => (t.empresa.clone(), tema().apagado),
             }
         }
     };
@@ -1021,24 +1083,34 @@ fn passo_checklist(ui: &mut Ui, txt: &str, marcado: bool, i: usize) -> bool {
     let _ = i;
     let p = ui.painter();
     let (fundo, borda) = if marcado {
-        (
-            Color32::from_rgb(0xF2, 0xFB, 0xF6),
-            Color32::from_rgb(0xBF, 0xE8, 0xD2),
-        )
+        (tema().painel, tema().linha)
     } else {
-        (ELEVADO, if resp.hovered() { LINHA_CAMPO } else { LINHA })
+        (
+            tema().elevado,
+            if resp.hovered() {
+                tema().linha_campo
+            } else {
+                tema().linha
+            },
+        )
     };
     p.rect_filled(r, 12.0, fundo);
     p.rect_stroke(r, 12.0, Stroke::new(1.0, borda), StrokeKind::Inside);
     let caixa = Rect::from_min_size(pos2(r.left() + 12.0, r.center().y - 10.0), vec2(20.0, 20.0));
     if marcado {
-        p.rect_filled(caixa, 6.0, VERDE);
-        icone(p, "check", caixa.min + vec2(2.0, 2.0), 16.0, TRILHO_TINTA);
+        p.rect_filled(caixa, 6.0, tema().verde);
+        icone(
+            p,
+            "check",
+            caixa.min + vec2(2.0, 2.0),
+            16.0,
+            tema().sobre_forte,
+        );
     } else {
         p.rect_stroke(
             caixa,
             6.0,
-            Stroke::new(2.0, LINHA_CAMPO),
+            Stroke::new(2.0, tema().linha_campo),
             StrokeKind::Inside,
         );
     }
@@ -1047,7 +1119,7 @@ fn passo_checklist(ui: &mut Ui, txt: &str, marcado: bool, i: usize) -> bool {
         pos2(r.left() + 42.0, r.top() + 10.0),
         txt,
         fonte("corpo"),
-        if marcado { SUTIL } else { TINTA },
+        if marcado { tema().sutil } else { tema().tinta },
         w - 52.0,
         3,
     );
@@ -1080,7 +1152,7 @@ fn linha_do_fechamento(ui: &mut Ui, dados: &Dados, hoje: NaiveDate) {
         Align2::LEFT_TOP,
         "Linha do fechamento",
         fonte("nav"),
-        TINTA,
+        tema().tinta,
     );
     let w_t = medir(ui, "Linha do fechamento", fonte("nav"), f32::INFINITY).x;
     p.text(
@@ -1091,7 +1163,7 @@ fn linha_do_fechamento(ui: &mut Ui, dados: &Dados, hoje: NaiveDate) {
             MESES[mes as usize - 1].to_lowercase()
         ),
         fonte("legenda"),
-        SUTIL,
+        tema().sutil,
     );
     let rotulo = 130.0;
     let x0 = d.left() + rotulo;
@@ -1106,9 +1178,9 @@ fn linha_do_fechamento(ui: &mut Ui, dados: &Dados, hoje: NaiveDate) {
         let cel = Rect::from_min_size(pos2(xd(dia as f32), y_dias - 11.0), vec2(dia_w, 22.0))
             .shrink2(vec2(1.0, 0.0));
         if data == hoje {
-            p.rect_filled(cel, 6.0, TRILHO);
+            p.rect_filled(cel, 6.0, tema().tinta);
         } else if !util {
-            p.rect_filled(cel, 6.0, PAINEL);
+            p.rect_filled(cel, 6.0, tema().painel);
         }
         if dia_w >= 18.0 || dia % 2 == 1 || data == hoje {
             p.text(
@@ -1117,11 +1189,11 @@ fn linha_do_fechamento(ui: &mut Ui, dados: &Dados, hoje: NaiveDate) {
                 dia.to_string(),
                 fonte("contagem"),
                 if data == hoje {
-                    ACENTO
+                    tema().elevado
                 } else if util {
-                    APAGADO
+                    tema().apagado
                 } else {
-                    INATIVO
+                    tema().inativo
                 },
             );
         }
@@ -1135,14 +1207,14 @@ fn linha_do_fechamento(ui: &mut Ui, dados: &Dados, hoje: NaiveDate) {
             Align2::LEFT_CENTER,
             dep.nome(),
             fonte("corpo_m"),
-            forte,
+            tema().tinta,
         );
         p.text(
             pos2(d.left(), y + 27.0),
             Align2::LEFT_CENTER,
             format!("{feitas}/{total}"),
             fonte("legenda"),
-            SUTIL,
+            tema().sutil,
         );
         let pz = fechamento::prazo(*dep, &dados.competencia);
         let banda_y = Rect::from_min_size(pos2(x0, y + 4.0), vec2(0.0, 26.0));
@@ -1170,29 +1242,28 @@ fn linha_do_fechamento(ui: &mut Ui, dados: &Dados, hoje: NaiveDate) {
                             c + vec2(0.0, s),
                             c + vec2(-s, 0.0),
                         ],
-                        VERDE,
-                        Stroke::new(1.5, ELEVADO),
+                        tema().verde,
+                        Stroke::new(1.5, tema().elevado),
                     ));
                 }
                 let txt = format!("até {}", ddmm(lim));
                 let w_txt = medir(ui, &txt, fonte("contagem"), f32::INFINITY).x;
                 if banda.width() > w_txt + 70.0 {
-                    let cor_txt = if feitas as f32 / total.max(1) as f32 > 0.6 {
-                        TRILHO_TINTA
-                    } else {
-                        tinta
-                    };
-                    p.text(
-                        pos2(banda.right() - 8.0, banda.center().y),
-                        Align2::RIGHT_CENTER,
-                        txt,
-                        fonte("contagem"),
-                        if feitas == total {
-                            TRILHO_TINTA
-                        } else {
-                            cor_txt
-                        },
-                    );
+                    // no pedaço preenchido o texto troca de cor, para continuar legível nos dois lados
+                    let cheio = banda.width() * feitas as f32 / total.max(1) as f32;
+                    let mut pintado = banda;
+                    pintado.set_width(cheio);
+                    let mut resto = banda;
+                    resto.min.x += cheio;
+                    for (area, cor_txt) in [(resto, tinta), (pintado, tema().sobre_forte)] {
+                        p.with_clip_rect(area.intersect(p.clip_rect())).text(
+                            pos2(banda.right() - 8.0, banda.center().y),
+                            Align2::RIGHT_CENTER,
+                            &txt,
+                            fonte("contagem"),
+                            cor_txt,
+                        );
+                    }
                 } else {
                     // faixa curta: o prazo fica do lado de fora
                     p.text(
@@ -1239,7 +1310,7 @@ fn linha_do_fechamento(ui: &mut Ui, dados: &Dados, hoje: NaiveDate) {
         let x = xd(hoje.day() as f32 + 0.5);
         p.line_segment(
             [pos2(x, y_dias + 12.0), pos2(x, y - 6.0)],
-            Stroke::new(2.0, TRILHO),
+            Stroke::new(2.0, tema().tinta),
         );
     }
 }

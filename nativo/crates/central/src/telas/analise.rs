@@ -14,15 +14,10 @@ use nucleo::fechamento::{self, Depto, Previsao, Rumo, Situacao, Tarefa, Tipo};
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
-use visual::{
-    cor_depto, fonte, medir, ACENTO, AMBAR_FUNDO, AMBAR_TINTA, APAGADO, AZUL, ELEVADO, INATIVO,
-    LINHA, PAINEL, POSITIVO, POSITIVO_FUNDO, SOBRE, SUTIL, TINTA, TRILHO, TRILHO_APAGADO,
-    TRILHO_ATIVO, TRILHO_SUTIL, TRILHO_TINTA, VERDE, VERMELHO, VERMELHO_FUNDO, VERMELHO_TINTA,
-};
+use visual::{cor_depto, fonte, medir, tema};
 
 const MESES_ANALISE: i32 = 6;
 const RELER: Duration = Duration::from_secs(15);
-const VERMELHO_CLARO: Color32 = Color32::from_rgb(0xFF, 0x8A, 0x7A);
 
 /// As tarefas de todas as empresas nas últimas competências (da mais antiga para a do Mês).
 pub(crate) struct Meses {
@@ -123,7 +118,7 @@ impl Central {
 
 // ---------------------------------------------------------------- peças
 
-/// Faixa escura do topo: abas das três telas, legenda, título e os números à direita.
+/// Cartão do topo: abas das três telas, legenda, título e os números à direita.
 fn heroi(
     ui: &mut Ui,
     qual: Qual,
@@ -144,7 +139,7 @@ fn heroi(
     let alto = 24.0 + 32.0 + 18.0 + 20.0 + h_titulo + 26.0;
     let (r, _) = ui.allocate_exact_size(vec2(w, alto), Sense::hover());
     let p = ui.painter().clone();
-    p.rect_filled(r, 20.0, TRILHO);
+    cartao(ui, r);
     // abas
     let mut x = r.left() + 24.0;
     let y = r.top() + 24.0;
@@ -156,7 +151,7 @@ fn heroi(
     p.rect_filled(
         Rect::from_min_size(pos2(x, y), vec2(caixa_w, 32.0)),
         11.0,
-        TRILHO_ATIVO,
+        tema().painel,
     );
     x += 4.0;
     for (q, t) in [
@@ -170,19 +165,17 @@ fn heroi(
             .interact(b, ui.scope_id().with(("aba_analise", t)), Sense::click())
             .on_hover_cursor(CursorIcon::PointingHand);
         if q == qual {
-            p.rect_filled(b, 8.0, ELEVADO);
+            p.rect_filled(b, 8.0, tema().marcado);
         }
         p.text(
             b.center(),
             Align2::CENTER_CENTER,
             t,
             fonte("legenda_m"),
-            if q == qual {
-                TINTA
-            } else if resp.hovered() {
-                TRILHO_TINTA
+            if q == qual || resp.hovered() {
+                tema().tinta
             } else {
-                TRILHO_APAGADO
+                tema().apagado
             },
         );
         if resp.clicked() && q != qual {
@@ -196,14 +189,14 @@ fn heroi(
         Align2::LEFT_TOP,
         legenda,
         fonte("corpo"),
-        TRILHO_SUTIL,
+        tema().sutil,
     );
     texto(
         ui,
         pos2(r.left() + 28.0, yl + 22.0),
         titulo,
         f_titulo,
-        TRILHO_TINTA,
+        tema().tinta,
         w_titulo,
         4,
     );
@@ -226,7 +219,7 @@ fn heroi(
                 pos2(x, base - 16.0),
                 rot,
                 fonte("legenda"),
-                TRILHO_SUTIL,
+                tema().sutil,
                 cw - 8.0,
                 2,
             );
@@ -239,7 +232,7 @@ fn cartao_titulo(ui: &mut Ui, w: f32, alto: f32, titulo: &str, legenda: &str) ->
     let (r, _) = ui.allocate_exact_size(vec2(w, alto), Sense::hover());
     let d = cartao(ui, r);
     let p = ui.painter();
-    p.text(d.min, Align2::LEFT_TOP, titulo, fonte("nav"), TINTA);
+    p.text(d.min, Align2::LEFT_TOP, titulo, fonte("nav"), tema().tinta);
     if !legenda.is_empty() {
         let tw = medir(ui, titulo, fonte("nav"), f32::INFINITY).x;
         p.text(
@@ -247,7 +240,7 @@ fn cartao_titulo(ui: &mut Ui, w: f32, alto: f32, titulo: &str, legenda: &str) ->
             Align2::LEFT_TOP,
             legenda,
             fonte("legenda"),
-            SUTIL,
+            tema().sutil,
         );
     }
     Rect::from_min_max(pos2(d.left(), d.top() + 30.0), d.max)
@@ -256,7 +249,15 @@ fn cartao_titulo(ui: &mut Ui, w: f32, alto: f32, titulo: &str, legenda: &str) ->
 fn vazio(ui: &mut Ui, w: f32, titulo: &str, texto_: &str) {
     let alto = 18.0 + 30.0 + medir(ui, texto_, fonte("corpo"), w - 36.0).y + 18.0;
     let d = cartao_titulo(ui, w, alto, titulo, "");
-    texto(ui, d.min, texto_, fonte("corpo"), APAGADO, d.width(), 6);
+    texto(
+        ui,
+        d.min,
+        texto_,
+        fonte("corpo"),
+        tema().apagado,
+        d.width(),
+        6,
+    );
 }
 
 /// Linha clicável (hover em `SOBRE`); devolve se foi clicada.
@@ -265,16 +266,16 @@ fn linha_clicavel(ui: &Ui, r: Rect, id: impl std::hash::Hash + std::fmt::Debug) 
         .interact(r, ui.scope_id().with(id), Sense::click())
         .on_hover_cursor(CursorIcon::PointingHand);
     if resp.hovered() {
-        ui.painter().rect_filled(r, 10.0, SOBRE);
+        ui.painter().rect_filled(r, 10.0, tema().sobre);
     }
     resp.clicked()
 }
 
-/// Barra empilhada trabalho (escuro) / espera (azul) / erro (vermelho), escala `max` dias.
+/// Barra empilhada trabalho (jade) / espera (âmbar) / erro (vermelho), escala `max` dias.
 fn barra_tempo(ui: &Ui, r: Rect, v: [f64; 3], max: f64) {
     let p = ui.painter();
     let mut x = r.left();
-    for (val, cor) in v.iter().zip([TRILHO, AZUL, VERMELHO]) {
+    for (val, cor) in v.iter().zip([tema().acento, tema().ambar, tema().vermelho]) {
         if *val <= 0.0 {
             continue;
         }
@@ -290,7 +291,11 @@ fn barra_tempo(ui: &Ui, r: Rect, v: [f64; 3], max: f64) {
 
 fn legenda_tempo(ui: &Ui, pos: egui::Pos2) {
     let mut x = pos.x;
-    for (t, c) in [("trabalho", TRILHO), ("espera", AZUL), ("erro", VERMELHO)] {
+    for (t, c) in [
+        ("trabalho", tema().acento),
+        ("espera", tema().ambar),
+        ("erro", tema().vermelho),
+    ] {
         ui.painter().rect_filled(
             Rect::from_min_size(pos2(x, pos.y - 5.0), vec2(10.0, 10.0)),
             2.0,
@@ -302,7 +307,7 @@ fn legenda_tempo(ui: &Ui, pos: egui::Pos2) {
             Align2::LEFT_CENTER,
             t,
             fonte("contagem"),
-            APAGADO,
+            tema().apagado,
         );
         x += medir(ui, t, fonte("contagem"), f32::INFINITY).x + 12.0;
     }
@@ -378,12 +383,12 @@ fn prazos(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
         (
             (total - feitas).to_string(),
             format!("tarefas abertas de {total}"),
-            TRILHO_TINTA,
+            tema().tinta,
         ),
         (
             fim.map(ddmm).unwrap_or_else(|| "—".into()),
             "fim previsto".to_string(),
-            ACENTO,
+            tema().acento,
         ),
         (
             risco.to_string(),
@@ -393,9 +398,9 @@ fn prazos(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
                 "prazos em risco".into()
             },
             if risco > 0 {
-                VERMELHO_CLARO
+                tema().vermelho_tinta
             } else {
-                TRILHO_TINTA
+                tema().tinta
             },
         ),
     ];
@@ -449,7 +454,7 @@ fn prazos(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
             "A previsão usa as tarefas feitas neste mês: a data da marcação ou, sem ela, a do TXT, da revisão ou do PDF que a Central viu.",
         )
         .font(fonte("legenda"))
-        .color(SUTIL),
+        .color(tema().sutil),
     );
 }
 
@@ -506,7 +511,7 @@ fn queima_ui(
                     pos2(cx + lw / 2.0, area.bottom()),
                 ),
                 0.0,
-                Color32::from_rgb(0xF5, 0xF4, 0xF0),
+                tema().painel,
             );
         }
         let mostra = dias <= 31.0 || dd.day() % 2 == 1;
@@ -520,7 +525,11 @@ fn queima_ui(
                     ddmm(dd)
                 },
                 fonte("contagem"),
-                if dd == hoje { TINTA } else { SUTIL },
+                if dd == hoje {
+                    tema().tinta
+                } else {
+                    tema().sutil
+                },
             );
         }
         dd += Dias::days(1);
@@ -531,14 +540,14 @@ fn queima_ui(
         let yy = y(n);
         p.line_segment(
             [pos2(area.left(), yy), pos2(area.right(), yy)],
-            Stroke::new(1.0, LINHA),
+            Stroke::new(1.0, tema().linha),
         );
         p.text(
             pos2(area.left() - 8.0, yy),
             Align2::RIGHT_CENTER,
             format!("{}", n.round() as i64),
             fonte("contagem"),
-            SUTIL,
+            tema().sutil,
         );
     }
     // limites dos departamentos
@@ -574,7 +583,7 @@ fn queima_ui(
         .map(|(dia, n)| pos2(x(*dia), y(*n as f32)))
         .collect();
     if pts.len() > 1 {
-        p.add(Shape::line(pts.clone(), Stroke::new(3.0, TINTA)));
+        p.add(Shape::line(pts.clone(), Stroke::new(3.0, tema().tinta)));
     }
     // previsão: do hoje ao fim, no ritmo, só em dia útil
     if let Some((_, abertas)) = q.last() {
@@ -596,14 +605,14 @@ fn queima_ui(
             }
             p.add(Shape::dashed_line(
                 &prev_pts,
-                Stroke::new(2.5, AZUL),
+                Stroke::new(2.5, tema().acento),
                 6.0,
                 5.0,
             ));
         }
         if let Some(pt) = pts.last() {
-            p.circle_filled(*pt, 5.0, ACENTO);
-            p.circle_stroke(*pt, 5.0, Stroke::new(2.0, TINTA));
+            p.circle_filled(*pt, 5.0, tema().acento);
+            p.circle_stroke(*pt, 5.0, Stroke::new(2.0, tema().tinta));
             let embaixo = pt.y < area.top() + 30.0;
             p.text(
                 *pt + if embaixo {
@@ -618,7 +627,7 @@ fn queima_ui(
                 },
                 format!("hoje · {abertas}"),
                 fonte("legenda_m"),
-                TINTA,
+                tema().tinta,
             );
         }
     }
@@ -648,23 +657,23 @@ fn deptos_ui(ui: &mut Ui, w: f32, prev: &[Previsao], comp: &str) {
     };
     let mut yy = d.top() + 4.0;
     for pv in prev {
-        let (forte, fundo, tinta) = cor_depto(pv.depto.nome());
+        let (_, fundo, tinta) = cor_depto(pv.depto.nome());
         p.text(
             pos2(d.left(), yy + 8.0),
             Align2::LEFT_CENTER,
             pv.depto.nome(),
             fonte("corpo_m"),
-            forte,
+            tema().tinta,
         );
         p.text(
             pos2(d.left(), yy + 26.0),
             Align2::LEFT_CENTER,
             format!("{} de {}", pv.feitas, pv.total),
             fonte("legenda"),
-            SUTIL,
+            tema().sutil,
         );
         let trilho = Rect::from_min_size(pos2(barra_x0, yy + 4.0), vec2(barra_w, 26.0));
-        p.rect_filled(trilho, 8.0, PAINEL);
+        p.rect_filled(trilho, 8.0, tema().painel);
         if let Some(dt) = pv.data {
             p.rect_filled(
                 Rect::from_min_max(trilho.min, pos2(xd(dt), trilho.bottom())),
@@ -683,8 +692,8 @@ fn deptos_ui(ui: &mut Ui, w: f32, prev: &[Previsao], comp: &str) {
                         c + vec2(0.0, s),
                         c + vec2(-s, 0.0),
                     ],
-                    VERDE,
-                    Stroke::new(1.5, ELEVADO),
+                    tema().verde,
+                    Stroke::new(1.5, tema().elevado),
                 ));
             }
         }
@@ -696,13 +705,21 @@ fn deptos_ui(ui: &mut Ui, w: f32, prev: &[Previsao], comp: &str) {
                     pos2(xx + 2.0, trilho.bottom() + 3.0),
                 ),
                 2.0,
-                VERMELHO,
+                tema().vermelho,
             );
         }
         if let Some(dt) = pv.data {
             let c = pos2(xd(dt) - 4.0, trilho.center().y);
-            p.circle_filled(c, 9.0, ELEVADO);
-            p.circle_filled(c, 7.0, if pv.rumo == Rumo::Feito { VERDE } else { AZUL });
+            p.circle_filled(c, 9.0, tema().elevado);
+            p.circle_filled(
+                c,
+                7.0,
+                if pv.rumo == Rumo::Feito {
+                    tema().verde
+                } else {
+                    tema().tinta
+                },
+            );
         }
         let (tag, f, t) = match pv.rumo {
             Rumo::Feito => (
@@ -712,24 +729,24 @@ fn deptos_ui(ui: &mut Ui, w: f32, prev: &[Previsao], comp: &str) {
                         .map(|d| format!(" em {}", ddmm(d)))
                         .unwrap_or_default()
                 ),
-                POSITIVO_FUNDO,
-                POSITIVO,
+                tema().positivo_fundo,
+                tema().positivo,
             ),
             Rumo::NaMeta => (
                 format!(
                     "Previsão {}, na meta",
                     pv.data.map(ddmm).unwrap_or_default()
                 ),
-                POSITIVO_FUNDO,
-                POSITIVO,
+                tema().positivo_fundo,
+                tema().positivo,
             ),
             Rumo::DepoisDaMeta => (
                 format!(
                     "Previsão {}, depois da meta",
                     pv.data.map(ddmm).unwrap_or_default()
                 ),
-                AMBAR_FUNDO,
-                AMBAR_TINTA,
+                tema().ambar_fundo,
+                tema().ambar_tinta,
             ),
             Rumo::Atrasa(n) => (
                 format!(
@@ -741,11 +758,11 @@ fn deptos_ui(ui: &mut Ui, w: f32, prev: &[Previsao], comp: &str) {
                         format!("{n} dias úteis")
                     }
                 ),
-                VERMELHO_FUNDO,
-                VERMELHO_TINTA,
+                tema().vermelho_fundo,
+                tema().vermelho_tinta,
             ),
-            Rumo::SemRitmo => ("Sem ritmo ainda".into(), PAINEL, APAGADO),
-            Rumo::SemData => ("Depende da apuração".into(), PAINEL, APAGADO),
+            Rumo::SemRitmo => ("Sem ritmo ainda".into(), tema().painel, tema().apagado),
+            Rumo::SemData => ("Depende da apuração".into(), tema().painel, tema().apagado),
         };
         let _ = tinta;
         let tw = medir(ui, &tag, fonte("legenda_m"), f32::INFINITY).x + 20.0;
@@ -790,7 +807,7 @@ fn lista_tarefas(
             d.min + vec2(0.0, 6.0),
             sem_nada,
             fonte("corpo"),
-            POSITIVO,
+            tema().positivo,
             d.width(),
             1,
         );
@@ -814,7 +831,7 @@ fn lista_tarefas(
             pos2(x, y + 3.0),
             &t.nome,
             fonte("corpo_m"),
-            TINTA,
+            tema().tinta,
             d.width() * 0.45,
             1,
         );
@@ -833,7 +850,7 @@ fn lista_tarefas(
             pos2(d.left(), y + 24.0),
             &det,
             fonte("legenda"),
-            APAGADO,
+            tema().apagado,
             d.width(),
             1,
         );
@@ -845,7 +862,7 @@ fn lista_tarefas(
             Align2::LEFT_CENTER,
             format!("+ {} no Mês", lista.len() - mostrar),
             fonte("legenda"),
-            APAGADO,
+            tema().apagado,
         );
     }
 }
@@ -894,12 +911,12 @@ fn gargalos(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
                     (
                         um_decimal(g[1]),
                         "dias esperando, em média".to_string(),
-                        ACENTO,
+                        tema().acento,
                     ),
                     (
                         um_decimal(g[2]),
                         "dias com erro, em média".to_string(),
-                        TRILHO_TINTA,
+                        tema().tinta,
                     ),
                 ],
             )
@@ -971,13 +988,12 @@ fn gargalos(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
         legenda_tempo(ui, pos2(d.right() - 200.0, d.top() - 21.0));
         let mut y = d.top() + 4.0;
         for (nome, v) in &linhas {
-            let (forte, _, _) = cor_depto(nome);
             ui.painter().text(
                 pos2(d.left(), y + 11.0),
                 Align2::LEFT_CENTER,
                 nome,
                 fonte("corpo_m"),
-                forte,
+                tema().tinta,
             );
             barra_tempo(
                 ui,
@@ -990,7 +1006,7 @@ fn gargalos(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
                 Align2::RIGHT_CENTER,
                 um_decimal(v.iter().sum()),
                 fonte("corpo_m"),
-                TINTA,
+                tema().tinta,
             );
             y += 34.0;
         }
@@ -1044,7 +1060,7 @@ fn gargalos(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
                 pos2(d.left(), y + 3.0),
                 &format!("{} · {}", t.nome, t.empresa),
                 fonte("corpo_m"),
-                TINTA,
+                tema().tinta,
                 d.width(),
                 1,
             );
@@ -1061,7 +1077,7 @@ fn gargalos(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
                 pos2(d.left(), y + 24.0),
                 &det,
                 fonte("legenda"),
-                APAGADO,
+                tema().apagado,
                 d.width(),
                 1,
             );
@@ -1223,12 +1239,14 @@ fn comparar(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
             Align2::LEFT_CENTER,
             *c,
             fonte("legenda"),
-            SUTIL,
+            tema().sutil,
         );
     }
     // cor da célula: melhor (verde) a pior (vermelho) entre as empresas
     let calor = |v: Option<f64>, vals: &[Option<f64>], maior_melhor: bool| -> (Color32, Color32) {
-        let Some(v) = v else { return (PAINEL, INATIVO) };
+        let Some(v) = v else {
+            return (tema().painel, tema().inativo);
+        };
         let lista: Vec<f64> = vals.iter().flatten().copied().collect();
         let (lo, hi) = lista
             .iter()
@@ -1238,13 +1256,10 @@ fn comparar(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
             r = 1.0 - r;
         }
         match (r * 3.999) as usize {
-            0 => (POSITIVO_FUNDO, POSITIVO),
-            1 => (
-                Color32::from_rgb(0xF2, 0xF7, 0xDA),
-                Color32::from_rgb(0x4A, 0x5A, 0x12),
-            ),
-            2 => (AMBAR_FUNDO, AMBAR_TINTA),
-            _ => (VERMELHO_FUNDO, VERMELHO_TINTA),
+            0 => (tema().positivo_fundo, tema().positivo),
+            1 => (tema().contagem, tema().tinta),
+            2 => (tema().ambar_fundo, tema().ambar_tinta),
+            _ => (tema().vermelho_fundo, tema().vermelho_tinta),
         }
     };
     let dias: Vec<Option<f64>> = linhas.iter().map(|l| l.dia_medio).collect();
@@ -1256,7 +1271,7 @@ fn comparar(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
         let r = Rect::from_min_size(pos2(d.left() - 8.0, y), vec2(d.width() + 16.0, 50.0));
         p.line_segment(
             [pos2(d.left(), y), pos2(d.right(), y)],
-            Stroke::new(1.0, LINHA),
+            Stroke::new(1.0, tema().linha),
         );
         if linha_clicavel(ui, r, ("cmp", &l.nome)) {
             *ir = Some(Ir::Empresa(l.nome.clone()));
@@ -1267,7 +1282,7 @@ fn comparar(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
             pos2(xs[0] + 4.0, meio - 9.0),
             &l.nome,
             fonte("corpo_m"),
-            TINTA,
+            tema().tinta,
             xs[1] - xs[0] - 12.0,
             1,
         );
@@ -1277,16 +1292,16 @@ fn comparar(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
             Align2::LEFT_CENTER,
             format!("{} de {}", l.feitas, l.total),
             fonte("legenda"),
-            TINTA,
+            tema().tinta,
         );
         let bw = xs[2] - xs[1] - 20.0;
         let b = Rect::from_min_size(pos2(xs[1] + 4.0, meio + 4.0), vec2(bw, 6.0));
-        p.rect_filled(b, 3.0, PAINEL);
+        p.rect_filled(b, 3.0, tema().painel);
         if l.total > 0 {
             p.rect_filled(
                 Rect::from_min_size(b.min, vec2(bw * l.feitas as f32 / l.total as f32, 6.0)),
                 3.0,
-                TINTA,
+                tema().tinta,
             );
         }
         let celula = |i: usize, txt: String, cores: (Color32, Color32)| {
@@ -1337,7 +1352,7 @@ fn comparar(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
         if tem_mes {
             p.add(Shape::dashed_line(
                 &[pos2(sr.left(), yv(15.0)), pos2(sr.right(), yv(15.0))],
-                Stroke::new(1.0, VERDE),
+                Stroke::new(1.0, tema().verde),
                 3.0,
                 3.0,
             ));
@@ -1357,10 +1372,10 @@ fn comparar(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
             })
             .collect();
         if pts.len() >= 2 {
-            p.add(Shape::line(pts.clone(), Stroke::new(2.0, TINTA)));
+            p.add(Shape::line(pts.clone(), Stroke::new(2.0, tema().tinta)));
         }
         for pt in &pts {
-            p.circle_filled(*pt, 2.5, TINTA);
+            p.circle_filled(*pt, 2.5, tema().tinta);
         }
         if pts.is_empty() {
             p.text(
@@ -1368,7 +1383,7 @@ fn comparar(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
                 Align2::LEFT_CENTER,
                 "sem meses fechados",
                 fonte("contagem"),
-                INATIVO,
+                tema().inativo,
             );
         }
         y += 54.0;
@@ -1378,7 +1393,7 @@ fn comparar(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
         Align2::LEFT_CENTER,
         "Cor: melhor (verde) a pior (vermelho) entre as empresas. Tracejado: dia 15, meta do Fiscal. Dia de fechar = a última tarefa marcada como feita.",
         fonte("contagem"),
-        SUTIL,
+        tema().sutil,
     );
     ui.add_space(18.0);
     // onde cada empresa gasta o tempo
@@ -1412,7 +1427,7 @@ fn comparar(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
                 pos2(d.left(), y + 2.0),
                 &l.nome,
                 fonte("corpo_m"),
-                TINTA,
+                tema().tinta,
                 170.0,
                 1,
             );
@@ -1432,7 +1447,7 @@ fn comparar(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
                     "—".into()
                 },
                 fonte("legenda_m"),
-                AZUL,
+                tema().acento,
             );
             y += 34.0;
         }

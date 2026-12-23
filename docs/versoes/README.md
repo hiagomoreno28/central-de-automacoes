@@ -4,6 +4,7 @@ Cada pasta `vX.Y/` tem um `NOTAS.md` com o que mudou naquela versão, os PRs que
 
 | Versão | Data | PRs | Resumo |
 |---|---|---|---|
+| [v5.21](v5.21/NOTAS.md) | 23/12/2026 | este | Design novo, etapa 1: temas claro e escuro em grafite e jade, peças novas e Desfazer nas tarefas do Mês |
 | [v5.20](v5.20/NOTAS.md) | 23/12/2026 | este | Desconto de duplicatas com cadastro de contas à parte dos bancos; crédito de PIS/COFINS dividido em matéria-prima e revenda |
 | [v5.19](v5.19/NOTAS.md) | 23/12/2026 | este | Importação de Extrato pelo relatório do Sisplan em CSV; no PDF, completa o valor que a observação comprida cobriu |
 | [v5.18](v5.18/NOTAS.md) | 23/12/2026 | este | Importação de Extrato pelos relatórios do Sisplan em PDF (bancos e cartões) |

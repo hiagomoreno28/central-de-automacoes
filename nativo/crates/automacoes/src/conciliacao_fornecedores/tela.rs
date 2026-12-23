@@ -12,11 +12,11 @@
 use super::*;
 use crate::comum::tela::{
     abas, aviso, cabecalho, campo, campo_rotulado, divisor, entrada, linha_arquivo, modal, nota,
-    registro, rotulo, secao, selo_tom, tabela, Tom, COR_ATENCAO, COR_ERRO, COR_INFO,
+    registro, rotulo, secao, selo_tom, tabela, Tom,
 };
 use crate::Automacao;
 use eframe::egui::{self, vec2, Align, Color32, Key, Layout, RichText, Ui};
-use visual::{fonte, Botao, Estilo, APAGADO, TINTA};
+use visual::{fonte, tema, Botao, Estilo};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Aba {
@@ -72,9 +72,9 @@ pub struct ConciliacaoFornecedores {
 
 fn cor(n: Nivel) -> Color32 {
     match n {
-        Nivel::Erro => COR_ERRO,
-        Nivel::Atencao => COR_ATENCAO,
-        Nivel::Info => COR_INFO,
+        Nivel::Erro => tema().vermelho_tinta,
+        Nivel::Atencao => tema().ambar_tinta,
+        Nivel::Info => tema().info_tinta,
     }
 }
 
@@ -428,11 +428,15 @@ impl ConciliacaoFornecedores {
         if let Some(k) = self.marcada.filter(|k| *k < vis.len()) {
             let a = vis[k];
             ui.add_space(6.0);
-            ui.label(RichText::new(&a.texto).font(fonte("corpo")).color(TINTA));
+            ui.label(
+                RichText::new(&a.texto)
+                    .font(fonte("corpo"))
+                    .color(tema().tinta),
+            );
             ui.label(
                 RichText::new(format!("Sugestão: {}", a.sugestao))
                     .font(fonte("corpo_m"))
-                    .color(TINTA),
+                    .color(tema().tinta),
             );
             ui.add_space(6.0);
             self.itens(ui, &res, a.grupo, (altura * 0.55 - 70.0).max(100.0));
@@ -453,11 +457,11 @@ impl ConciliacaoFornecedores {
             .zip(&linhas)
             .map(|(i, l)| {
                 let c = if i.aberto == 0 {
-                    APAGADO
+                    tema().apagado
                 } else if i.divida {
-                    TINTA
+                    tema().tinta
                 } else {
-                    COR_ATENCAO
+                    tema().ambar_tinta
                 };
                 (c, false, l.as_slice())
             })
@@ -493,11 +497,11 @@ impl ConciliacaoFornecedores {
             .zip(&linhas)
             .map(|(r, l)| {
                 let c = if !l[7].is_empty() {
-                    COR_ATENCAO
+                    tema().ambar_tinta
                 } else if matches!(r.papel, Papel::Ignorada) {
-                    APAGADO
+                    tema().apagado
                 } else {
-                    TINTA
+                    tema().tinta
                 };
                 (c, false, l.as_slice())
             })
@@ -558,11 +562,11 @@ impl ConciliacaoFornecedores {
                     self.cfg.as_ref().map_or(90, |c| c.dias_nota_antiga)
                 };
                 let c = if !i.divida {
-                    COR_ERRO
+                    tema().vermelho_tinta
                 } else if (res.fim - i.data).num_days() > limite {
-                    COR_ATENCAO
+                    tema().ambar_tinta
                 } else {
-                    TINTA
+                    tema().tinta
                 };
                 (c, false, l.as_slice())
             })
@@ -617,7 +621,7 @@ impl ConciliacaoFornecedores {
                         for (k, (_, nome, expl)) in PAPEIS.iter().enumerate() {
                             rotulo(ui, nome);
                             campo(ui, &mut self.campos[k], 180.0, false);
-                            ui.label(RichText::new(*expl).font(fonte("legenda")).color(APAGADO));
+                            ui.label(RichText::new(*expl).font(fonte("legenda")).color(tema().apagado));
                             ui.end_row();
                         }
                     });

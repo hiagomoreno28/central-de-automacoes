@@ -4,6 +4,19 @@ Guia do visual aprovado em 23/10/2026 (v2.10). Ele segue o design system "Centra
 
 Tudo está em `nativo/crates/visual` (e as peças das telas das automações em `automacoes::comum::tela`): uma mudança de cor ou fonte feita ali vale para a Central e todas as automações no próximo `gerar_nativo.ps1`. O visual só muda a aparência: nenhum comportamento depende dele. As seções sobre o `visual.py`, o `central_automacoes.py` e o Tk (Peças, Peças da Central, Como usar numa automação nova, Limites do Tk) descrevem a versão Python, que saiu em 06/12/2026: ficam como histórico.
 
+## Central nativa: grafite e jade (23/12/2026, vale hoje)
+
+Design aprovado pelo escritório em 23/12/2026. As cores ficam em `nativo/crates/visual/src/tema.rs`, nos temas **claro** e **escuro**; as telas pedem `visual::tema()` e usam pelo papel (`tema().tinta`, `tema().ambar_fundo`). As constantes das seções seguintes (`TINTA`, `TRILHO`, `ACENTO`...) saíram: as cores citadas nelas são histórico, o layout e as peças continuam valendo.
+
+- **Tema:** segue o Windows. O item "Tema" no pé do menu troca entre "do Windows", "claro" e "escuro", e a escolha fica gravada.
+- **Nenhuma cor fixa numa tela.** Cor nova entra em `Tema`, nos dois temas, com o par no teste de contraste (`textos_legiveis_nos_dois_temas`: 4,5:1 nos textos, 3:1 no contorno dos campos).
+- **Cor tem significado:** jade (`acento`, `primaria`, `verde`) é marca, botão principal, progresso e feito; vermelho é erro ou atraso; âmbar é espera; azul (`info`) é informação neutra. O resto é grafite.
+- **Departamentos não têm cor própria** (pedido do escritório): `cor_depto` devolve a mesma para todos e o nome diz qual é.
+- **Situação tem ícone e texto**, nunca só a cor (`a_fazer`, `andamento`, relógio, `alerta`, `check`).
+- **Menu lateral** no mesmo fundo da janela, separado por uma linha, com o item atual em `marcado` e o ícone em jade.
+- **Algarismos da Geist com a mesma largura** (os tabulares da própria fonte viraram o padrão nos `.ttf` de `fontes/`), para os valores alinharem nas colunas.
+- **Aviso com Desfazer** (`central/src/brinde.rs`): aparece embaixo por 8 segundos depois de mudar uma tarefa; o mouse em cima segura. Se a tarefa mudou de novo nesse meio tempo, não desfaz e avisa.
+
 ## Central nativa: redesenho de 04/12/2026
 
 A Central nativa (`nativo/crates/visual`) passou para o visual do canvas "Versão livre", aprovado pelo escritório em 04/12/2026. As constantes continuam com os nomes das tabelas abaixo, mas com os valores novos.

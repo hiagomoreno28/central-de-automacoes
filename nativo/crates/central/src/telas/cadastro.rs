@@ -11,9 +11,7 @@ use nucleo::cadastro::{self, Cadastro};
 use nucleo::ficha::{self, VARIAVEIS_HISTORICO};
 use serde_json::Value;
 use std::path::PathBuf;
-use visual::{
-    fonte, Botao, Estilo, APAGADO, ELEVADO, LINHA, PRINCIPAL, TINTA, TRILHO, TRILHO_TINTA,
-};
+use visual::{fonte, tema, Botao, Estilo};
 
 /// Os campos de cima: (chave na ficha, rótulo, largura em caracteres).
 const CAMPOS: [(&str, &str, f32); 5] = [
@@ -173,7 +171,11 @@ enum Pedido {
 }
 
 fn rotulo(ui: &mut Ui, texto: &str) {
-    ui.label(RichText::new(texto).font(fonte("corpo")).color(TINTA));
+    ui.label(
+        RichText::new(texto)
+            .font(fonte("corpo"))
+            .color(tema().tinta),
+    );
 }
 
 fn campo(ui: &mut Ui, texto: &mut String, largura: f32) -> egui::Response {
@@ -186,18 +188,22 @@ fn campo(ui: &mut Ui, texto: &mut String, largura: f32) -> egui::Response {
     )
 }
 
-/// Botão liga/desliga das automações: contorno desligado, escuro ligado.
+/// Botão liga/desliga das automações: contorno desligado, jade ligado.
 fn chip(ui: &mut Ui, texto: &str, ligado: bool) -> bool {
     let f = fonte("legenda_m");
     let w = visual::medir(ui, texto, f.clone(), f32::INFINITY).x + 20.0;
     let (r, resp) = ui.allocate_exact_size(vec2(w, 28.0), Sense::click());
     let p = ui.painter();
     let (fundo, cor, borda) = if ligado {
-        (TRILHO, TRILHO_TINTA, TRILHO)
+        (tema().positivo_fundo, tema().positivo, tema().positivo)
     } else if resp.hovered() {
-        (visual::SOBRE, TINTA, visual::LINHA_CAMPO)
+        (
+            visual::tema().sobre,
+            tema().tinta,
+            visual::tema().linha_campo,
+        )
     } else {
-        (PRINCIPAL, TINTA, visual::LINHA_CAMPO)
+        (tema().principal, tema().tinta, visual::tema().linha_campo)
     };
     p.rect_filled(r, 8.0, fundo);
     p.rect_stroke(r, 8.0, Stroke::new(1.0, borda), egui::StrokeKind::Inside);
@@ -242,7 +248,7 @@ impl Ficha {
         ui.label(
             RichText::new("Automações")
                 .font(fonte("legenda_m"))
-                .color(APAGADO),
+                .color(tema().apagado),
         );
         ui.add_space(4.0);
         ui.horizontal_wrapped(|ui| {
@@ -286,10 +292,21 @@ impl Ficha {
                     let atual = self.aba.as_deref() == Some(a.as_str());
                     let texto = RichText::new(nome)
                         .font(fonte("legenda_m"))
-                        .color(if atual { TINTA } else { APAGADO });
+                        .color(if atual { tema().tinta } else { tema().apagado });
                     let b = egui::Button::new(texto)
-                        .fill(if atual { ELEVADO } else { PRINCIPAL })
-                        .stroke(Stroke::new(1.0, if atual { LINHA } else { PRINCIPAL }))
+                        .fill(if atual {
+                            tema().elevado
+                        } else {
+                            tema().principal
+                        })
+                        .stroke(Stroke::new(
+                            1.0,
+                            if atual {
+                                tema().linha
+                            } else {
+                                tema().principal
+                            },
+                        ))
                         .corner_radius(egui::CornerRadius {
                             nw: 8,
                             ne: 8,
@@ -304,8 +321,8 @@ impl Ficha {
             });
             if let Some(aba) = self.aba.clone() {
                 Frame::NONE
-                    .fill(ELEVADO)
-                    .stroke(Stroke::new(1.0, LINHA))
+                    .fill(tema().elevado)
+                    .stroke(Stroke::new(1.0, tema().linha))
                     .inner_margin(Margin::same(16))
                     .show(ui, |ui| {
                         ui.set_min_size(vec2(ui.available_width(), ui.available_height() - 8.0));
@@ -317,7 +334,7 @@ impl Ficha {
                 ui.label(
                     RichText::new("Ligue uma EFD ou o Estoque para editar os lançamentos.")
                         .font(fonte("corpo"))
-                        .color(APAGADO),
+                        .color(tema().apagado),
                 );
             }
         });
@@ -330,7 +347,7 @@ impl Ficha {
                     "A mesma conta muda junto em todas as linhas que a usam. Histórico em branco usa o padrão.",
                 )
                 .font(fonte("corpo"))
-                .color(APAGADO),
+                .color(tema().apagado),
             );
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.spacing_mut().item_spacing.x = 8.0;
@@ -354,7 +371,11 @@ impl Ficha {
         let i_aut = self.linhas.iter().position(|(a, _)| a == aut)?;
         let ficha_linhas: Vec<Value> = nucleo::py::lista(&self.f["lancamentos"], aut).to_vec();
         let cab = |ui: &mut Ui, t: &str| {
-            ui.label(RichText::new(t).font(fonte("legenda_m")).color(APAGADO));
+            ui.label(
+                RichText::new(t)
+                    .font(fonte("legenda_m"))
+                    .color(tema().apagado),
+            );
         };
         // embaixo: as variáveis e, no Estoque, o "Adicionar inventário"
         let embaixo = if aut == "estoque" { 100.0 } else { 52.0 };
@@ -379,7 +400,7 @@ impl Ficha {
                             ui.label(
                                 RichText::new(nucleo::py::texto_ou_vazio(l.get("nome")))
                                     .font(fonte("corpo"))
-                                    .color(TINTA),
+                                    .color(tema().tinta),
                             );
                             for c in ["debito", "credito"] {
                                 match l.get(c).and_then(Value::as_str) {
@@ -396,7 +417,7 @@ impl Ficha {
                                         ui.label(
                                             RichText::new("fixa")
                                                 .font(fonte("corpo"))
-                                                .color(APAGADO),
+                                                .color(tema().apagado),
                                         );
                                     }
                                 }
@@ -424,7 +445,7 @@ impl Ficha {
             ui.label(
                 RichText::new("Inserir no histórico:")
                     .font(fonte("corpo"))
-                    .color(APAGADO),
+                    .color(tema().apagado),
             );
             ui.add_space(4.0);
             for nome in VARIAVEIS_HISTORICO {
@@ -583,7 +604,7 @@ impl Central {
             .anchor(egui::Align2::CENTER_CENTER, vec2(0.0, 0.0))
             .frame(
                 Frame::window(&ctx.global_style())
-                    .fill(PRINCIPAL)
+                    .fill(tema().principal)
                     .inner_margin(Margin::symmetric(24, 16)),
             )
             .show(ctx, |ui| {
