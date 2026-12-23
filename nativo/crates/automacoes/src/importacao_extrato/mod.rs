@@ -327,7 +327,10 @@ pub struct Config {
     pub sistema_no_ano: String,
     /// subpasta do mês onde fica o relatório do sistema (Cd: `RELATORIOS`); vazio = a pasta de extratos do mês
     pub pasta_sistema: String,
-    /// o relatório do sistema é o PDF do Sisplan (`"sistema": "sisplan"`), também nas subpastas
+    /// outra pasta com relatórios do Sisplan (a da empresa do grupo que os exporta), olhada antes da do mês; caminho
+    /// completo, com `{aaaa}` e `{mm}`
+    pub outra_pasta_sistema: String,
+    /// o relatório do sistema é o PDF ou o CSV do Sisplan (`"sistema": "sisplan"`), também nas subpastas
     pub sisplan: bool,
     pub pasta_txt: String,
     pub colunas: BTreeMap<String, String>,
@@ -476,6 +479,7 @@ pub fn config(cad: &Cadastro, emp: &Empresa) -> Result<Config, Erro> {
         arquivo_sistema: norm(&ou("arquivo_sistema", "BANCOS")),
         sistema_no_ano: texto_de(&r, "sistema_no_ano"),
         pasta_sistema: texto_de(&r, "pasta_sistema"),
+        outra_pasta_sistema: texto_de(&r, "outra_pasta_sistema"),
         sisplan: norm(&texto_de(&r, "sistema")) == sisplan::TIPO,
         pasta_txt: ou("pasta_txt", "IMPORTAÇÃO"),
         colunas,
@@ -1202,13 +1206,13 @@ fn importar_pagamentos_scom(
     })
 }
 
-/// Lê o relatório (planilha, ou o PDF do Sisplan) e importa.
+/// Lê o relatório (planilha, ou o PDF ou CSV do Sisplan) e importa.
 pub fn importar_arquivo(
     cfg: &Config,
     arquivo: &str,
     banco: Option<&Banco>,
 ) -> Result<Importado, Erro> {
-    if extensao(arquivo) == "pdf" {
+    if matches!(extensao(arquivo).as_str(), "pdf" | "csv") {
         return sisplan::importar(arquivo, banco);
     }
     let celulas = crate::conciliacao::ler_planilha(arquivo).map_err(|e| Erro(e.0))?;
@@ -1443,27 +1447,48 @@ fn numero_da_conta(nome: &str, conta: &str) -> bool {
     !n.is_empty() && (n.contains(conta) || conta.starts_with(&n))
 }
 
-/// O relatório do Sisplan do banco: qualquer PDF da pasta e das subpastas ("RELATORIOS SISTEMA"), pela conta que está
-/// dentro dele. Os outros PDF (extrato do banco, fatura) são pulados sem aviso.
-fn achar_sisplan(banco: &Banco, pasta: &str, r: &mut Achados) {
+/// O relatório do Sisplan do banco: qualquer CSV ou PDF da pasta e das subpastas ("RELATORIOS SISTEMA"), pela conta
+/// e pelo mês que estão dentro dele. Com o CSV, os PDF nem são abertos. Os outros arquivos (extrato do banco, fatura)
+/// são pulados sem aviso.
+fn achar_sisplan(banco: &Banco, pasta: &str, comp: &str, r: &mut Achados) {
     let esperado = norm(&banco.sistema);
-    for (p, rel) in arquivos_e_subpastas(pasta) {
-        if extensao(&rel) != "pdf" {
-            continue;
+    let arquivos = arquivos_e_subpastas(pasta);
+    let do_banco = |i: &Importado| {
+        if esperado.is_empty() {
+            do_banco(banco, &esperado, &i.bancos)
+        } else {
+            sisplan::mesma_conta(&i.banco, &esperado)
         }
-        match sisplan::ler_arquivo(&p) {
-            Some(Ok(i)) if do_banco(banco, &esperado, &i.bancos) => {
-                if r.sistema.is_none() {
-                    r.sistema = Some(p);
-                } else {
-                    r.avisos.push(format!(
-                        "Mais de um relatório do {} na pasta: usei o primeiro.",
-                        banco.banco
-                    ));
+    };
+    for ext in ["csv", "pdf"] {
+        let mut de_outro_mes = Vec::new();
+        for (p, rel) in arquivos.iter().filter(|(_, rel)| extensao(rel) == ext) {
+            match sisplan::ler_arquivo(p) {
+                Some(Ok(i)) if do_banco(&i) => {
+                    if !sisplan::do_mes(&i, comp) {
+                        de_outro_mes.push(rel);
+                    } else if r.sistema.is_none() {
+                        r.sistema = Some(p.clone());
+                    } else {
+                        r.avisos.push(format!(
+                            "Mais de um relatório do {} na pasta: usei o primeiro.",
+                            banco.banco
+                        ));
+                    }
                 }
+                Some(Err(e)) => r.avisos.push(format!("{rel}: {}", e.0)),
+                _ => {}
             }
-            Some(Err(e)) => r.avisos.push(format!("{rel}: {}", e.0)),
-            _ => {}
+        }
+        if r.sistema.is_some() {
+            return;
+        }
+        // na pasta com o ano inteiro, os outros meses são esperados
+        if let [rel] = de_outro_mes[..] {
+            r.avisos.push(format!(
+                "{rel}: é do {}, mas não tem lançamento de {comp}.",
+                banco.banco
+            ));
         }
     }
 }
@@ -1481,7 +1506,19 @@ pub fn achar_arquivos(cfg: &Config, banco: &Banco, comp: &str) -> Achados {
     let do_mes = norm(comp).replace('/', "-");
     let esperado = norm(&banco.sistema);
     if cfg.sisplan {
-        achar_sisplan(banco, &psis, &mut r);
+        if !cfg.outra_pasta_sistema.is_empty() {
+            let outra = cfg
+                .outra_pasta_sistema
+                .replace("{aaaa}", &comp[3..])
+                .replace("{mm}", &comp[..2]);
+            let mut a = Achados::default();
+            achar_sisplan(banco, &outra, comp, &mut a);
+            // o que não é deste banco na pasta da outra empresa não é aviso, a não ser que falte o relatório
+            r.sistema = a.sistema;
+        }
+        if r.sistema.is_none() {
+            achar_sisplan(banco, &psis, comp, &mut r);
+        }
     }
     let planilhas = if so_extrato(banco) || cfg.sisplan {
         Vec::new()

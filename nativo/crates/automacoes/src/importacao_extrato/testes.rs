@@ -77,6 +77,7 @@ fn cfg() -> Config {
         arquivo_sistema: "BANCOS".into(),
         sistema_no_ano: String::new(),
         pasta_sistema: String::new(),
+        outra_pasta_sistema: String::new(),
         sisplan: false,
         pasta_txt: "IMPORTAÇÃO".into(),
         colunas,
@@ -1853,6 +1854,191 @@ fn sisplan_recusa_saldo_que_nao_fecha_e_outro_pdf() {
     p = sisplan_do_itau("-1.300,00");
     p.retain(|x| !x.texto.starts_with("Relatório"));
     assert!(sisplan::ler_pedacos("a.pdf", &[p]).is_none());
+}
+
+#[test]
+fn sisplan_completa_o_valor_que_a_observacao_cobriu() {
+    let ler = |de: &str, para: &str| {
+        let mut p = sisplan_do_itau("-1.300,00");
+        let i = p
+            .iter()
+            .position(|x| x.texto == de && x.x1 < 750.0)
+            .unwrap();
+        p[i].texto = para.into();
+        sisplan::ler_pedacos("a.pdf", &[p]).unwrap()
+    };
+    // o algarismo coberto some: o "0,00" do crédito, o começo do débito e o do crédito
+    for (de, para) in [
+        ("0,00", ",00"),
+        ("1.500,00", ".500,00"),
+        ("100,00", "00,00"),
+        ("500,00", "00,00"),
+    ] {
+        let i = ler(de, para).unwrap_or_else(|e| panic!("{de} -> {para}: {}", e.0));
+        assert_eq!((i.creditos, i.debitos), (800.0, 3100.0), "{de} -> {para}");
+    }
+    // o que não completa o que está escrito continua recusado
+    for (de, para) in [("100,00", "20,00"), ("100,00", "900,00"), ("0,00", "5,00")] {
+        assert!(ler(de, para).is_err(), "{de} -> {para}");
+    }
+}
+
+/// O relatório do `sisplan_do_itau` como o Sisplan exporta em CSV (só as colunas usadas e mais algumas).
+fn csv_sisplan() -> String {
+    let linha = |lanc: &str,
+                 dia: u32,
+                 doc: &str,
+                 classe: &str,
+                 obs: &str,
+                 op: &str,
+                 v: &str,
+                 s: &str| {
+        format!(
+            "\"CONTA\";{lanc};\"{doc}\";\"12345-6\";\"ITAU - EMPRESA MODELO\";{v};{s};{dia:02}/07/2026;\"{classe}\";\"{op}\";1000;\"{obs}\"\r\n"
+        )
+    };
+    let compra = "FORNECEDOR MODELO LTDA - AP NR:000123";
+    [
+        "Tipo;Lancamento;Numero;Conta;Desc_Conta;Valor;Saldo;DtCont;DesGrupo;Operacao;SaldoIni;Obs\r\n".to_string(),
+        linha("1", 1, "300001", "TRANSF ENTRE CONTAS MESMA EMPRESA", "RECEBIMENTO CARTAO CIELO", "+", "500", "1500"),
+        linha("2", 2, "000045", "OUTRAS EMBALAGENS", "MODELO SISTEMAS DE ARMAZENAGEM, COMERCIO DE EQUIPAMENTOS PARA LOGISTICA E SERVICO", "-", "100", "1400"),
+        linha("3", 2, "200001-01", "PRODUTO PARA REVENDA", compra, "-", "1500", "-100"),
+        linha("4", 2, "200001-01", "PRODUTO PARA REVENDA", compra, "-", "1500", "-1600"),
+        linha("5", 3, "1001C-1/2", "VENDA NACIONAL", "", "+", "300", "-1300"),
+    ]
+    .concat()
+}
+
+#[test]
+fn sisplan_csv_da_o_mesmo_que_o_pdf() {
+    let pdf = sisplan::ler_pedacos("a.pdf", &[sisplan_do_itau("-1.300,00")])
+        .unwrap()
+        .unwrap();
+    let csv = sisplan::ler_csv("a.csv", &csv_sisplan()).unwrap().unwrap();
+    assert_eq!(csv.banco, pdf.banco);
+    assert_eq!(
+        (
+            csv.saldo_inicial,
+            csv.saldo_final,
+            csv.creditos,
+            csv.debitos
+        ),
+        (
+            pdf.saldo_inicial,
+            pdf.saldo_final,
+            pdf.creditos,
+            pdf.debitos
+        )
+    );
+    let sem_id = |i: &Importado| {
+        let mut l = i.linhas.clone();
+        l.iter_mut().for_each(|l| l.interno.clear());
+        l
+    };
+    assert_eq!(sem_id(&csv), sem_id(&pdf));
+}
+
+#[test]
+fn sisplan_csv_corta_a_classe_como_o_pdf() {
+    for (classe, linha) in [
+        ("COMISSAO DE COBRANCA TERCERIZADA", "COMISSAO DE COBRANCA"),
+        (
+            "TARIFA DE ANTECIPACAO DE CARTAO",
+            "TARIFA DE ANTECIPACAO DE",
+        ),
+        (
+            "ALIMENTACAO/PASSAGEM/HOSPEDAGEM DE COLECAO",
+            "ALIMENTACAO/PASSAGEM/HOSPEDA",
+        ),
+        ("CONTRIBUICAO CONFEDERATIVA", "CONTRIBUICAO CONFEDERATIVA"),
+        (
+            "JUROS DESCONTO/ANTECIPACAO DE BOLETOS",
+            "JUROS DESCONTO/ANTECIPACAO",
+        ),
+    ] {
+        let t = csv_sisplan().replace("VENDA NACIONAL", classe);
+        let i = sisplan::ler_csv("a.csv", &t).unwrap().unwrap();
+        assert_eq!(i.linhas[4].historico, linha);
+    }
+}
+
+#[test]
+fn sisplan_csv_recusa_o_que_nao_confere() {
+    let com = |de: &str, para: &str| sisplan::ler_csv("a.csv", &csv_sisplan().replace(de, para));
+    let e = com(";1400;", ";1400,01;").unwrap().unwrap_err();
+    assert!(e.0.contains("na linha de 02/07/2026"), "{}", e.0);
+    let e = com(
+        "\"12345-6\";\"ITAU - EMPRESA MODELO\";300;",
+        "\"999\";\"OUTRO\";300;",
+    )
+    .unwrap()
+    .unwrap_err();
+    assert!(e.0.contains("mais de uma conta"), "{}", e.0);
+    // o milhar de quem salvou no Excel
+    assert!(com(";1500;-100;", ";1.500,00;-100,00;").unwrap().is_ok());
+    // outro CSV
+    assert!(com("SaldoIni", "Outra").is_none());
+}
+
+#[test]
+fn sisplan_com_csv_na_pasta_o_pdf_nem_e_aberto() {
+    let dir = std::env::temp_dir().join(format!("sisplan_csv_{}", std::process::id()));
+    let mes = dir.join("2026").join("07-2026").join("RELATORIOS");
+    std::fs::create_dir_all(&mes).unwrap();
+    std::fs::write(mes.join("a ruim.pdf"), "não é pdf").unwrap();
+    std::fs::write(mes.join("itau.csv"), csv_sisplan()).unwrap();
+    std::fs::write(mes.join("cartao.csv"), "Data;Valor\r\n01/07/2026;10\r\n").unwrap();
+    let mut c = cfg_sisplan();
+    c.sisplan = true;
+    c.pasta = dir.display().to_string();
+    c.pasta_sistema = ".".into();
+    let mut b = banco(false);
+    b.sem_extrato = true;
+    b.sistema = "12345-6 - ITAU - EMPRESA MODELO".into();
+    let a = achar_arquivos(&c, &b, "07/2026");
+    assert!(a.sistema.unwrap().ends_with("itau.csv"));
+    assert!(a.avisos.is_empty(), "{:?}", a.avisos);
+    std::fs::remove_dir_all(dir).ok();
+}
+
+#[test]
+fn sisplan_acha_o_mes_na_pasta_da_outra_empresa() {
+    let dir = std::env::temp_dir().join(format!("sisplan_outra_{}", std::process::id()));
+    let outra = dir.join("OUTRA").join("2026").join("EXTRATOS-SISTEMA");
+    let mes = dir.join("EMPRESA").join("2026").join("07-2026");
+    std::fs::create_dir_all(&outra).unwrap();
+    std::fs::create_dir_all(&mes).unwrap();
+    // a descrição da conta vem inteira no CSV e cortada no PDF, de onde saiu o cadastro
+    let csv = csv_sisplan().replace("EMPRESA MODELO", "EMPRESA MODELO MICROEMP");
+    std::fs::write(outra.join("a 06.csv"), csv.replace("/07/2026", "/06/2026")).unwrap();
+    std::fs::write(outra.join("b 07.csv"), &csv).unwrap();
+    let mut c = cfg_sisplan();
+    c.sisplan = true;
+    c.pasta = dir.join("EMPRESA").display().to_string();
+    c.pasta_sistema = ".".into();
+    c.outra_pasta_sistema = dir
+        .join("OUTRA")
+        .join("{aaaa}")
+        .join("EXTRATOS-SISTEMA")
+        .display()
+        .to_string();
+    let mut b = banco(false);
+    b.sem_extrato = true;
+    b.sistema = "12345-6 - ITAU - EMPRESA MODELO".into();
+    let achado = |comp: &str| achar_arquivos(&c, &b, comp).sistema;
+    let a = achado("07/2026").unwrap();
+    assert!(a.ends_with("b 07.csv"), "{a}");
+    assert!(sisplan::importar(&a, Some(&b)).is_ok());
+    assert!(achado("06/2026").unwrap().ends_with("a 06.csv"));
+    assert_eq!(achado("08/2026"), None);
+    // sem o relatório lá, vale o da pasta do mês
+    std::fs::remove_file(outra.join("b 07.csv")).unwrap();
+    std::fs::write(mes.join("itau.csv"), &csv).unwrap();
+    assert!(achado("07/2026").unwrap().ends_with("itau.csv"));
+    // outra conta que só começa igual não serve
+    b.sistema = "12345-6 - ITAU - EMPRESA MOD".into();
+    assert!(sisplan::importar(&mes.join("itau.csv").display().to_string(), Some(&b)).is_err());
+    std::fs::remove_dir_all(dir).ok();
 }
 
 #[test]

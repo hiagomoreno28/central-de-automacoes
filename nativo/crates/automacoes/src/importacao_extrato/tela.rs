@@ -791,8 +791,8 @@ impl ImportacaoExtrato {
                 if ui.add(Botao::new("Escolher...")).clicked() {
                     if let Some(p) = escolher(
                         &pasta,
-                        "Relatório do sistema (Lançamentos BANCOS, contas pagas ou PDF do Sisplan)",
-                        &["xls", "xlsx", "pdf"],
+                        "Relatório do sistema (Lançamentos BANCOS, contas pagas, ou PDF ou CSV do Sisplan)",
+                        &["xls", "xlsx", "csv", "pdf"],
                     ) {
                         self.escolhido_sistema = Some(p);
                         trocou = true;
