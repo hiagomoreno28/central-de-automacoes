@@ -13,21 +13,20 @@ use super::{
 use crate::balancete::Balancete;
 use crate::comum::tela::{
     abas, cabecalho, campo, campo_rotulado, divisor, entrada, linha_arquivo, modal, nota, registro,
-    rotulo, secao, tabela, LinhaTabela, Tom, COR_ATENCAO as AVISO, COR_ERRO as ERRO,
-    COR_OK as POSITIVO,
+    rotulo, secao, tabela, LinhaTabela, Tom,
 };
 use crate::Automacao;
 use eframe::egui::{self, vec2, Align, Color32, Layout, RichText, ScrollArea, TextEdit, Ui};
 use serde_json::{json, Map, Value};
 use std::path::{Path, PathBuf};
-use visual::{fonte, Botao, Estilo, APAGADO, TINTA};
+use visual::{fonte, tema, Botao, Estilo};
 
 fn cor(tag: &str) -> Color32 {
     match tag {
-        "ok" => POSITIVO,
-        "erro" => ERRO,
-        "aviso" => AVISO,
-        _ => TINTA,
+        "ok" => tema().positivo,
+        "erro" => tema().vermelho_tinta,
+        "aviso" => tema().ambar_tinta,
+        _ => tema().tinta,
     }
 }
 
@@ -629,7 +628,7 @@ impl Conferencia {
                     ui.label(
                         RichText::new(&self.resumo)
                             .font(fonte("corpo_m"))
-                            .color(TINTA),
+                            .color(tema().tinta),
                     );
                 }
             });
@@ -835,7 +834,7 @@ impl Conferencia {
                     ui.label(
                         RichText::new(format!("{}  ({})", c.descricao, c.classificacao))
                             .font(fonte("nav"))
-                            .color(TINTA),
+                            .color(tema().tinta),
                     );
                     ui.label(
                         RichText::new(format!(
@@ -844,7 +843,7 @@ impl Conferencia {
                             super::brl(Some(c.credito))
                         ))
                         .font(fonte("corpo"))
-                        .color(APAGADO),
+                        .color(tema().apagado),
                     );
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
@@ -956,7 +955,7 @@ impl Conferencia {
                                      Conferência com o mesmo \"id\" troca a geral; \"desligar\": [ids] tira uma conferência geral.",
                                 )
                                 .font(fonte("legenda"))
-                                .color(APAGADO),
+                                .color(tema().apagado),
                             );
                         }
                         ui.horizontal(|ui| {

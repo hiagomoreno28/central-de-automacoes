@@ -1,18 +1,15 @@
-//! Menu lateral escuro do redesenho (04/12/2026, canvas "Versão livre"): marca, grupos Trabalho (Mês,
+//! Menu lateral, no fundo da janela e separado por uma linha: marca, grupos Trabalho (Mês,
 //! Empresas), Análise (Gargalos, Prazos, Comparar), Ferramentas (Fechar o mês em lote, Emitir balancete)
-//! e, no pé, Configurações, o andamento da competência e o usuário. O botão do topo fecha o menu (52 px, só os
+//! e, no pé, o tema, Configurações, o andamento da competência e o usuário. O botão do topo fecha o menu (52 px, só os
 //! ícones) e abre de novo, deslizando, como antes. As automações abertas ficam no grupo "Abertas", logo acima
 //! do pé (05/12/2026): o menu não sai da tela quando uma delas está na frente, e trocar de uma para o Mês e
 //! voltar é um clique, como entre as outras telas.
 
 use crate::telas::analise::Qual;
 use eframe::egui::{
-    pos2, vec2, Align2, CornerRadius, CursorIcon, Rect, Sense, Stroke, Ui, UiBuilder,
+    pos2, vec2, Align2, CursorIcon, Rect, Sense, Stroke, ThemePreference, Ui, UiBuilder,
 };
-use visual::{
-    fonte, icone, iniciais, medir, ACENTO, AZUL, SOBRE_PAINEL, TRILHO, TRILHO_APAGADO,
-    TRILHO_ATIVO, TRILHO_LINHA, TRILHO_SUTIL, TRILHO_TINTA,
-};
+use visual::{dica, fonte, icone, iniciais, medir, tema};
 
 pub const LARGURA: f32 = 232.0;
 pub const LARGURA_FECHADA: f32 = 52.0;
@@ -34,6 +31,8 @@ pub enum Ir {
     FecharMes,
     /// abre a busca (o mesmo que Ctrl+K)
     Buscar,
+    /// troca o tema: o do Windows, claro, escuro
+    Tema,
     /// o botão do topo: fechar ou abrir o menu
     Alternar,
     /// a automação aberta `i` (na ordem de `abertas`) vem para a frente
@@ -85,30 +84,26 @@ fn item(ui: &mut Ui, ic: &str, texto: &str, ativo: bool, atual: bool, canto: Opt
     };
     let caixa = Rect::from_min_max(pos2(x1, ret.top() + 1.0), pos2(x2, ret.bottom() - 1.0));
     if atual {
-        p.rect_filled(caixa, 10.0, TRILHO_ATIVO);
-        p.rect_filled(
-            Rect::from_min_size(caixa.min, vec2(3.0, caixa.height())),
-            CornerRadius {
-                nw: 10,
-                sw: 10,
-                ne: 0,
-                se: 0,
-            },
-            ACENTO,
-        );
+        p.rect_filled(caixa, 10.0, tema().marcado);
     } else if ativo && resp.hovered() {
-        p.rect_filled(caixa, 10.0, SOBRE_PAINEL);
+        p.rect_filled(caixa, 10.0, tema().sobre);
     }
     let cor = if atual {
-        TRILHO_TINTA
+        tema().tinta
     } else if ativo {
-        TRILHO_APAGADO
+        tema().apagado
     } else {
-        TRILHO_SUTIL
+        tema().sutil
     };
     let meio = ret.center().y;
     let ix = if compacto { ICONE_X } else { 20.0 };
-    icone(p, ic, pos2(ret.left() + ix, meio - 9.0), 18.0, cor);
+    let cor_ic = if atual { tema().acento } else { cor };
+    icone(p, ic, pos2(ret.left() + ix, meio - 9.0), 18.0, cor_ic);
+    let resp = if compacto {
+        dica(resp, texto, canto)
+    } else {
+        resp
+    };
     let clicou = ativo && resp.on_hover_cursor(CursorIcon::PointingHand).clicked();
     if compacto {
         return clicou;
@@ -122,8 +117,8 @@ fn item(ui: &mut Ui, ic: &str, texto: &str, ativo: bool, atual: bool, canto: Opt
                 pos2(direita - w - 12.0, meio - 9.0),
                 pos2(direita, meio + 9.0),
             );
-            p.rect_filled(pil, 9.0, TRILHO_LINHA);
-            p.text(pil.center(), Align2::CENTER_CENTER, t, f, TRILHO_APAGADO);
+            p.rect_filled(pil, 9.0, tema().contagem);
+            p.text(pil.center(), Align2::CENTER_CENTER, t, f, tema().apagado);
             direita = pil.left() - 8.0;
         } else {
             p.text(
@@ -131,7 +126,7 @@ fn item(ui: &mut Ui, ic: &str, texto: &str, ativo: bool, atual: bool, canto: Opt
                 Align2::RIGHT_CENTER,
                 t,
                 f,
-                TRILHO_SUTIL,
+                tema().sutil,
             );
             direita -= w + 8.0;
         }
@@ -171,24 +166,21 @@ fn item_aberta(ui: &mut Ui, a: &Aberta, atual: bool) -> Option<bool> {
     let sobre = resp.hovered();
     let p = ui.painter().clone();
     if atual {
-        p.rect_filled(caixa, 10.0, TRILHO_ATIVO);
-        p.rect_filled(
-            Rect::from_min_size(caixa.min, vec2(3.0, caixa.height())),
-            CornerRadius {
-                nw: 10,
-                sw: 10,
-                ne: 0,
-                se: 0,
-            },
-            ACENTO,
-        );
+        p.rect_filled(caixa, 10.0, tema().marcado);
     } else if sobre {
-        p.rect_filled(caixa, 10.0, SOBRE_PAINEL);
+        p.rect_filled(caixa, 10.0, tema().sobre);
     }
-    let cor = if atual { TRILHO_TINTA } else { TRILHO_APAGADO };
+    let cor = if atual { tema().tinta } else { tema().apagado };
     let meio = ret.center().y;
     let ix = if compacto { ICONE_X } else { 20.0 };
-    icone(&p, "arquivo", pos2(ret.left() + ix, meio - 9.0), 18.0, cor);
+    let cor_ic = if atual { tema().acento } else { cor };
+    icone(
+        &p,
+        "arquivo",
+        pos2(ret.left() + ix, meio - 9.0),
+        18.0,
+        cor_ic,
+    );
     let rotulo = if a.empresa.is_empty() {
         a.nome.to_string()
     } else {
@@ -209,14 +201,14 @@ fn item_aberta(ui: &mut Ui, a: &Aberta, atual: bool) -> Option<bool> {
     let com_x = atual || sobre;
     if com_x {
         if no_x {
-            p.rect_filled(fx, 6.0, TRILHO_LINHA);
+            p.rect_filled(fx, 6.0, tema().contagem);
         }
         icone(
             &p,
             "x",
             fx.center() - vec2(6.5, 6.5),
             13.0,
-            if no_x { TRILHO_TINTA } else { TRILHO_SUTIL },
+            if no_x { tema().tinta } else { tema().sutil },
         );
     }
     let x = ret.left() + 48.0;
@@ -237,7 +229,7 @@ fn item_aberta(ui: &mut Ui, a: &Aberta, atual: bool) -> Option<bool> {
             job.append(
                 &format!(" · {}", a.empresa),
                 0.0,
-                eframe::egui::TextFormat::simple(fonte("legenda"), TRILHO_SUTIL),
+                eframe::egui::TextFormat::simple(fonte("legenda"), tema().sutil),
             );
         }
         job.wrap.max_width = (direita - x).max(10.0);
@@ -253,7 +245,7 @@ fn item_aberta(ui: &mut Ui, a: &Aberta, atual: bool) -> Option<bool> {
     resp.clicked().then_some(no_x && com_x)
 }
 
-/// Título de grupo em caixa alta pequena; fechado fica vazio (a altura continua).
+/// Título de grupo em letra pequena; fechado fica vazio (a altura continua).
 fn secao(ui: &mut Ui, texto: &str) {
     ui.add_space(18.0);
     let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 14.0), Sense::hover());
@@ -261,12 +253,30 @@ fn secao(ui: &mut Ui, texto: &str) {
         ui.painter().text(
             pos2(r.left() + 20.0, r.center().y),
             Align2::LEFT_CENTER,
-            texto.to_uppercase(),
+            texto,
             fonte("contagem"),
-            TRILHO_SUTIL,
+            tema().sutil,
         );
     }
     ui.add_space(6.0);
+}
+
+/// Nome curto da escolha de tema, no canto do item.
+fn nome_tema(p: ThemePreference) -> &'static str {
+    match p {
+        ThemePreference::System => "do Windows",
+        ThemePreference::Light => "claro",
+        ThemePreference::Dark => "escuro",
+    }
+}
+
+/// A escolha seguinte do item Tema.
+pub fn proximo_tema(p: ThemePreference) -> ThemePreference {
+    match p {
+        ThemePreference::System => ThemePreference::Light,
+        ThemePreference::Light => ThemePreference::Dark,
+        ThemePreference::Dark => ThemePreference::System,
+    }
 }
 
 /// Desenha o menu em `ui` e devolve o que foi clicado. `largura` é a do conteúdo: aberto ou deslizando
@@ -281,7 +291,14 @@ pub fn painel(
     abertas: &[Aberta],
 ) -> Option<Ir> {
     let corte = ui.max_rect();
-    ui.painter().rect_filled(corte, 0.0, TRILHO);
+    ui.painter().rect_filled(corte, 0.0, tema().principal);
+    ui.painter().line_segment(
+        [
+            pos2(corte.right() - 0.5, corte.top()),
+            pos2(corte.right() - 0.5, corte.bottom()),
+        ],
+        Stroke::new(1.0, tema().linha),
+    );
     let dentro = Rect::from_min_size(corte.min, vec2(largura, corte.height()));
     let mut filho = ui.new_child(UiBuilder::new().max_rect(dentro));
     filho.set_clip_rect(ui.clip_rect().intersect(corte));
@@ -300,26 +317,26 @@ fn conteudo(
 ) -> Option<Ir> {
     let mut ir = None;
     ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
-    // topo: a marca (quadrado lima com o asterisco) e o botão de fechar e abrir o menu
+    // topo: a marca (quadrado jade com o asterisco) e o botão de fechar e abrir o menu
     ui.add_space(18.0);
     let (topo, _) = ui.allocate_exact_size(vec2(ui.available_width(), 30.0), Sense::hover());
     let compacto = topo.width() < ESTREITO;
     if !compacto {
         let marca = Rect::from_min_size(pos2(topo.left() + 16.0, topo.top()), vec2(30.0, 30.0));
-        ui.painter().rect_filled(marca, 9.0, ACENTO);
+        ui.painter().rect_filled(marca, 9.0, tema().acento);
         ui.painter().text(
             marca.center(),
             Align2::CENTER_CENTER,
             "✳",
             fonte("nav"),
-            TRILHO,
+            tema().primaria_tinta,
         );
         ui.painter().text(
             pos2(marca.right() + 10.0, marca.center().y),
             Align2::LEFT_CENTER,
             "Central",
             fonte("nav"),
-            TRILHO_TINTA,
+            tema().tinta,
         );
     }
     let x = if compacto {
@@ -334,15 +351,21 @@ fn conteudo(
     let resp = ui.interact(botao, ui.scope_id().with("alternar"), Sense::click());
     let sobre = resp.hovered();
     if sobre {
-        ui.painter().rect_filled(botao, 6.0, SOBRE_PAINEL);
+        ui.painter().rect_filled(botao, 6.0, tema().sobre);
     }
     icone(
         ui.painter(),
         "lateral",
         pos2(x, botao.center().y - 8.0),
         16.0,
-        if sobre { TRILHO_TINTA } else { TRILHO_SUTIL },
+        if sobre { tema().tinta } else { tema().sutil },
     );
+    let texto = if compacto {
+        "Abrir o menu"
+    } else {
+        "Fechar o menu"
+    };
+    let resp = dica(resp, texto, None);
     if resp.on_hover_cursor(CursorIcon::PointingHand).clicked() {
         ir = Some(Ir::Alternar);
     }
@@ -390,8 +413,8 @@ fn conteudo(
         ir = Some(Ir::EmitirBalancete);
     }
 
-    // pé: Configurações, andamento da competência e usuário
-    let pe = 36.0 + 14.0 + if andamento.is_some() { 44.0 } else { 0.0 } + 52.0;
+    // pé: tema, Configurações, andamento da competência e usuário
+    let pe = 36.0 + 36.0 + 14.0 + if andamento.is_some() { 44.0 } else { 0.0 } + 52.0;
     // as automações abertas, no espaço que sobra até o pé (rolando, se forem muitas)
     if !abertas.is_empty() {
         secao(ui, "Abertas");
@@ -426,6 +449,17 @@ fn conteudo(
     }
     let resto = ui.available_height();
     ui.add_space((resto - pe).max(8.0));
+    let preferencia = ui.ctx().options(|o| o.theme_preference);
+    if item(
+        ui,
+        "tema",
+        "Tema",
+        true,
+        false,
+        Some(nome_tema(preferencia)),
+    ) {
+        ir = Some(Ir::Tema);
+    }
     if item(ui, "config", "Configurações", true, false, None) {
         ir = Some(Ir::Configuracoes);
     }
@@ -436,7 +470,7 @@ fn conteudo(
             pos2(l.left() + 12.0, l.top()),
             pos2(l.right() - 12.0, l.top()),
         ],
-        Stroke::new(1.0, TRILHO_LINHA),
+        Stroke::new(1.0, tema().contagem),
     );
     ui.add_space(5.0);
     if let Some(a) = andamento {
@@ -448,26 +482,26 @@ fn conteudo(
                 Align2::LEFT_CENTER,
                 format!("Competência {}", a.competencia),
                 fonte("legenda"),
-                TRILHO_APAGADO,
+                tema().apagado,
             );
             p.text(
                 pos2(r.right() - 20.0, r.top() + 12.0),
                 Align2::RIGHT_CENTER,
                 format!("{}/{}", a.feitas, a.total),
                 fonte("legenda_m"),
-                TRILHO_TINTA,
+                tema().tinta,
             );
             let barra = Rect::from_min_max(
                 pos2(r.left() + 20.0, r.top() + 26.0),
                 pos2(r.right() - 20.0, r.top() + 32.0),
             );
-            p.rect_filled(barra, 3.0, TRILHO_LINHA);
+            p.rect_filled(barra, 3.0, tema().contagem);
             if a.total > 0 {
                 let w = barra.width() * a.feitas as f32 / a.total as f32;
                 p.rect_filled(
                     Rect::from_min_size(barra.min, vec2(w, barra.height())),
                     3.0,
-                    ACENTO,
+                    tema().acento,
                 );
             }
         }
@@ -475,13 +509,13 @@ fn conteudo(
     let (u, _) = ui.allocate_exact_size(vec2(ui.available_width(), 46.0), Sense::hover());
     let p = ui.painter();
     let centro = pos2(u.left() + ICONE_X + 9.0, u.center().y);
-    p.circle_filled(centro, 15.0, AZUL);
+    p.circle_filled(centro, 15.0, tema().contagem);
     p.text(
         centro,
         Align2::CENTER_CENTER,
         iniciais(usuario.nome),
         fonte("contagem"),
-        TRILHO_TINTA,
+        tema().tinta,
     );
     if u.width() >= ESTREITO {
         let x = centro.x + 25.0;
@@ -490,14 +524,14 @@ fn conteudo(
             Align2::LEFT_BOTTOM,
             usuario.nome,
             fonte("corpo_m"),
-            TRILHO_TINTA,
+            tema().tinta,
         );
         p.text(
             pos2(x, u.center().y + 1.0),
             Align2::LEFT_TOP,
             usuario.linha2,
             fonte("contagem"),
-            TRILHO_SUTIL,
+            tema().sutil,
         );
     }
     ir

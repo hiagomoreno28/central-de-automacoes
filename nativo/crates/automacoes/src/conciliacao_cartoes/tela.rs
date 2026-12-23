@@ -13,12 +13,11 @@
 use super::*;
 use crate::comum::tela::{
     abas, aviso, cabecalho, campo, campo_rotulado, divisor, entrada, linha_arquivo, modal, nota,
-    registro, secao, selo_lendo, selo_tom, tabela, SegundoPlano, Tom, COR_ATENCAO, COR_ERRO,
-    COR_INFO, COR_OK,
+    registro, secao, selo_lendo, selo_tom, tabela, SegundoPlano, Tom,
 };
 use crate::Automacao;
 use eframe::egui::{self, Align, Color32, Key, Layout, RichText, Ui};
-use visual::{fonte, Botao, Estilo, APAGADO, TINTA};
+use visual::{fonte, tema, Botao, Estilo};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Aba {
@@ -49,9 +48,9 @@ pub struct ConciliacaoCartoes {
 
 fn cor(n: Nivel) -> Color32 {
     match n {
-        Nivel::Erro => COR_ERRO,
-        Nivel::Atencao => COR_ATENCAO,
-        Nivel::Info => COR_INFO,
+        Nivel::Erro => tema().vermelho_tinta,
+        Nivel::Atencao => tema().ambar_tinta,
+        Nivel::Info => tema().info_tinta,
     }
 }
 
@@ -317,7 +316,9 @@ impl ConciliacaoCartoes {
                             );
                             ui.add(
                                 egui::Label::new(
-                                    RichText::new(t).font(fonte("legenda")).color(APAGADO),
+                                    RichText::new(t)
+                                        .font(fonte("legenda"))
+                                        .color(tema().apagado),
                                 )
                                 .truncate(),
                             );
@@ -434,7 +435,11 @@ impl ConciliacaoCartoes {
         }
         if let Some(a) = self.marcada.and_then(|k| res.apontamentos.get(k)) {
             ui.add_space(6.0);
-            ui.label(RichText::new(&a.texto).font(fonte("corpo")).color(TINTA));
+            ui.label(
+                RichText::new(&a.texto)
+                    .font(fonte("corpo"))
+                    .color(tema().tinta),
+            );
         }
     }
 
@@ -458,7 +463,11 @@ impl ConciliacaoCartoes {
             .zip(&linhas)
             .map(|(g, l)| {
                 (
-                    if g.dias_div == 0 { COR_OK } else { COR_ERRO },
+                    if g.dias_div == 0 {
+                        tema().positivo
+                    } else {
+                        tema().vermelho_tinta
+                    },
                     false,
                     l.as_slice(),
                 )
@@ -514,9 +523,9 @@ impl ConciliacaoCartoes {
             .zip(&linhas)
             .map(|(d, l)| {
                 let c = match d.situacao {
-                    Situacao::Bate => TINTA,
-                    Situacao::DataTrocada(_) | Situacao::SoBanco => COR_ATENCAO,
-                    _ => COR_ERRO,
+                    Situacao::Bate => tema().tinta,
+                    Situacao::DataTrocada(_) | Situacao::SoBanco => tema().ambar_tinta,
+                    _ => tema().vermelho_tinta,
                 };
                 (c, false, l.as_slice())
             })
@@ -554,7 +563,7 @@ impl ConciliacaoCartoes {
         let linhas: Vec<[String; 5]> = res.fora.iter().map(linha_fora).collect();
         let tab: Vec<(Color32, bool, &[String])> = linhas
             .iter()
-            .map(|l| (TINTA, false, l.as_slice()))
+            .map(|l| (tema().tinta, false, l.as_slice()))
             .collect();
         nota(
             ui,
@@ -596,7 +605,7 @@ impl ConciliacaoCartoes {
             .contas
             .iter()
             .zip(&linhas)
-            .map(|(c, l)| (c.nivel.map_or(APAGADO, cor), false, l.as_slice()))
+            .map(|(c, l)| (c.nivel.map_or(tema().apagado, cor), false, l.as_slice()))
             .collect();
         tabela(
             ui,

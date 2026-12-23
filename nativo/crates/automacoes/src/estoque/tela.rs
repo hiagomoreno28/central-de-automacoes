@@ -16,7 +16,7 @@ use eframe::egui::{self, vec2, Key, RichText, Ui};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use visual::{fonte, TINTA};
+use visual::{fonte, tema};
 
 /// Um inventário na tela: id e os dois campos.
 struct Campo {
@@ -266,8 +266,16 @@ impl Estoque {
                 }
                 ui.end_row();
                 for c in &mut self.campos {
-                    ui.label(RichText::new(&c.nome).font(fonte("corpo")).color(TINTA));
-                    ui.label(RichText::new(&c.filial).font(fonte("corpo")).color(TINTA));
+                    ui.label(
+                        RichText::new(&c.nome)
+                            .font(fonte("corpo"))
+                            .color(tema().tinta),
+                    );
+                    ui.label(
+                        RichText::new(&c.filial)
+                            .font(fonte("corpo"))
+                            .color(tema().tinta),
+                    );
                     campo(ui, &mut c.inicial, 150.0, true);
                     campo(ui, &mut c.final_, 150.0, true);
                     ui.end_row();

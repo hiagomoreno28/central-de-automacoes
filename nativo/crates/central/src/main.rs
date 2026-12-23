@@ -7,6 +7,7 @@
 
 mod abas;
 mod abrir;
+mod brinde;
 mod lateral;
 mod paginas;
 mod telas;
@@ -16,7 +17,7 @@ use nucleo::central::{self, Empresa};
 use serde_json::{Map, Value};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
-use visual::{PRINCIPAL, TRILHO};
+use visual::tema;
 
 const VERSAO: &str = env!("CARGO_PKG_VERSION");
 /// Chave da aba do "Emitir balancete" (fora do catálogo: não é de uma empresa).
@@ -96,6 +97,8 @@ struct Central {
     /// a automação na frente; `None` = a tela da Central (`tela`)
     aba: Option<(String, String)>,
     avisos: Vec<Aviso>,
+    /// o aviso curto embaixo da tela, com Desfazer
+    brinde: Option<brinde::Brinde>,
     validacao: Option<Validacao>,
     /// a tela de cadastro aberta (Nova empresa ou Cadastro)
     ficha: Option<telas::cadastro::Ficha>,
@@ -135,6 +138,7 @@ impl Central {
             abertas: Vec::new(),
             aba: None,
             avisos: Vec::new(),
+            brinde: None,
             validacao: None,
             ficha: None,
             lateral_aberta: true,
@@ -406,8 +410,7 @@ impl Central {
                     .collect()
             })
         });
-        let linha2 =
-            campo("email").unwrap_or_else(|| format!("Central de Automações nativa {VERSAO}"));
+        let linha2 = campo("email").unwrap_or_else(|| format!("Central {VERSAO}"));
         (nome, linha2)
     }
 }
@@ -448,6 +451,7 @@ impl Central {
 
 impl eframe::App for Central {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        visual::acompanhar(ui.ctx());
         let (nome, linha2) = self.usuario();
         if self
             .aba
@@ -459,7 +463,7 @@ impl eframe::App for Central {
         let largura = self.largura_lateral(ui.ctx());
         // com o cadastro aberto, o resto espera (não abre outra ficha nem troca de tela por baixo)
         let livre = self.ficha.is_none();
-        // menu escuro à esquerda, de ponta a ponta; o conteúdo no fundo creme (redesenho de 04/12/2026).
+        // menu à esquerda, de ponta a ponta; o conteúdo no mesmo fundo.
         // Ele fica também com uma automação na frente (05/12/2026): a automação é mais uma tela da janela, não
         // uma janela por cima; quem quiser espaço fecha o menu pelo botão do topo.
         self.garantir_mes();
@@ -469,7 +473,7 @@ impl eframe::App for Central {
                 .exact_size(largura)
                 .resizable(false)
                 .show_separator_line(false)
-                .frame(Frame::NONE.fill(TRILHO))
+                .frame(Frame::NONE.fill(tema().principal))
                 .show(ui, |ui| {
                     if !livre {
                         ui.disable();
@@ -514,6 +518,10 @@ impl eframe::App for Central {
                         Some(lateral::Ir::Configuracoes) => self.abrir_cfg(),
                         Some(lateral::Ir::EmitirBalancete) => self.emitir_balancete(),
                         Some(lateral::Ir::FecharMes) => self.fechar_mes(),
+                        Some(lateral::Ir::Tema) => {
+                            let atual = ui.ctx().options(|o| o.theme_preference);
+                            ui.ctx().set_theme(lateral::proximo_tema(atual));
+                        }
                         Some(lateral::Ir::Buscar) => {
                             self.paleta = Some(telas::busca::Paleta::default())
                         }
@@ -525,10 +533,14 @@ impl eframe::App for Central {
                 });
         }
         egui::CentralPanel::default()
-            .frame(Frame::NONE.fill(PRINCIPAL).inner_margin(Margin::same(0)))
+            .frame(
+                Frame::NONE
+                    .fill(tema().principal)
+                    .inner_margin(Margin::same(0)),
+            )
             .show(ui, |ui| {
                 Frame::NONE
-                    .fill(PRINCIPAL)
+                    .fill(tema().principal)
                     .inner_margin(Margin::symmetric(28, 24))
                     .show(ui, |ui| {
                         ui.set_min_size(ui.available_size());
@@ -580,6 +592,7 @@ impl eframe::App for Central {
         // a ficha antes: o Esc que fecha um aviso não pode fechar a ficha também
         self.janela_ficha(ui.ctx());
         self.janelas(ui.ctx());
+        self.mostrar_brinde(ui.ctx());
         if livre && self.avisos.is_empty() {
             self.busca_global(ui.ctx());
         }

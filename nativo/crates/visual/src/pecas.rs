@@ -1,15 +1,12 @@
 //! As peças do `visual.py` no egui: `Botao`, `Pilula`, o fundo do `Bloco(..., elevado=True)` e `iniciais`.
 
-use crate::{
-    fonte, icone, APAGADO, BRILHO, CONTAGEM, ELEVADO, INATIVO, LINHA, LINHA_CAMPO, SOBRE, SOMBRA,
-    TINTA, TRILHO, TRILHO_ATIVO, TRILHO_TINTA,
-};
+use crate::{fonte, icone, tema};
 use eframe::egui::{
     pos2, vec2, Align, Align2, Color32, CursorIcon, FontId, Layout, Painter, Rect, Response,
     RichText, Sense, Stroke, StrokeKind, Ui, Vec2, Widget,
 };
 
-/// Estilos do `Botao`: comum, escuro (um por tela) e sem borda.
+/// Estilos do `Botao`: comum, principal (jade, um por tela) e sem fundo.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Estilo {
     Contorno,
@@ -69,10 +66,12 @@ impl Widget for Botao<'_> {
             Sense::hover()
         };
         let (ret, resp) = ui.allocate_exact_size(tam, sentido);
+        let t = tema();
         let (fundo, hover, cor_txt, borda) = match self.estilo {
-            Estilo::Contorno => (None, SOBRE, TINTA, Some(LINHA_CAMPO)),
-            Estilo::Primario => (Some(TRILHO), TRILHO_ATIVO, TRILHO_TINTA, None),
-            Estilo::Fantasma => (None, SOBRE, TINTA, None),
+            Estilo::Contorno => (Some(t.contagem), t.marcado, t.tinta, Some(t.linha)),
+            Estilo::Primario if !self.ativo => (Some(t.contagem), t.contagem, t.inativo, None),
+            Estilo::Primario => (Some(t.primaria), t.primaria_sobre, t.primaria_tinta, None),
+            Estilo::Fantasma => (None, t.sobre, t.tinta, None),
         };
         let p = ui.painter();
         let ret_d = ret.shrink(0.5);
@@ -85,11 +84,16 @@ impl Widget for Botao<'_> {
             p.rect_filled(ret_d, 10.0, c);
         }
         if resp.has_focus() {
-            p.rect_stroke(ret_d, 10.0, Stroke::new(2.0, TINTA), StrokeKind::Inside);
+            p.rect_stroke(
+                ret_d,
+                10.0,
+                Stroke::new(2.0, tema().tinta),
+                StrokeKind::Inside,
+            );
         } else if let Some(b) = borda {
             p.rect_stroke(ret_d, 10.0, Stroke::new(1.0, b), StrokeKind::Inside);
         }
-        let cor = if self.ativo { cor_txt } else { INATIVO };
+        let cor = if self.ativo { cor_txt } else { tema().inativo };
         let depois = self.icone == Some("seta");
         let x = if depois || self.icone.is_none() {
             12.0
@@ -121,51 +125,50 @@ impl Widget for Botao<'_> {
     }
 }
 
-/// `Botao(...)` comum ou escuro, sem ícone.
+/// `Botao(...)` sem ícone.
 pub fn botao(ui: &mut Ui, texto: &str, estilo: Estilo) -> Response {
     ui.add(Botao::new(texto).estilo(estilo))
 }
 
-/// Pílula de contagem (CountBadge) ou selo com ponto ("Aberta"); `forte` = escura, para o que pede ação.
+/// Pílula de contagem (CountBadge) ou selo com ponto ("Aberta"); `forte` = na tinta, para o que pede ação.
 pub fn pilula(ui: &mut Ui, texto: &str, forte: bool, ponto: bool) -> Response {
     let f = fonte("contagem");
     let pto = if ponto { 12.0 } else { 0.0 };
     let w = (medir(ui, texto, f.clone(), f32::INFINITY).x + 12.0 + pto).max(20.0);
     let (ret, resp) = ui.allocate_exact_size(vec2(w, 20.0), Sense::hover());
     let p = ui.painter();
-    p.rect_filled(ret, 10.0, if forte { TRILHO } else { CONTAGEM });
+    p.rect_filled(
+        ret,
+        10.0,
+        if forte { tema().tinta } else { tema().contagem },
+    );
     if ponto {
-        p.circle_filled(pos2(ret.left() + 11.0, ret.center().y), 3.0, TINTA);
+        p.circle_filled(pos2(ret.left() + 11.0, ret.center().y), 3.0, tema().tinta);
     }
     p.text(
         pos2(ret.left() + (w + pto) / 2.0, ret.center().y),
         Align2::CENTER_CENTER,
         texto,
         f,
-        if forte { TRILHO_TINTA } else { APAGADO },
+        if forte {
+            tema().elevado
+        } else {
+            tema().apagado
+        },
     );
     resp
 }
 
-/// Fundo do cartão elevado (`Bloco(..., elevado=True)`): sombra `SOMBRA` 2 px abaixo, a cor, a borda (hover)
-/// e o brilho de 1 px no topo. Ocupa `ret` inteiro; o conteúdo fica 3 px acima do fim (a sombra).
+/// Fundo de um cartão desenhado à mão (os da grade de empresas): a cor e o contorno, mais forte com o mouse em
+/// cima. Ocupa `ret` inteiro.
 pub fn bloco_elevado(p: &Painter, ret: Rect, raio: f32, cor: Color32, borda: Option<Stroke>) {
-    let base = Rect::from_min_max(ret.min, pos2(ret.max.x, ret.max.y - 2.0));
-    p.rect_filled(base.translate(vec2(0.0, 2.0)), raio, SOMBRA);
-    p.rect_filled(base, raio, cor);
-    if let Some(b) = borda {
-        p.rect_stroke(base, raio, b, StrokeKind::Inside);
-    }
-    p.line_segment(
-        [
-            pos2(ret.left() + raio, ret.top() + 1.0),
-            pos2(ret.right() - raio, ret.top() + 1.0),
-        ],
-        Stroke::new(1.0, BRILHO),
-    );
+    p.rect_filled(ret, raio, cor);
+    let borda = borda.unwrap_or(Stroke::new(1.0, tema().linha));
+    p.rect_stroke(ret, raio, borda, StrokeKind::Inside);
 }
 
-/// Chip de filtro em cápsula (raio 15, 30 px): o ligado escuro (`TRILHO`), os outros brancos com contorno.
+/// Chip de filtro em cápsula (raio 15, 30 px): o ligado em `marcado` com o contorno na tinta, os outros só com o
+/// contorno fino.
 /// `cor` põe o pontinho da cor antes do texto (departamento, situação). Os filtros do Mês e as abas das
 /// automações.
 pub fn chip(ui: &mut Ui, texto: &str, ligado: bool, cor: Option<Color32>) -> Response {
@@ -176,13 +179,27 @@ pub fn chip(ui: &mut Ui, texto: &str, ligado: bool, cor: Option<Color32>) -> Res
     let (r, resp) = ui.allocate_exact_size(vec2(w, 30.0), Sense::click());
     let p = ui.painter();
     if ligado {
-        p.rect_filled(r, 15.0, TRILHO);
+        p.rect_filled(r, 15.0, tema().marcado);
+        p.rect_stroke(
+            r,
+            15.0,
+            Stroke::new(1.0, tema().linha_campo),
+            StrokeKind::Inside,
+        );
     } else {
-        p.rect_filled(r, 15.0, if resp.hovered() { SOBRE } else { ELEVADO });
-        p.rect_stroke(r, 15.0, Stroke::new(1.0, LINHA), StrokeKind::Inside);
+        p.rect_filled(
+            r,
+            15.0,
+            if resp.hovered() {
+                tema().sobre
+            } else {
+                tema().elevado
+            },
+        );
+        p.rect_stroke(r, 15.0, Stroke::new(1.0, tema().linha), StrokeKind::Inside);
     }
     if resp.has_focus() {
-        p.rect_stroke(r, 15.0, Stroke::new(2.0, TINTA), StrokeKind::Inside);
+        p.rect_stroke(r, 15.0, Stroke::new(2.0, tema().tinta), StrokeKind::Inside);
     }
     let mut x = r.left() + 12.0;
     if let Some(c) = cor {
@@ -194,7 +211,7 @@ pub fn chip(ui: &mut Ui, texto: &str, ligado: bool, cor: Option<Color32>) -> Res
         Align2::LEFT_CENTER,
         texto,
         f,
-        if ligado { TRILHO_TINTA } else { TINTA },
+        if ligado { tema().tinta } else { tema().apagado },
     );
     resp.on_hover_cursor(CursorIcon::PointingHand)
 }
@@ -217,12 +234,16 @@ pub fn cabecalho(ui: &mut Ui, titulo: &str, subtitulo: &str, acoes: impl FnOnce(
     ui.horizontal(|ui| {
         ui.vertical(|ui| {
             ui.spacing_mut().item_spacing.y = 4.0;
-            ui.label(RichText::new(titulo).font(fonte("titulo")).color(TINTA));
+            ui.label(
+                RichText::new(titulo)
+                    .font(fonte("titulo"))
+                    .color(tema().tinta),
+            );
             if !subtitulo.is_empty() {
                 ui.label(
                     RichText::new(subtitulo)
                         .font(fonte("legenda"))
-                        .color(APAGADO),
+                        .color(tema().apagado),
                 );
             }
         });
@@ -233,9 +254,22 @@ pub fn cabecalho(ui: &mut Ui, titulo: &str, subtitulo: &str, acoes: impl FnOnce(
     });
 }
 
+/// Dica do mouse com o atalho de teclado, se houver, apagado ao lado do texto.
+pub fn dica(resp: Response, texto: &str, atalho: Option<&str>) -> Response {
+    resp.on_hover_ui(|ui| {
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 10.0;
+            ui.label(RichText::new(texto).font(fonte("legenda")));
+            if let Some(a) = atalho {
+                ui.label(RichText::new(a).font(fonte("texto")).color(tema().sutil));
+            }
+        });
+    })
+}
+
 /// Tamanho do texto na fonte, quebrando em `largura` (`f32::INFINITY` = sem quebra).
 pub fn medir(ui: &Ui, texto: &str, f: FontId, largura: f32) -> Vec2 {
-    ui.fonts_mut(|fs| fs.layout(texto.to_owned(), f, TINTA, largura).size())
+    ui.fonts_mut(|fs| fs.layout(texto.to_owned(), f, tema().tinta, largura).size())
 }
 
 /// Duas letras para a marca da empresa: as iniciais das duas primeiras palavras (sem LTDA, parênteses...).

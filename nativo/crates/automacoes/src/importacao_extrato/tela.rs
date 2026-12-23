@@ -19,13 +19,12 @@ use super::*;
 use crate::comum::tela::{
     abas, aviso, cabecalho, campo, campo_rotulado, cartao, divisor, entrada, linha_arquivo, modal,
     nota, registro, rotulo, secao, selo_tom, sombra, tabela, tabela_ordenavel, Ordem, Tom,
-    COR_ATENCAO as AMBAR, COR_ERRO as ERRO, COR_INFO as AZUL, COR_OK as POSITIVO,
 };
 use crate::Automacao;
 use eframe::egui::{
     self, vec2, Align, Color32, Frame, Key, Layout, Margin, RichText, Sense, Stroke, Ui,
 };
-use visual::{fonte, Botao, Estilo, APAGADO, ELEVADO, INATIVO, PAINEL, TINTA, TRILHO};
+use visual::{fonte, tema, Botao, Estilo};
 
 /// Os três passos (pedido do escritório, 07/12/2026): os arquivos com OK, as contrapartidas e a conciliação com o TXT.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -726,10 +725,10 @@ impl ImportacaoExtrato {
             for (i, b) in cfg.bancos.iter().enumerate() {
                 let sel = i == self.banco;
                 let resp = Frame::NONE
-                    .fill(if sel { ELEVADO } else { PAINEL })
+                    .fill(if sel { tema().elevado } else { tema().painel })
                     .stroke(Stroke::new(
                         if sel { 2.0 } else { 1.0 },
-                        if sel { TRILHO } else { PAINEL },
+                        if sel { tema().tinta } else { tema().painel },
                     ))
                     .corner_radius(12)
                     .inner_margin(Margin::symmetric(14, 10))
@@ -737,7 +736,11 @@ impl ImportacaoExtrato {
                         ui.set_min_width(170.0);
                         ui.vertical(|ui| {
                             ui.spacing_mut().item_spacing.y = 4.0;
-                            ui.label(RichText::new(&b.banco).font(fonte("corpo_m")).color(TINTA));
+                            ui.label(
+                                RichText::new(&b.banco)
+                                    .font(fonte("corpo_m"))
+                                    .color(tema().tinta),
+                            );
                             let data = if b.desconto {
                                 "desconto de duplicatas"
                             } else if b.compensacao {
@@ -753,7 +756,7 @@ impl ImportacaoExtrato {
                             ui.label(
                                 RichText::new(format!("{conta} · {data}"))
                                     .font(fonte("legenda"))
-                                    .color(APAGADO),
+                                    .color(tema().apagado),
                             );
                             if b.conta_ofx.is_empty() && !b.desconto {
                                 selo_tom(ui, "falta a conta do OFX", Tom::Atencao);
@@ -993,7 +996,7 @@ impl ImportacaoExtrato {
         const ALTO: f32 = 46.0;
         let (w_qtd, w_valor, w_sit, w_para, w_ign) = (50.0, 110.0, 190.0, 150.0, 70.0);
         Frame::NONE
-            .fill(ELEVADO)
+            .fill(tema().elevado)
             .corner_radius(14)
             .inner_margin(Margin::symmetric(14, 10))
             .shadow(sombra())
@@ -1016,7 +1019,7 @@ impl ImportacaoExtrato {
                     ui.cursor().min - vec2(6.0, 2.0),
                     vec2(ui.available_width() + 12.0, 28.0),
                 );
-                ui.painter().rect_filled(faixa, 8.0, PAINEL);
+                ui.painter().rect_filled(faixa, 8.0, tema().painel);
                 ui.horizontal(|ui| {
                     for (t, w, direita) in colunas {
                         let lay = if direita {
@@ -1026,7 +1029,7 @@ impl ImportacaoExtrato {
                         };
                         ui.allocate_ui_with_layout(vec2(w, 24.0), lay, |ui| {
                             ui.set_min_width(w);
-                            ui.label(RichText::new(t).font(fonte("legenda_m")).color(APAGADO));
+                            ui.label(RichText::new(t).font(fonte("legenda_m")).color(tema().apagado));
                         });
                     }
                 });
@@ -1077,7 +1080,7 @@ impl ImportacaoExtrato {
                                                 egui::Label::new(
                                                     RichText::new(quem)
                                                         .font(fonte("corpo_m"))
-                                                        .color(TINTA),
+                                                        .color(tema().tinta),
                                                 )
                                                 .truncate(),
                                             );
@@ -1089,7 +1092,7 @@ impl ImportacaoExtrato {
                                     ui.label(
                                         RichText::new(format!("({})", x.qtd))
                                             .font(fonte("corpo"))
-                                            .color(APAGADO),
+                                            .color(tema().apagado),
                                     );
                                 });
                                 ui.allocate_ui_with_layout(vec2(w_valor, ALTO), dir, |ui| {
@@ -1097,15 +1100,15 @@ impl ImportacaoExtrato {
                                     ui.label(
                                         RichText::new(dinheiro(x.valor))
                                             .font(fonte("corpo"))
-                                            .color(TINTA),
+                                            .color(tema().tinta),
                                     );
                                 });
                                 ui.allocate_ui_with_layout(vec2(w_sit, ALTO), esq, |ui| {
                                     ui.set_min_width(w_sit);
                                     let cor = if x.situacao.starts_with("no ajuste") {
-                                        AMBAR
+                                        tema().ambar_tinta
                                     } else {
-                                        ERRO
+                                        tema().vermelho_tinta
                                     };
                                     let t = x.situacao.clone();
                                     ui.add(
@@ -1149,7 +1152,7 @@ impl ImportacaoExtrato {
                             ui.painter().hline(
                                 r.left()..=r.right(),
                                 y - 1.0,
-                                Stroke::new(1.0, visual::LINHA),
+                                Stroke::new(1.0, visual::tema().linha),
                             );
                         }
                     });
@@ -1328,7 +1331,7 @@ impl ImportacaoExtrato {
         let (w_atual, w_nova, w_sit, w_apagar) = (110.0, 150.0, 190.0, 70.0);
         let plano = self.cfg.as_ref().and_then(|c| c.plano.clone());
         Frame::NONE
-            .fill(ELEVADO)
+            .fill(tema().elevado)
             .corner_radius(14)
             .inner_margin(Margin::symmetric(14, 10))
             .shadow(sombra())
@@ -1348,7 +1351,7 @@ impl ImportacaoExtrato {
                     ui.cursor().min - vec2(6.0, 2.0),
                     vec2(ui.available_width() + 12.0, 28.0),
                 );
-                ui.painter().rect_filled(faixa, 8.0, PAINEL);
+                ui.painter().rect_filled(faixa, 8.0, tema().painel);
                 ui.horizontal(|ui| {
                     for (t, w) in colunas {
                         ui.allocate_ui_with_layout(
@@ -1356,7 +1359,7 @@ impl ImportacaoExtrato {
                             Layout::left_to_right(Align::Center),
                             |ui| {
                                 ui.set_min_width(w);
-                                ui.label(RichText::new(t).font(fonte("legenda_m")).color(APAGADO));
+                                ui.label(RichText::new(t).font(fonte("legenda_m")).color(tema().apagado));
                             },
                         );
                     }
@@ -1392,7 +1395,7 @@ impl ImportacaoExtrato {
                                     }
                                     ui.add(
                                         egui::Label::new(
-                                            RichText::new(quem).font(fonte("corpo_m")).color(TINTA),
+                                            RichText::new(quem).font(fonte("corpo_m")).color(tema().tinta),
                                         )
                                         .truncate(),
                                     );
@@ -1400,7 +1403,7 @@ impl ImportacaoExtrato {
                                 ui.allocate_ui_with_layout(vec2(w_atual, ALTO), esq, |ui| {
                                     ui.set_min_width(w_atual);
                                     ui.label(
-                                        RichText::new(&r.conta).font(fonte("corpo")).color(TINTA),
+                                        RichText::new(&r.conta).font(fonte("corpo")).color(tema().tinta),
                                     );
                                 });
                                 let apagar = self.cad_apagar.contains(&k);
@@ -1417,13 +1420,13 @@ impl ImportacaoExtrato {
                                     ui.set_min_width(w_sit);
                                     let nova = norm(self.cad_para.get(&k).map_or("", |c| c.as_str()));
                                     let (t, cor) = if apagar {
-                                        ("vai apagar".to_string(), AMBAR)
+                                        ("vai apagar".to_string(), tema().ambar_tinta)
                                     } else if nova.is_empty() || nova == r.conta {
-                                        (String::new(), APAGADO)
+                                        (String::new(), tema().apagado)
                                     } else if let Some(m) = conta_recusada(&nova, plano.as_ref()) {
-                                        (m, ERRO)
+                                        (m, tema().vermelho_tinta)
                                     } else {
-                                        (format!("{} -> {nova}", r.conta), AZUL)
+                                        (format!("{} -> {nova}", r.conta), tema().info_tinta)
                                     };
                                     ui.add(
                                         egui::Label::new(RichText::new(t).font(fonte("legenda")).color(cor))
@@ -1451,7 +1454,7 @@ impl ImportacaoExtrato {
                             ui.painter().hline(
                                 rr.left()..=rr.right(),
                                 y - 1.0,
-                                Stroke::new(1.0, visual::LINHA),
+                                Stroke::new(1.0, visual::tema().linha),
                             );
                         }
                     });
@@ -1600,13 +1603,19 @@ impl ImportacaoExtrato {
                     let x = &o.linhas[j];
                     let c = &r.ofx[j];
                     let (cor, conta) = match c {
-                        ConcOfx::Gerado(i) if r.lancs[*i].nao_lancar => (INATIVO, String::new()),
+                        ConcOfx::Gerado(i) if r.lancs[*i].nao_lancar => {
+                            (tema().inativo, String::new())
+                        }
                         ConcOfx::Gerado(i) => (
-                            if r.lancs[*i].pendente() { ERRO } else { AZUL },
+                            if r.lancs[*i].pendente() {
+                                tema().vermelho_tinta
+                            } else {
+                                tema().info_tinta
+                            },
                             r.lancs[*i].conta.clone(),
                         ),
-                        ConcOfx::ForaDoMes => (INATIVO, String::new()),
-                        _ => (POSITIVO, String::new()),
+                        ConcOfx::ForaDoMes => (tema().inativo, String::new()),
+                        _ => (tema().positivo, String::new()),
                     };
                     linhas.push((
                         cor,
@@ -1623,9 +1632,9 @@ impl ImportacaoExtrato {
                 ItemConc::Sistema(i) => {
                     let l = &r.lancs[i];
                     let cor = match l.conc {
-                        Conc::SemPar => AMBAR,
-                        Conc::Fora => INATIVO,
-                        _ => POSITIVO,
+                        Conc::SemPar => tema().ambar_tinta,
+                        Conc::Fora => tema().inativo,
+                        _ => tema().positivo,
                     };
                     let desc = if l.nome.is_empty() {
                         l.texto.clone()
@@ -1714,15 +1723,15 @@ impl ImportacaoExtrato {
             .iter()
             .map(|l| {
                 let cor = if l.pendente() {
-                    ERRO
+                    tema().vermelho_tinta
                 } else if !l.no_txt() {
-                    INATIVO
+                    tema().inativo
                 } else if l.conc == Conc::DoOfx {
-                    AZUL
+                    tema().info_tinta
                 } else if l.conc == Conc::SemPar {
-                    AMBAR
+                    tema().ambar_tinta
                 } else {
-                    TINTA
+                    tema().tinta
                 };
                 (
                     cor,
@@ -1780,7 +1789,11 @@ impl ImportacaoExtrato {
             .map(|d| {
                 let dif = d.diferenca();
                 (
-                    if dif.abs() > 0.004 { ERRO } else { TINTA },
+                    if dif.abs() > 0.004 {
+                        tema().vermelho_tinta
+                    } else {
+                        tema().tinta
+                    },
                     [
                         data_br(d.data),
                         dinheiro(d.ofx),
@@ -1834,7 +1847,7 @@ impl ImportacaoExtrato {
                         }
                     ))
                     .font(fonte("corpo_m"))
-                    .color(TINTA),
+                    .color(tema().tinta),
                 );
                 ui.add_space(6.0);
                 ui.horizontal_top(|ui| {
@@ -1873,7 +1886,11 @@ impl ImportacaoExtrato {
                     } else {
                         format!("{} | {}", ed.historico, ed.nome)
                     };
-                    ui.label(RichText::new(quem).font(fonte("corpo_m")).color(TINTA));
+                    ui.label(
+                        RichText::new(quem)
+                            .font(fonte("corpo_m"))
+                            .color(tema().tinta),
+                    );
                     rotulo(ui, "Conta");
                     let r = campo(ui, &mut self.digitada, 110.0, false);
                     if r.has_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {

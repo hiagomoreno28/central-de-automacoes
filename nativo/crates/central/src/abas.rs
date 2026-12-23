@@ -6,7 +6,7 @@
 use crate::{lateral, Central, Tela};
 use eframe::egui::{pos2, vec2, Align2, CursorIcon, Sense, Ui};
 use nucleo::central::nome_curto;
-use visual::{fonte, icone, medir, APAGADO, SUTIL, TINTA};
+use visual::{fonte, icone, medir, tema};
 
 /// Parte do caminho em cima da automação.
 enum Passo {
@@ -87,7 +87,11 @@ impl Central {
             let resp = ui
                 .interact(ret, ui.scope_id().with(("caminho", id)), Sense::click())
                 .on_hover_cursor(CursorIcon::PointingHand);
-            let cor = if resp.hovered() { TINTA } else { APAGADO };
+            let cor = if resp.hovered() {
+                tema().tinta
+            } else {
+                tema().apagado
+            };
             ui.painter()
                 .text(pos2(*x, y), Align2::LEFT_CENTER, texto, f.clone(), cor);
             *x += w;
@@ -99,14 +103,19 @@ impl Central {
                 Align2::CENTER_CENTER,
                 "›",
                 fonte("legenda"),
-                SUTIL,
+                tema().sutil,
             );
             *x += 16.0;
         };
         if chave.1.is_empty() {
             let t = "Ferramentas";
-            ui.painter()
-                .text(pos2(x, y), Align2::LEFT_CENTER, t, f.clone(), APAGADO);
+            ui.painter().text(
+                pos2(x, y),
+                Align2::LEFT_CENTER,
+                t,
+                f.clone(),
+                tema().apagado,
+            );
             x += medir(ui, t, f.clone(), f32::INFINITY).x;
         } else {
             if parte(ui, &mut x, "Empresas", "empresas") {
@@ -125,15 +134,20 @@ impl Central {
                         Align2::LEFT_CENTER,
                         &empresa,
                         f.clone(),
-                        APAGADO,
+                        tema().apagado,
                     );
                     x += medir(ui, &empresa, f.clone(), f32::INFINITY).x;
                 }
             }
         }
         seta(ui, &mut x);
-        ui.painter()
-            .text(pos2(x, y), Align2::LEFT_CENTER, &nome, fm.clone(), TINTA);
+        ui.painter().text(
+            pos2(x, y),
+            Align2::LEFT_CENTER,
+            &nome,
+            fm.clone(),
+            tema().tinta,
+        );
         // à direita: Fechar (o mesmo que o "×" do menu)
         let txt = "Fechar";
         let w = 18.0 + medir(ui, txt, f.clone(), f32::INFINITY).x;
@@ -141,7 +155,11 @@ impl Central {
         let resp = ui
             .interact(rf, ui.scope_id().with("caminho_fechar"), Sense::click())
             .on_hover_cursor(CursorIcon::PointingHand);
-        let cor = if resp.hovered() { TINTA } else { APAGADO };
+        let cor = if resp.hovered() {
+            tema().tinta
+        } else {
+            tema().apagado
+        };
         icone(ui.painter(), "x", pos2(rf.left(), y - 7.0), 14.0, cor);
         ui.painter()
             .text(pos2(rf.left() + 18.0, y), Align2::LEFT_CENTER, txt, f, cor);

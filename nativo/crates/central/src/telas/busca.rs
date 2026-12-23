@@ -12,10 +12,7 @@ use eframe::egui::{
 };
 use nucleo::central::sem_acento;
 use nucleo::fechamento::{self, Depto, Situacao, Tarefa};
-use visual::{
-    cor_depto, fonte, icone, ACENTO, APAGADO, ELEVADO, INATIVO, LINHA, LINHA_CAMPO, SOBRE, SUTIL,
-    TINTA, TRILHO, TRILHO_APAGADO, TRILHO_TINTA,
-};
+use visual::{cor_depto, fonte, icone, tema};
 
 /// A busca aberta (só existe enquanto a janela está na tela).
 #[derive(Default)]
@@ -354,8 +351,9 @@ impl Central {
             .backdrop_color(Color32::from_black_alpha(90))
             .frame(
                 Frame::NONE
-                    .fill(ELEVADO)
-                    .corner_radius(18)
+                    .fill(tema().elevado)
+                    .stroke(Stroke::new(1.0, tema().linha))
+                    .corner_radius(16)
                     .inner_margin(Margin::same(0)),
             )
             .show(ctx, |ui| {
@@ -395,7 +393,7 @@ impl Central {
                                 ui.label(
                                     RichText::new("Nada encontrado com esse texto.")
                                         .font(fonte("corpo"))
-                                        .color(APAGADO),
+                                        .color(tema().apagado),
                                 );
                             });
                             ui.add_space(18.0);
@@ -493,7 +491,7 @@ impl Central {
                 titulo: format!("Ver as outras {sobra} no Mês"),
                 detalhe: nome_mes(comp),
                 icone: "mes",
-                cor: SUTIL,
+                cor: tema().sutil,
                 destino: Destino::Tela(Tela::Mes),
             });
         }
@@ -518,7 +516,7 @@ impl Central {
                 titulo: e.nome.clone(),
                 detalhe: format!("{f} de {t} feitas em {}", nome_mes(comp).to_lowercase()),
                 icone: "empresas",
-                cor: SUTIL,
+                cor: tema().sutil,
                 destino: Destino::Tela(Tela::Empresa(i)),
             });
         }
@@ -536,7 +534,7 @@ impl Central {
                             titulo: nome.to_string(),
                             detalhe: e.nome.clone(),
                             icone: "seta",
-                            cor: SUTIL,
+                            cor: tema().sutil,
                             destino: Destino::Abrir {
                                 aut: aut.clone(),
                                 emp: i,
@@ -597,7 +595,7 @@ impl Central {
                     titulo: nome.to_string(),
                     detalhe: det.to_string(),
                     icone: ic,
-                    cor: SUTIL,
+                    cor: tema().sutil,
                     destino: d,
                 });
             }
@@ -620,14 +618,14 @@ fn campo(ui: &mut Ui, paleta: &mut Paleta) {
     let p = ui.painter();
     p.line_segment(
         [pos2(r.left(), r.bottom()), pos2(r.right(), r.bottom())],
-        Stroke::new(1.0, LINHA),
+        Stroke::new(1.0, tema().linha),
     );
     icone(
         p,
         "busca",
         pos2(r.left() + 22.0, r.center().y - 10.0),
         20.0,
-        SUTIL,
+        tema().sutil,
     );
     // "Ctrl K" à direita
     let tecla = Rect::from_min_size(
@@ -637,7 +635,7 @@ fn campo(ui: &mut Ui, paleta: &mut Paleta) {
     p.rect_stroke(
         tecla,
         6.0,
-        Stroke::new(1.0, LINHA_CAMPO),
+        Stroke::new(1.0, tema().linha_campo),
         StrokeKind::Inside,
     );
     p.text(
@@ -645,7 +643,7 @@ fn campo(ui: &mut Ui, paleta: &mut Paleta) {
         Align2::CENTER_CENTER,
         "Esc",
         fonte("contagem"),
-        SUTIL,
+        tema().sutil,
     );
     let area = Rect::from_min_max(
         pos2(r.left() + 54.0, r.top() + 10.0),
@@ -658,11 +656,11 @@ fn campo(ui: &mut Ui, paleta: &mut Paleta) {
             .id(Id::unique("busca_global_campo"))
             .frame(Frame::NONE)
             .font(egui::FontId::proportional(18.0))
-            .text_color(TINTA)
+            .text_color(tema().tinta)
             .align(Align2::LEFT_CENTER)
             .hint_text(
                 RichText::new("Busque ou pergunte: o que falta na Folha?")
-                    .color(INATIVO)
+                    .color(tema().inativo)
                     .font(egui::FontId::proportional(18.0)),
             )
             .desired_width(area.width()),
@@ -683,21 +681,21 @@ fn resposta_ui(ui: &mut Ui, grande: &str, frase: &str) {
         .show(ui, |ui| {
             let (r, _) = ui.allocate_exact_size(vec2(w - 28.0, 78.0), Sense::hover());
             let p = ui.painter();
-            p.rect_filled(r, 14.0, TRILHO);
-            p.circle_filled(pos2(r.left() + 22.0, r.top() + 27.0), 4.0, ACENTO);
+            p.rect_filled(r, 14.0, tema().painel);
+            p.circle_filled(pos2(r.left() + 22.0, r.top() + 27.0), 4.0, tema().acento);
             p.text(
                 pos2(r.left() + 36.0, r.top() + 27.0),
                 Align2::LEFT_CENTER,
                 grande,
                 egui::FontId::proportional(22.0),
-                TRILHO_TINTA,
+                tema().tinta,
             );
             p.text(
                 pos2(r.left() + 36.0, r.top() + 56.0),
                 Align2::LEFT_CENTER,
                 frase,
                 fonte("legenda"),
-                TRILHO_APAGADO,
+                tema().apagado,
             );
         });
 }
@@ -709,7 +707,7 @@ fn cabecalho(ui: &mut Ui, grupo: &str) {
         Align2::LEFT_CENTER,
         grupo.to_uppercase(),
         fonte("contagem"),
-        INATIVO,
+        tema().inativo,
     );
 }
 
@@ -718,7 +716,7 @@ fn linha(ui: &mut Ui, it: &Item, sel: bool) -> egui::Response {
     let p = ui.painter();
     let caixa = r.shrink2(vec2(10.0, 2.0));
     if sel {
-        p.rect_filled(caixa, 10.0, SOBRE);
+        p.rect_filled(caixa, 10.0, tema().sobre);
     }
     if resp.hovered() {
         ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
@@ -735,7 +733,7 @@ fn linha(ui: &mut Ui, it: &Item, sel: bool) -> egui::Response {
         if it.icone == "check" {
             cor.gamma_multiply(0.16)
         } else {
-            SOBRE
+            tema().sobre
         },
     );
     icone(
@@ -746,20 +744,21 @@ fn linha(ui: &mut Ui, it: &Item, sel: bool) -> egui::Response {
         if it.icone == "check" { cor } else { it.cor },
     );
     let x = bola.right() + 12.0;
-    let galeria = ui.fonts_mut(|f| f.layout_no_wrap(it.titulo.clone(), fonte("corpo_m"), TINTA));
+    let galeria =
+        ui.fonts_mut(|f| f.layout_no_wrap(it.titulo.clone(), fonte("corpo_m"), tema().tinta));
     let tw = galeria.size().x.min(caixa.width() * 0.45);
     p.text(
         pos2(x, caixa.center().y),
         Align2::LEFT_CENTER,
         &it.titulo,
         fonte("corpo_m"),
-        TINTA,
+        tema().tinta,
     );
     let det = pos2(x + tw + 12.0, caixa.center().y);
     let resto = caixa.right() - det.x - if sel { 64.0 } else { 16.0 };
     let mut d = it.detalhe.clone();
     let largura = |t: &str, ui: &Ui| {
-        ui.fonts_mut(|f| f.layout_no_wrap(t.to_string(), fonte("legenda"), APAGADO))
+        ui.fonts_mut(|f| f.layout_no_wrap(t.to_string(), fonte("legenda"), tema().apagado))
             .size()
             .x
     };
@@ -772,14 +771,20 @@ fn linha(ui: &mut Ui, it: &Item, sel: bool) -> egui::Response {
     if d != it.detalhe {
         d.push_str("...");
     }
-    p.text(det, Align2::LEFT_CENTER, d, fonte("legenda"), APAGADO);
+    p.text(
+        det,
+        Align2::LEFT_CENTER,
+        d,
+        fonte("legenda"),
+        tema().apagado,
+    );
     if sel {
         p.text(
             pos2(caixa.right() - 14.0, caixa.center().y),
             Align2::RIGHT_CENTER,
             "Enter",
             fonte("contagem"),
-            SUTIL,
+            tema().sutil,
         );
     }
     resp
@@ -790,21 +795,21 @@ fn rodape(ui: &mut Ui) {
     let p = ui.painter();
     p.line_segment(
         [pos2(r.left(), r.top()), pos2(r.right(), r.top())],
-        Stroke::new(1.0, LINHA),
+        Stroke::new(1.0, tema().linha),
     );
     p.text(
         pos2(r.left() + 22.0, r.center().y),
         Align2::LEFT_CENTER,
         "Setas para escolher · Enter para abrir · Esc para fechar",
         fonte("contagem"),
-        SUTIL,
+        tema().sutil,
     );
     p.text(
         pos2(r.right() - 22.0, r.center().y),
         Align2::RIGHT_CENTER,
         "Experimente: atrasadas, folha, aguardando",
         fonte("contagem"),
-        INATIVO,
+        tema().inativo,
     );
 }
 

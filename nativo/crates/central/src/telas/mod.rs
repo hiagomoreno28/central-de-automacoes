@@ -15,10 +15,7 @@ use eframe::egui::{
     RichText, Sense, Stroke, StrokeKind, Ui,
 };
 use std::time::{Duration, Instant};
-use visual::{
-    bloco_elevado, fonte, icone, iniciais, medir, Botao, Estilo, AFUNDADO, APAGADO, ELEVADO, ERRO,
-    LINHA_CAMPO, OK, PRINCIPAL, SUTIL, TINTA, TRILHO, TRILHO_TINTA,
-};
+use visual::{bloco_elevado, fonte, icone, iniciais, medir, tema, Botao, Estilo};
 
 const RODAPE: f32 = 46.0;
 
@@ -173,7 +170,11 @@ fn grade(
 
 /// Mensagem no topo da área dos cartões (lista vazia).
 fn vazio(ui: &mut Ui, texto: &str) {
-    ui.label(RichText::new(texto).font(fonte("corpo")).color(APAGADO));
+    ui.label(
+        RichText::new(texto)
+            .font(fonte("corpo"))
+            .color(tema().apagado),
+    );
 }
 
 impl Central {
@@ -249,30 +250,36 @@ impl Central {
                 Sense::click(),
             );
             let p = ui.painter();
-            let borda = resp.hovered().then(|| Stroke::new(2.0, LINHA_CAMPO));
-            bloco_elevado(p, r, 14.0, ELEVADO, borda);
+            let borda = resp.hovered().then(|| Stroke::new(2.0, tema().linha_campo));
+            bloco_elevado(p, r, 14.0, tema().elevado, borda);
             let d = r.shrink(16.0);
             let marca = Rect::from_min_size(d.min, vec2(36.0, 36.0));
-            p.rect_filled(marca, 10.0, TRILHO);
+            p.rect_filled(marca, 10.0, tema().contagem);
             p.text(
                 marca.center(),
                 Align2::CENTER_CENTER,
                 iniciais(&e.nome),
                 fonte("legenda_m"),
-                TRILHO_TINTA,
+                tema().tinta,
             );
-            icone(p, "seta", pos2(d.right() - 16.0, d.top()), 16.0, SUTIL);
-            let nome = texto_em(ui, &e.nome, fonte("nav"), TINTA, d.width().max(80.0));
+            icone(
+                p,
+                "seta",
+                pos2(d.right() - 16.0, d.top()),
+                16.0,
+                tema().sutil,
+            );
+            let nome = texto_em(ui, &e.nome, fonte("nav"), tema().tinta, d.width().max(80.0));
             let y = d.top() + 36.0 + 24.0;
             let h = nome.size().y;
-            p.galley(pos2(d.left(), y), nome, TINTA);
+            p.galley(pos2(d.left(), y), nome, tema().tinta);
             let n = e.automacoes.iter().filter(|a| cat.contains_key(*a)).count();
             p.text(
                 pos2(d.left(), y + h + 2.0),
                 Align2::LEFT_TOP,
                 plural(n, "automação", "automações"),
                 fonte("legenda"),
-                APAGADO,
+                tema().apagado,
             );
             if resp.on_hover_cursor(CursorIcon::PointingHand).clicked() {
                 abrir = Some(visiveis[i]);
@@ -299,11 +306,18 @@ impl Central {
         let (r, _) = ui.allocate_exact_size(vec2(360.0, 38.0), Sense::hover());
         let foco = ui.memory(|m| m.has_focus(id));
         let p = ui.painter();
-        p.rect_filled(r, 10.0, AFUNDADO);
+        p.rect_filled(r, 10.0, tema().afundado);
         p.rect_stroke(
             r.shrink(0.5),
             10.0,
-            Stroke::new(1.0, if foco { TINTA } else { LINHA_CAMPO }),
+            Stroke::new(
+                1.0,
+                if foco {
+                    tema().tinta
+                } else {
+                    tema().linha_campo
+                },
+            ),
             StrokeKind::Inside,
         );
         icone(
@@ -311,7 +325,7 @@ impl Central {
             "busca",
             pos2(r.left() + 12.0, r.center().y - 9.0),
             18.0,
-            SUTIL,
+            tema().sutil,
         );
         let campo = Rect::from_min_max(
             pos2(r.left() + 38.0, r.top() + 4.0),
@@ -323,9 +337,9 @@ impl Central {
                 .id(id)
                 .frame(egui::Frame::NONE)
                 .font(fonte("corpo"))
-                .text_color(TINTA)
+                .text_color(tema().tinta)
                 .align(Align2::LEFT_CENTER)
-                .hint_text(RichText::new("Buscar empresa").color(APAGADO))
+                .hint_text(RichText::new("Buscar empresa").color(tema().apagado))
                 .desired_width(campo.width()),
         );
         if resp.changed() {
@@ -344,7 +358,11 @@ impl Central {
         let f = fonte("legenda");
         let w = 18.0 + medir(ui, "Empresas", f.clone(), f32::INFINITY).x;
         let (r, resp) = ui.allocate_exact_size(vec2(w, 18.0), Sense::click());
-        let cor = if resp.hovered() { TINTA } else { APAGADO };
+        let cor = if resp.hovered() {
+            tema().tinta
+        } else {
+            tema().apagado
+        };
         let p = ui.painter();
         icone(p, "voltar", pos2(r.left(), r.center().y - 7.0), 14.0, cor);
         p.text(
@@ -368,28 +386,29 @@ impl Central {
                 .collapsible(false)
                 .frame(
                     Frame::window(&ctx.global_style())
-                        .fill(PRINCIPAL)
+                        .fill(tema().principal)
                         .inner_margin(Margin::same(12)),
                 )
                 .show(ctx, |ui| {
-                    let (texto, cor) = if v.erro {
-                        ("Há pendências (!!): veja o que falta abaixo.", ERRO)
+                    let (texto, fundo, cor) = if v.erro {
+                        (
+                            "Há pendências (!!): veja o que falta abaixo.",
+                            tema().vermelho_fundo,
+                            tema().vermelho_tinta,
+                        )
                     } else {
-                        ("Tudo certo.", OK)
+                        ("Tudo certo.", tema().positivo_fundo, tema().positivo)
                     };
                     Frame::NONE
-                        .fill(cor)
+                        .fill(fundo)
+                        .corner_radius(10)
                         .inner_margin(Margin::symmetric(14, 6))
                         .show(ui, |ui| {
-                            ui.label(
-                                RichText::new(texto)
-                                    .font(fonte("corpo_m"))
-                                    .color(Color32::WHITE),
-                            );
+                            ui.label(RichText::new(texto).font(fonte("corpo_m")).color(cor));
                         });
                     ui.add_space(12.0);
                     Frame::NONE
-                        .fill(ELEVADO)
+                        .fill(tema().elevado)
                         .corner_radius(14)
                         .inner_margin(Margin::same(12))
                         .show(ui, |ui| {
@@ -416,8 +435,9 @@ impl Central {
         egui::Modal::new(Id::unique("aviso"))
             .frame(
                 Frame::NONE
-                    .fill(PRINCIPAL)
-                    .corner_radius(14)
+                    .fill(tema().elevado)
+                    .stroke(Stroke::new(1.0, tema().linha))
+                    .corner_radius(16)
                     .inner_margin(Margin::same(20)),
             )
             .show(ctx, |ui| {
@@ -425,13 +445,17 @@ impl Central {
                 ui.label(
                     RichText::new(&aviso.titulo)
                         .font(fonte("nav"))
-                        .color(if aviso.erro { ERRO } else { TINTA }),
+                        .color(if aviso.erro {
+                            tema().vermelho_tinta
+                        } else {
+                            tema().tinta
+                        }),
                 );
                 ui.add_space(8.0);
                 ui.label(
                     RichText::new(&aviso.texto)
                         .font(fonte("corpo"))
-                        .color(TINTA),
+                        .color(tema().tinta),
                 );
                 ui.add_space(16.0);
                 ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
