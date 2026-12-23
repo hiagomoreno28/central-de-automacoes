@@ -59,6 +59,10 @@ impl Dados {
     pub(super) fn competencia(&self) -> &str {
         &self.competencia
     }
+
+    pub(super) fn lido(&self) -> Instant {
+        self.lido
+    }
 }
 
 /// O que a pessoa escolheu na tela (fica enquanto a Central estiver aberta).
@@ -152,7 +156,7 @@ pub(super) fn texto(
     h
 }
 
-fn galera(
+pub(super) fn galera(
     ui: &Ui,
     t: &str,
     f: egui::FontId,
@@ -510,7 +514,7 @@ impl Central {
         self.aplicar_mes(acao);
     }
 
-    fn aplicar_mes(&mut self, acao: Option<AcaoMes>) {
+    pub(super) fn aplicar_mes(&mut self, acao: Option<AcaoMes>) {
         match acao {
             Some(AcaoMes::Abrir(chave)) => {
                 if self.mes_estado.aberta.as_ref() != Some(&chave) {
@@ -1395,7 +1399,7 @@ fn texto_visto(t: &Tarefa) -> Option<String> {
 }
 
 /// Um passo do checklist: caixinha e texto; devolve se foi clicado.
-fn passo_checklist(ui: &mut Ui, txt: &str, marcado: bool, i: usize) -> bool {
+pub(super) fn passo_checklist(ui: &mut Ui, txt: &str, marcado: bool, i: usize) -> bool {
     let w = ui.available_width();
     let h = medir(ui, txt, fonte("corpo"), w - 52.0).y.max(18.0) + 20.0;
     let (r, resp) = ui.allocate_exact_size(vec2(w, h), Sense::click());
