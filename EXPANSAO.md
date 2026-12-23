@@ -220,6 +220,10 @@ Nasce em Rust, em `nativo/crates/automacoes/src/<id>/`. Copiar a estrutura de um
 - **Empresa com uma pasta por filial:** ver qual tem arquivos. A `filial` do TXT é a que o escritório usa nos TXT já importados, não o código de cada filial no Domínio.
 - **Razão dos bancos como fonte das contas:** o razão exportado do Domínio em Excel já traz as contas corrigidas depois da importação, então vale mais que os TXT. Conferir prevendo o último mês com os anteriores. A classe só ganha conta padrão ("*") quando mais de um fornecedor confirma, ou quando a natureza é uma só (água, energia, ISS).
 - **Relatório do sistema em PDF** (Sisplan): ler pelos pedaços de texto na ordem do PDF (`leitura::pdf::caracteres` com `fluxo`), porque a observação comprida passa por cima dos valores, e conferir o saldo em cada linha.
+- **Algarismo que some no PDF** (v5.19): quando a observação passa por cima do valor e os dois têm o mesmo algarismo no mesmo lugar, o pdfium devolve só um ("0,00" vira ",00"). O valor que falta sai do saldo da linha, se completa o que está escrito.
+- **Pasta do relatório com nome diferente a cada mês** (RELATORIO, RELATORIOS, RELATORIOS DO SISTEMA...): `"pasta_sistema": "."` procura em toda a pasta do mês. O relatório é achado pela conta que está dentro dele, não pelo nome do arquivo, que pode estar trocado.
+- **Contas tiradas dos TXT já importados:** casar cada linha do relatório com a do TXT por banco, data, valor e lado dá a conta de cada classe e nome. Antes de gravar, prever o último mês só com os anteriores e comparar. Conta genérica (caixa, "diversos") não vira regra com nome `"*"` e perde para a conta própria quando as duas aparecem.
+- **Código reduzido na ECD:** a do contador anterior pode já trazer o código do Domínio no I050; conferir se as contas dos TXT importados existem todas nela.
 - **Cartão como conta do sistema:** a transferência do cartão para o banco está nos dois relatórios. Só um dos TXT pode levar; conferir somando a conta de transferências, que tem de dar zero.
 
 ### O que a Stone ensinou (14/12/2026)

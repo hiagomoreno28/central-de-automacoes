@@ -1856,6 +1856,33 @@ fn sisplan_recusa_saldo_que_nao_fecha_e_outro_pdf() {
 }
 
 #[test]
+fn sisplan_completa_o_valor_que_a_observacao_cobriu() {
+    let ler = |de: &str, para: &str| {
+        let mut p = sisplan_do_itau("-1.300,00");
+        let i = p
+            .iter()
+            .position(|x| x.texto == de && x.x1 < 750.0)
+            .unwrap();
+        p[i].texto = para.into();
+        sisplan::ler_pedacos("a.pdf", &[p]).unwrap()
+    };
+    // o algarismo coberto some: o "0,00" do crédito, o começo do débito e o do crédito
+    for (de, para) in [
+        ("0,00", ",00"),
+        ("1.500,00", ".500,00"),
+        ("100,00", "00,00"),
+        ("500,00", "00,00"),
+    ] {
+        let i = ler(de, para).unwrap_or_else(|e| panic!("{de} -> {para}: {}", e.0));
+        assert_eq!((i.creditos, i.debitos), (800.0, 3100.0), "{de} -> {para}");
+    }
+    // o que não completa o que está escrito continua recusado
+    for (de, para) in [("100,00", "20,00"), ("100,00", "900,00"), ("0,00", "5,00")] {
+        assert!(ler(de, para).is_err(), "{de} -> {para}");
+    }
+}
+
+#[test]
 fn sisplan_transferencia_do_cartao_sai_so_no_txt_do_banco() {
     // o relatório do cartão traz a mesma transferência que o do banco: a contrapartida é o próprio cartão
     let i = sisplan::ler_pedacos(
