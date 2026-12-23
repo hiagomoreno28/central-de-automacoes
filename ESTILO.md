@@ -15,6 +15,8 @@ Design aprovado pelo escritório em 23/12/2026. As cores ficam em `nativo/crates
 - **Situação tem ícone e texto**, nunca só a cor (`a_fazer`, `andamento`, relógio, `alerta`, `check`).
 - **Menu lateral** no mesmo fundo da janela, separado por uma linha, com o item atual em `marcado` e o ícone em jade.
 - **Algarismos da Geist com a mesma largura** (os tabulares da própria fonte viraram o padrão nos `.ttf` de `fontes/`), para os valores alinharem nas colunas.
+- **Muitas opções ficam numa lista na vertical** com busca, filtro "Falta resolver" e a situação de cada uma, e o detalhe da escolhida ao lado (`importacao_extrato/tela/bancos.rs`). Nunca lado a lado, que passa da borda. Abaixo de 760 px livres, a lista fica em cima do detalhe.
+- **Registro de frases** quebra a linha (`registro_quebrado`); o que mostra linhas de TXT rola para o lado (`registro`).
 - **Aviso com Desfazer** (`central/src/brinde.rs`): aparece embaixo por 8 segundos depois de mudar uma tarefa; o mouse em cima segura. Se a tarefa mudou de novo nesse meio tempo, não desfaz e avisa.
 
 ## Central nativa: redesenho de 04/12/2026

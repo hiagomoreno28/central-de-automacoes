@@ -2231,3 +2231,38 @@ fn conta_so_do_banco_vale_antes_da_conta_da_empresa() {
     assert_eq!(conta(&b), "9999");
     assert_eq!(conta(&banco(false)), "4001");
 }
+
+#[test]
+fn situacao_de_cada_banco() {
+    use super::tela::bancos::{situacao, Lido, Situacao};
+    let c = cfg_sisplan();
+    let ler = || {
+        sisplan::ler_pedacos("a.pdf", &[sisplan_do_itau("-1.300,00")])
+            .unwrap()
+            .unwrap()
+    };
+    let ver = |c: &Config, b: &Banco, l: &Lido| situacao(c, b, l, &HashSet::new(), "07/2026");
+    let mut b = banco(false);
+    // sem o relatório, ou sem o OFX de uma conta que tem extrato
+    assert_eq!(ver(&c, &b, &Lido::default()), Situacao::FaltaArquivo);
+    let l = Lido {
+        imp: Some(ler()),
+        ofx: None,
+    };
+    assert_eq!(ver(&c, &b, &l), Situacao::FaltaArquivo);
+    // conta sem extrato: vale só o relatório, e o que não tem conta no cadastro é pendente
+    b.sem_extrato = true;
+    let r = processar(&c, &b, &ler(), None, &HashSet::new(), "07/2026");
+    assert!(r.contagem().2 > 0);
+    assert_eq!(ver(&c, &b, &l), Situacao::Pendentes(r.contagem().2));
+    let mut todas = c.clone();
+    for l in r.lancs.iter().filter(|l| l.pendente()) {
+        todas.contas.push(Regra {
+            historico: l.historico.clone(),
+            nome: l.chave_nome.clone(),
+            conta: "5001".into(),
+            prefixo: String::new(),
+        });
+    }
+    assert_eq!(ver(&todas, &b, &l), Situacao::Pronto);
+}
