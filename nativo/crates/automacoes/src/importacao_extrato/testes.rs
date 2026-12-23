@@ -99,6 +99,8 @@ fn cfg() -> Config {
             .collect(),
         ),
         arquivo_empresa: PathBuf::new(),
+        contas_desconto: Vec::new(),
+        arquivo_desconto: PathBuf::new(),
     }
 }
 
@@ -115,6 +117,7 @@ fn banco(compensacao: bool) -> Banco {
         stone: false,
         sem_extrato: false,
         contas: Vec::new(),
+        desconto: false,
     }
 }
 
@@ -1881,6 +1884,131 @@ fn sisplan_completa_o_valor_que_a_observacao_cobriu() {
     for (de, para) in [("100,00", "20,00"), ("100,00", "900,00"), ("0,00", "5,00")] {
         assert!(ler(de, para).is_err(), "{de} -> {para}");
     }
+}
+
+#[test]
+fn sisplan_junta_os_pedacos_do_valor_e_do_cliente() {
+    // o cliente vem em outro pedaço, por cima do valor: "1.23" + ",56" é 1.234,56 e "21,43" é 3.421,43
+    let ler = |pedacos: &[(f64, &str)], saldo: &str| {
+        let mut p = pagina_sisplan(
+            "12345-6 - DESC - FUNDO MODELO",
+            "-9.000,00",
+            saldo,
+            &[(
+                1,
+                "1001-1",
+                &["VENDA NACIONAL"],
+                "COBRANCA ESCRITURAL. ",
+                "7,77",
+                "0,00",
+                saldo,
+            )],
+        );
+        let i = p.iter().position(|x| x.texto == "7,77").unwrap();
+        let base = p.remove(i);
+        for (antes, t) in pedacos {
+            p.push(sisplan::Pedaco {
+                topo: base.topo,
+                x0: base.x1 - antes - 10.0,
+                x1: base.x1 - antes,
+                texto: t.to_string(),
+            });
+        }
+        p.push(sisplan::Pedaco {
+            topo: base.topo,
+            x0: base.x0 - 150.0,
+            x1: base.x1 + 5.0,
+            texto: "CLIENTE MODELO LTDA - AP NR: 1001-1".into(),
+        });
+        sisplan::ler_pedacos("a.pdf", &[p]).unwrap()
+    };
+    let i = ler(&[(15.0, "1.23"), (0.0, ",56")], "-7.765,44").unwrap();
+    assert_eq!(i.linhas[0].credito, 1234.56);
+    assert_eq!(
+        i.linhas[0].chave_nome,
+        "COBRANCA ESCRITURAL. CLIENTE MODELO LTDA"
+    );
+    let i = ler(&[(0.0, "21,43")], "-5.578,57").unwrap();
+    assert_eq!(i.linhas[0].credito, 3421.43);
+    assert!(ler(&[(0.0, "21,43")], "-5.578,58").is_err());
+}
+
+fn regra(historico: &str, nome: &str, conta: &str) -> Regra {
+    Regra {
+        historico: historico.into(),
+        nome: nome.into(),
+        conta: conta.into(),
+        prefixo: String::new(),
+    }
+}
+
+#[test]
+fn desconto_de_duplicatas_tem_as_contas_a_parte_dos_bancos() {
+    let saldos = ["-900,00", "-905,00", "-805,00"];
+    let i = sisplan::ler_pedacos(
+        "a.pdf",
+        &[pagina_sisplan(
+            "12345-6 - DESC - FUNDO MODELO",
+            "-1.000,00",
+            saldos[2],
+            &[
+                (
+                    1,
+                    "1-1",
+                    &["VENDA NACIONAL"],
+                    "COBRANCA ESCRITURAL. CLIENTE MODELO LTDA - AP NR: 1-1",
+                    "100,00",
+                    "0,00",
+                    saldos[0],
+                ),
+                (
+                    2,
+                    "",
+                    &["JUROS RECEBIDOS"],
+                    "JUROS FUNDO",
+                    "0,00",
+                    "5,00",
+                    saldos[1],
+                ),
+                (
+                    3,
+                    "",
+                    TRANSF,
+                    "TRANSFERENCIA RECOMPRA FUNDO",
+                    "100,00",
+                    "0,00",
+                    saldos[2],
+                ),
+            ],
+        )],
+    )
+    .unwrap()
+    .unwrap();
+    let mut c = cfg_sisplan();
+    // a mesma chave nos dois cadastros: cada um usa a sua
+    c.contas = vec![
+        regra("VENDA NACIONAL", "CLIENTE MODELO LTDA", "15"),
+        regra("JUROS RECEBIDOS", "*", "15"),
+    ];
+    c.contas_desconto = vec![regra("VENDA NACIONAL", "CLIENTE MODELO LTDA", "4698")];
+    c.arquivo_empresa = "importacao_extrato.json".into();
+    c.arquivo_desconto = "desconto_duplicatas.json".into();
+    let mut fundo = banco(false);
+    fundo.desconto = true;
+    let r = processar(&c, &fundo, &i, None, &HashSet::new(), "09/2026");
+    assert_eq!(r.lancs[0].conta, "4698");
+    assert_eq!(r.lancs[0].situacao, OK);
+    // os juros só têm conta no cadastro dos bancos: ficam pendentes
+    assert!(r.lancs[1].pendente() && r.lancs[1].conta.is_empty());
+    // o desconto e a recompra já saem no TXT do banco
+    assert_eq!(r.lancs[2].situacao, JA_LANCADO);
+    assert_eq!(c.arquivo_de(&fundo), c.arquivo_desconto);
+
+    let b = banco(false);
+    let r = processar(&c, &b, &i, None, &HashSet::new(), "09/2026");
+    assert_eq!(r.lancs[1].conta, "15");
+    assert!(r.lancs.iter().all(|l| l.conta != "4698"));
+    assert_eq!(c.arquivo_de(&b), c.arquivo_empresa);
 }
 
 /// O relatório do `sisplan_do_itau` como o Sisplan exporta em CSV (só as colunas usadas e mais algumas).
