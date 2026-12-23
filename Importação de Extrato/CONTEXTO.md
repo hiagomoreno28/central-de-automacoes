@@ -24,6 +24,9 @@ Fontes que o programa lê no lugar do Lançamentos BANCOS, reconhecidas pelo tí
 - **Stone** (`stone.rs`): a planilha do app faz o papel do OFX. Cada linha vira `STONE {Tipo} {origem ou destino}` (o "Desconhecido" sai); crédito pelo valor cheio e a tarifa (Valor − o que entrou no saldo) somada por dia em `TARIFA STONE`; o saldo antes de cada linha tem de ser o depois da anterior (senão recusa) e a linha que não mexe no saldo fica de fora.
 - **Gerar TXT**: só sem pendência de conta; avisa quando não tem OFX, quando o OFX não cobre o período e quanto foi gerado pelo OFX.
 
+## Lista de bancos (v5.22)
+No passo 1, os bancos e fundos ficam numa lista na vertical, com busca, "Falta resolver" e a situação de cada um. Os arquivos dos outros bancos são lidos em segundo plano (`tela/bancos.rs`), só para contar: nada é gravado nem vai para o registro. Trocar o mês ou "Recarregar" lê tudo de novo; gravar uma conta conta de novo sem reler.
+
 ## Contas cadastradas (v5.11)
 Cápsula ao lado dos passos: as contas do arquivo da empresa (histórico + nome → conta) com busca, conta nova e Apagar; Gravar confere a conta no plano e grava tudo; apagar faz o lançamento voltar ao passo 2.
 
