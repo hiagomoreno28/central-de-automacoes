@@ -494,6 +494,23 @@ pub fn ler_arquivo(arquivo: &str) -> Option<Result<Importado, Erro>> {
     r
 }
 
+/// A conta do relatório é a do cadastro. O PDF corta a descrição comprida, que no CSV vem inteira ("... - EMPRESA
+/// MODELO" e "... - EMPRESA MODELO MICROEMP"): vale também quando uma é o começo da outra.
+pub(super) fn mesma_conta(a: &str, b: &str) -> bool {
+    let (curta, longa) = if a.len() <= b.len() { (a, b) } else { (b, a) };
+    longa
+        .strip_prefix(curta)
+        .is_some_and(|resto| resto.is_empty() || (curta.contains(" - ") && resto.starts_with(' ')))
+}
+
+/// O relatório tem lançamento do mês (`comp` = "MM/AAAA").
+pub(super) fn do_mes(i: &Importado, comp: &str) -> bool {
+    i.linhas
+        .iter()
+        .filter_map(|l| l.data)
+        .any(|d| d.format("%m/%Y").to_string() == comp)
+}
+
 /// O relatório é da conta do banco escolhido (o `sistema` do `bancos.json` = a linha "Conta:" do relatório).
 pub fn importar(arquivo: &str, banco: Option<&Banco>) -> Result<Importado, Erro> {
     let i = ler_arquivo(arquivo).unwrap_or_else(|| {
@@ -501,7 +518,7 @@ pub fn importar(arquivo: &str, banco: Option<&Banco>) -> Result<Importado, Erro>
     })?;
     if let Some(b) = banco {
         let esperado = norm(&b.sistema);
-        if !esperado.is_empty() && i.banco != esperado {
+        if !esperado.is_empty() && !mesma_conta(&i.banco, &esperado) {
             return erro(format!(
                 "NÃO IMPORTADO: o banco escolhido é o {} ({}) e o arquivo tem a conta {}.",
                 b.banco, b.sistema, i.banco
