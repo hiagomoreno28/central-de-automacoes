@@ -327,7 +327,7 @@ pub struct Config {
     pub sistema_no_ano: String,
     /// subpasta do mês onde fica o relatório do sistema (Cd: `RELATORIOS`); vazio = a pasta de extratos do mês
     pub pasta_sistema: String,
-    /// o relatório do sistema é o PDF do Sisplan (`"sistema": "sisplan"`), também nas subpastas
+    /// o relatório do sistema é o PDF ou o CSV do Sisplan (`"sistema": "sisplan"`), também nas subpastas
     pub sisplan: bool,
     pub pasta_txt: String,
     pub colunas: BTreeMap<String, String>,
@@ -1202,13 +1202,13 @@ fn importar_pagamentos_scom(
     })
 }
 
-/// Lê o relatório (planilha, ou o PDF do Sisplan) e importa.
+/// Lê o relatório (planilha, ou o PDF ou CSV do Sisplan) e importa.
 pub fn importar_arquivo(
     cfg: &Config,
     arquivo: &str,
     banco: Option<&Banco>,
 ) -> Result<Importado, Erro> {
-    if extensao(arquivo) == "pdf" {
+    if matches!(extensao(arquivo).as_str(), "pdf" | "csv") {
         return sisplan::importar(arquivo, banco);
     }
     let celulas = crate::conciliacao::ler_planilha(arquivo).map_err(|e| Erro(e.0))?;
@@ -1443,27 +1443,31 @@ fn numero_da_conta(nome: &str, conta: &str) -> bool {
     !n.is_empty() && (n.contains(conta) || conta.starts_with(&n))
 }
 
-/// O relatório do Sisplan do banco: qualquer PDF da pasta e das subpastas ("RELATORIOS SISTEMA"), pela conta que está
-/// dentro dele. Os outros PDF (extrato do banco, fatura) são pulados sem aviso.
+/// O relatório do Sisplan do banco: qualquer CSV ou PDF da pasta e das subpastas ("RELATORIOS SISTEMA"), pela conta
+/// que está dentro dele. Com o CSV, os PDF nem são abertos. Os outros arquivos (extrato do banco, fatura) são
+/// pulados sem aviso.
 fn achar_sisplan(banco: &Banco, pasta: &str, r: &mut Achados) {
     let esperado = norm(&banco.sistema);
-    for (p, rel) in arquivos_e_subpastas(pasta) {
-        if extensao(&rel) != "pdf" {
-            continue;
-        }
-        match sisplan::ler_arquivo(&p) {
-            Some(Ok(i)) if do_banco(banco, &esperado, &i.bancos) => {
-                if r.sistema.is_none() {
-                    r.sistema = Some(p);
-                } else {
-                    r.avisos.push(format!(
-                        "Mais de um relatório do {} na pasta: usei o primeiro.",
-                        banco.banco
-                    ));
+    let arquivos = arquivos_e_subpastas(pasta);
+    for ext in ["csv", "pdf"] {
+        for (p, rel) in arquivos.iter().filter(|(_, rel)| extensao(rel) == ext) {
+            match sisplan::ler_arquivo(p) {
+                Some(Ok(i)) if do_banco(banco, &esperado, &i.bancos) => {
+                    if r.sistema.is_none() {
+                        r.sistema = Some(p.clone());
+                    } else {
+                        r.avisos.push(format!(
+                            "Mais de um relatório do {} na pasta: usei o primeiro.",
+                            banco.banco
+                        ));
+                    }
                 }
+                Some(Err(e)) => r.avisos.push(format!("{rel}: {}", e.0)),
+                _ => {}
             }
-            Some(Err(e)) => r.avisos.push(format!("{rel}: {}", e.0)),
-            _ => {}
+        }
+        if r.sistema.is_some() {
+            return;
         }
     }
 }
