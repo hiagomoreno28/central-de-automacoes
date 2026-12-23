@@ -22,6 +22,9 @@ use std::fmt;
 use std::path::{Path, PathBuf};
 
 pub const AUTOMACAO: &str = "importacao_extrato";
+/// Cadastro do desconto de duplicatas da empresa, à parte dos bancos: os `fundos` (com a conta de cada um) e as
+/// `contas` dos clientes.
+const DESCONTO: &str = "desconto_duplicatas.json";
 pub const HISTORICO: &str = "importacao_extrato_historico.json";
 /// Chave do histórico com as decisões da tela ("não lançar"), fora das empresas (a Home só olha as empresas).
 pub const DECISOES: &str = "_decisoes";
@@ -287,6 +290,9 @@ pub struct Banco {
     /// contas só deste banco (`"contas"` no `bancos.json`), antes das da empresa: o mesmo histórico e nome com
     /// contrapartida diferente em cada banco
     pub contas: Vec<Regra>,
+    /// é um fundo de desconto de duplicatas (`desconto_duplicatas.json`): usa só as contas desse arquivo, nunca as dos
+    /// bancos, e os bancos nunca usam as dele
+    pub desconto: bool,
 }
 
 /// histórico + nome -> conta (aba Contas da planilha).
@@ -340,6 +346,21 @@ pub struct Config {
     pub plano: Option<HashMap<String, String>>,
     /// arquivo da empresa no cadastro, onde a tela grava as contas
     pub arquivo_empresa: PathBuf,
+    /// contas do desconto de duplicatas (clientes e juros), só para os fundos
+    pub contas_desconto: Vec<Regra>,
+    /// arquivo da empresa onde a tela grava as contas do desconto de duplicatas
+    pub arquivo_desconto: PathBuf,
+}
+
+impl Config {
+    /// O arquivo do cadastro onde ficam as contas do banco ou do fundo escolhido.
+    pub fn arquivo_de(&self, banco: &Banco) -> &Path {
+        if banco.desconto {
+            &self.arquivo_desconto
+        } else {
+            &self.arquivo_empresa
+        }
+    }
 }
 
 fn texto_de(v: &Value, k: &str) -> String {
@@ -396,10 +417,15 @@ pub fn config(cad: &Cadastro, emp: &Empresa) -> Result<Config, Erro> {
     let r = cad
         .regras(emp, AUTOMACAO)
         .map_err(|e| Erro(e.to_string()))?;
+    let arquivo_desconto = emp.pasta_cadastro.join(DESCONTO);
+    let desconto = cadastro::ler(&arquivo_desconto, json!({})).map_err(|e| Erro(e.to_string()))?;
+    let fundos = desconto.get("fundos").and_then(Value::as_array);
     let bancos = cadastro::bancos(emp)
         .map_err(|e| Erro(e.to_string()))?
         .iter()
-        .map(|b| Banco {
+        .map(|b| (b, false))
+        .chain(fundos.into_iter().flatten().map(|f| (f, true)))
+        .map(|(b, desconto)| Banco {
             id: texto_de(b, "id"),
             banco: texto_de(b, "banco"),
             conta_ofx: texto_de(b, "conta"),
@@ -409,8 +435,9 @@ pub fn config(cad: &Cadastro, emp: &Empresa) -> Result<Config, Erro> {
             compensacao: norm(&texto_de(b, "data")) == "COMPENSACAO",
             filial: filial_do_estabelecimento(&emp.dados, &texto_de(b, "estabelecimento")),
             stone: norm(&texto_de(b, "extrato")) == "STONE",
-            sem_extrato: norm(&texto_de(b, "extrato")) == "NENHUM",
+            sem_extrato: desconto || norm(&texto_de(b, "extrato")) == "NENHUM",
             contas: ler_contas(b),
+            desconto,
         })
         .collect();
     let contas = ler_contas(&r);
@@ -487,6 +514,8 @@ pub fn config(cad: &Cadastro, emp: &Empresa) -> Result<Config, Erro> {
         rodape: norm(&ou("rodape", "SALDO INICIAL")),
         plano,
         arquivo_empresa: emp.pasta_cadastro.join(format!("{AUTOMACAO}.json")),
+        contas_desconto: ler_contas(&desconto),
+        arquivo_desconto,
     })
 }
 
@@ -1766,7 +1795,11 @@ impl<'a> Regras<'a> {
     fn do_banco(cfg: &'a Config, banco: &'a Banco) -> Self {
         Self {
             do_banco: (!banco.contas.is_empty()).then(|| Box::new(Self::new(&banco.contas))),
-            ..Self::new(&cfg.contas)
+            ..Self::new(if banco.desconto {
+                &cfg.contas_desconto
+            } else {
+                &cfg.contas
+            })
         }
     }
 
@@ -1972,7 +2005,11 @@ pub fn processar(
                 debito: s.debito,
                 historico: s.historico.clone(),
                 nome: s.nome.clone(),
-                chave_nome: s.chave_nome.clone(),
+                chave_nome: if banco.desconto {
+                    sisplan::cliente(&s.chave_nome)
+                } else {
+                    s.chave_nome.clone()
+                },
                 contra: s.contra.clone(),
                 obs: s.obs.clone(),
                 doc: s.doc.clone(),

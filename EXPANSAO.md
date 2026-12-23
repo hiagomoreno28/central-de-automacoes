@@ -226,6 +226,9 @@ Nasce em Rust, em `nativo/crates/automacoes/src/<id>/`. Copiar a estrutura de um
 - **Relatórios na pasta de outra empresa do grupo** (v5.19): `outra_pasta_sistema`, com `{aaaa}` e `{mm}`. Ver de quem é cada conta de banco: a mesma conta pode ser lançada em duas empresas.
 - **Contas tiradas dos TXT já importados:** casar cada linha do relatório com a do TXT por banco, data, valor e lado dá a conta de cada classe e nome. Antes de gravar, prever o último mês só com os anteriores e comparar. Conta genérica (caixa, "diversos") não vira regra com nome `"*"` e perde para a conta própria quando as duas aparecem.
 - **Código reduzido na ECD:** a do contador anterior pode já trazer o código do Domínio no I050; conferir se as contas dos TXT importados existem todas nela.
+- **Desconto de duplicatas à parte dos bancos** (v5.20): `desconto_duplicatas.json` na pasta da empresa, com `fundos` (como os bancos, com a conta contábil de cada fundo) e `contas` (clientes). O fundo aparece ao lado dos bancos na tela, mas nenhum usa as contas do outro, e a conta digitada vai para o arquivo certo. A transferência (desconto que entrou, recompra paga) está no relatório do banco e no do fundo: sai só no TXT do banco, contra a conta do fundo.
+- **Valor em pedaços no PDF** (v5.20): o nome do cliente por cima do valor deixa "1.23" e ",56", ou só "21,43". Juntar os pedaços da coluna e completar pelo saldo da linha.
+- **Crédito de PIS/COFINS em matéria-prima e revenda** (v5.20): o recibo e a consolidação só têm o total; a base por tipo está no Demonstrativo dos Créditos. Lançamentos com `valor` `*_credito_materia_prima` e `*_credito_revenda` (esta soma a devolução de vendas).
 - **Cartão como conta do sistema:** a transferência do cartão para o banco está nos dois relatórios. Só um dos TXT pode levar; conferir somando a conta de transferências, que tem de dar zero.
 
 ### O que a Stone ensinou (14/12/2026)

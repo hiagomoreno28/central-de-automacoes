@@ -64,15 +64,24 @@ fn valor(t: &str) -> Option<f64> {
         .then(|| arred(val(t)))
 }
 
-/// Um pedaço de uma coluna de valor, mesmo sem algum algarismo (",00").
+/// Um pedaço de uma coluna de valor, mesmo sem algum algarismo (",00", "1.23").
 fn so_valor(t: &str) -> bool {
-    let t = t.trim();
-    t.contains(',') && t.chars().all(|c| c.is_ascii_digit() || ".,-".contains(c))
+    t.trim()
+        .chars()
+        .all(|c| c.is_ascii_digit() || ".,-".contains(c))
 }
 
-/// O valor `v` pode ser o que sobrou escrito em `lido`: são os mesmos sinais, na mesma ordem, faltando um ou dois.
+/// Largura de um valor de milhões na fonte do relatório: os pedaços do mesmo valor ("1.23" e ",56") ficam nela.
+const LARGURA_VALOR: f64 = 60.0;
+
+/// O valor `v` pode ser o que sobrou escrito em `lido`: são os mesmos sinais, na mesma ordem, faltando um ou dois, ou
+/// só o começo coberto ("21,43" de "3.421,43").
 fn completa(lido: &str, v: f64) -> bool {
     let inteiro = dinheiro(v);
+    if lido.trim().len() >= 4 && inteiro.len() > lido.trim().len() && inteiro.ends_with(lido.trim())
+    {
+        return true;
+    }
     let mut falta = inteiro.chars();
     let faltam = inteiro.chars().count() as i64 - lido.trim().chars().count() as i64;
     (1..=2).contains(&faltam) && lido.trim().chars().all(|c| falta.any(|f| f == c))
@@ -216,11 +225,14 @@ fn ler_relatorio(arquivo: &str, paginas: &[Vec<Pedaco>]) -> Result<Importado, Er
                 continue;
             }
             // os valores são alinhados à direita com o título da coluna
+            let na_coluna = |p: &Pedaco, x: f64| {
+                so_valor(&p.texto) && p.x0 > x - LARGURA_VALOR && p.x1 < x + 2.0
+            };
             let no_fim = |x: f64| {
                 l.iter()
-                    .rev()
-                    .find(|p| (p.x1 - x).abs() < 2.0 && so_valor(&p.texto))
-                    .map_or("", |p| p.texto.trim())
+                    .filter(|p| na_coluna(p, x))
+                    .map(|p| p.texto.trim())
+                    .collect::<String>()
             };
             let entre = |de: f64, ate: f64| {
                 l.iter()
@@ -230,7 +242,8 @@ fn ler_relatorio(arquivo: &str, paginas: &[Vec<Pedaco>]) -> Result<Importado, Er
                     .collect::<Vec<_>>()
                     .join(" ")
             };
-            let (cred, deb, s) = (no_fim(cred.1), no_fim(deb.1), valor(no_fim(sal.1)));
+            let fim_cred = cred.1;
+            let (cred, deb, s) = (no_fim(cred.1), no_fim(deb.1), valor(&no_fim(sal.1)));
             let Some(s) = s.filter(|_| !cred.is_empty() && !deb.is_empty()) else {
                 return erro(format!(
                     "NÃO IMPORTADO: não consegui ler os valores da linha de {} ({}).",
@@ -238,8 +251,8 @@ fn ler_relatorio(arquivo: &str, paginas: &[Vec<Pedaco>]) -> Result<Importado, Er
                     entre(obs.0, obs.0 + 5.0)
                 ));
             };
-            let Some((c, d)) = credito_e_debito(cred, deb, saldo, s) else {
-                let (c, d) = (valor(cred).unwrap_or(0.0), valor(deb).unwrap_or(0.0));
+            let Some((c, d)) = credito_e_debito(&cred, &deb, saldo, s) else {
+                let (c, d) = (valor(&cred).unwrap_or(0.0), valor(&deb).unwrap_or(0.0));
                 return erro(format!(
                     "NÃO IMPORTADO: o saldo não fecha na linha de {} ({}): calculado {}, no relatório {}.",
                     dt.format("%d/%m/%Y"),
@@ -253,7 +266,16 @@ fn ler_relatorio(arquivo: &str, paginas: &[Vec<Pedaco>]) -> Result<Importado, Er
             sd += d;
             let doc = norm(&entre(l[0].x1 + 2.0, classe.0));
             let historico = norm(&entre(classe.0, obs.0));
-            let observacao = norm(&entre(obs.0, obs.0 + 5.0));
+            // a observação pode vir em mais de um pedaço ("COBRANCA ESCRITURAL. " e o cliente), por cima dos valores
+            let observacao = norm(
+                &l.iter()
+                    .skip(1)
+                    .filter(|p| p.x0 >= obs.0 - 2.0 && p.x0 < fim_cred && !na_coluna(p, fim_cred))
+                    .map(|p| p.texto.trim())
+                    .filter(|t| t.chars().any(char::is_alphanumeric))
+                    .collect::<Vec<_>>()
+                    .join(" "),
+            );
             // o documento se repete (parcelas da mesma nota, em dias diferentes ou não)
             let chave = format!("{}|{doc}|{}", dt.format("%Y%m%d"), arred(c - d));
             let n = usados.entry(chave.clone()).or_insert(0);
@@ -528,9 +550,18 @@ pub fn importar(arquivo: &str, banco: Option<&Banco>) -> Result<Importado, Erro>
     Ok(i)
 }
 
+/// O cliente que pagou a duplicata descontada: a observação do relatório do fundo sem o "COBRANCA ESCRITURAL.".
+pub fn cliente(nome: &str) -> String {
+    nome.strip_prefix("COBRANCA ESCRITURAL.")
+        .unwrap_or(nome)
+        .trim()
+        .to_string()
+}
+
 /// O que muda no lançamento deste relatório depois de achada a conta: o histórico como o escritório já importava
 /// ("PGTO {observação} {classe}") e a transferência que tem a própria conta como contrapartida. Esta aparece nos
-/// dois relatórios (o banco que recebeu e o cartão de onde saiu) e já sai no TXT do outro.
+/// dois relatórios (o banco que recebeu e o cartão de onde saiu) e já sai no TXT do outro. No fundo de desconto, toda
+/// transferência já saiu no TXT do banco (o desconto que entrou e a recompra que foi paga).
 pub fn ajustar(l: &mut Lanc, banco: &Banco) {
     let p = if l.credito > 0.0 { "RCTO" } else { "PGTO" };
     l.texto = [p, &l.obs, &l.historico]
@@ -539,6 +570,12 @@ pub fn ajustar(l: &mut Lanc, banco: &Banco) {
         .map(|t| t.replace(';', ","))
         .collect::<Vec<_>>()
         .join(" ");
+    if banco.desconto {
+        if l.historico.starts_with(TRANSFERENCIA) {
+            l.situacao = JA_LANCADO.into();
+        }
+        return;
+    }
     let zeros = |s: &str| norm(s).trim_start_matches('0').to_string();
     if l.situacao != OK
         && !l.conta.is_empty()
