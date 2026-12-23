@@ -1,8 +1,10 @@
-//! Tela do Mês (o "Fechamento do mês", tela inicial pedida pelo escritório): competência com ‹ ›, andamento,
-//! a linha do fechamento (prazo de cada departamento nos dias do mês seguinte, com o que já foi feito, a
-//! meta e o dia de hoje), filtros e o quadro das tarefas por situação. Clicar numa tarefa abre o painel dela
-//! à direita: abrir a automação, marcar os passos do checklist, mudar a situação e anotar o motivo.
+//! Tela do Mês (o "Fechamento do mês", tela inicial pedida pelo escritório): competência com ‹ ›, quatro
+//! indicadores e duas visões. No Quadro, a linha do fechamento (prazo de cada departamento nos dias do mês
+//! seguinte, com o que já foi feito, a meta e o dia de hoje), filtros e as tarefas por situação, com os próximos
+//! passos dos checklists no próprio cartão; a Grade (`grade.rs`) mostra empresas por tarefas. Clicar numa tarefa
+//! abre o painel dela: abrir a automação, marcar os passos, mudar a situação e anotar o motivo.
 
+use super::grade;
 use crate::{Central, Tela};
 use chrono::{Datelike, Local, NaiveDate};
 use eframe::egui::{
@@ -13,11 +15,14 @@ use nucleo::central;
 use nucleo::fechamento::{self, Depto, Situacao, Tarefa, Tipo};
 use serde_json::{Map, Value};
 use std::collections::HashSet;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 use visual::{cor_depto, fonte, icone, medir, tema, Botao, Estilo};
 
-/// cartões por coluna antes do "+ N tarefas"
-const POR_COLUNA: usize = 6;
+/// cartões por coluna antes do "Ver mais"
+const POR_COLUNA: usize = 5;
+/// próximos passos do checklist à mostra no cartão; os outros ficam no painel da tarefa
+const PASSOS: usize = 3;
 /// largura do painel da tarefa aberta
 const PAINEL_TAREFA: f32 = 320.0;
 /// relê os arquivos (históricos das automações) depois deste tempo
@@ -50,6 +55,10 @@ impl Dados {
     pub(crate) fn tarefas(&self) -> &[Tarefa] {
         &self.tarefas
     }
+
+    pub(super) fn competencia(&self) -> &str {
+        &self.competencia
+    }
 }
 
 /// O que a pessoa escolheu na tela (fica enquanto a Central estiver aberta).
@@ -58,11 +67,15 @@ pub(crate) struct Estado {
     depto: Option<Depto>,
     empresa: Option<String>,
     /// chave da tarefa aberta no painel
-    aberta: Option<String>,
+    pub(super) aberta: Option<String>,
     /// motivo sendo digitado (aguardando, com erro)
     motivo: String,
     /// colunas com todos os cartões à mostra
     abertas_todas: HashSet<usize>,
+    /// checklists mexidos agora, o último primeiro: ficam em cima da coluna, para continuar marcando
+    mexidas: Vec<String>,
+    /// filtro da grade
+    pub(super) mostrar: grade::Mostrar,
 }
 
 pub(super) fn nome_mes(comp: &str) -> String {
@@ -133,14 +146,25 @@ pub(super) fn texto(
     largura: f32,
     linhas: usize,
 ) -> f32 {
-    let g = ui.fonts_mut(|fs| {
-        let mut job = egui::text::LayoutJob::simple(t.to_owned(), f, cor, largura);
-        job.wrap.max_rows = linhas;
-        fs.layout_job(job)
-    });
+    let g = galera(ui, t, f, cor, largura, linhas);
     let h = g.size().y;
     ui.painter().galley(pos, g, cor);
     h
+}
+
+fn galera(
+    ui: &Ui,
+    t: &str,
+    f: egui::FontId,
+    cor: Color32,
+    largura: f32,
+    linhas: usize,
+) -> Arc<egui::Galley> {
+    ui.fonts_mut(|fs| {
+        let mut job = egui::text::LayoutJob::simple(t.to_owned(), f, cor, largura);
+        job.wrap.max_rows = linhas;
+        fs.layout_job(job)
+    })
 }
 
 impl Central {
@@ -204,12 +228,15 @@ impl Central {
         else {
             return;
         };
-        let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 52.0), Sense::hover());
+        // na janela estreita as situações descem para uma segunda linha: ao lado, cobriam o texto
+        let duas = ui.available_width() < 860.0;
+        let alto = if duas { 88.0 } else { 52.0 };
+        let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), alto), Sense::hover());
         let p = ui.painter().clone();
         p.rect_filled(r, 14.0, tema().elevado);
         p.rect_stroke(r, 14.0, Stroke::new(1.0, tema().linha), StrokeKind::Inside);
         let mut x = r.left() + 14.0;
-        let y = r.center().y;
+        let mut y = r.top() + 26.0;
         let mes = nome_mes(&self.competencia);
         p.text(
             pos2(x, y),
@@ -261,7 +288,12 @@ impl Central {
         if resp.clicked() {
             acao = Some(None);
         }
-        xr -= wv + 18.0;
+        if duas {
+            xr = r.right() - 14.0;
+            y += 34.0;
+        } else {
+            xr -= wv + 18.0;
+        }
         for s in Situacao::TODAS.into_iter().rev() {
             let (fundo, tinta, forte) = cores_situacao(s);
             let on = s == t.situacao;
@@ -359,6 +391,8 @@ impl Central {
         let antes = fechamento::guardada(&base, &self.competencia, &tarefa.chave);
         match fechamento::marcar_item(&base, &self.competencia, tarefa, i, marcado, quando) {
             Ok(()) => {
+                self.mes_estado.mexidas.retain(|c| c != &tarefa.chave);
+                self.mes_estado.mexidas.insert(0, tarefa.chave.clone());
                 let feito = if marcado { "marcado" } else { "desmarcado" };
                 let texto = format!("Passo {feito}: {}, {}", tarefa.nome, tarefa.empresa);
                 self.oferecer_desfazer(texto, &tarefa.chave, antes);
@@ -382,7 +416,16 @@ impl Central {
             .as_ref()
             .and_then(|c| dados.tarefas.iter().find(|t| &t.chave == c))
             .cloned();
-        let esquerda = if aberta.is_some() && tudo.width() > 760.0 {
+        let grade = ui.data_mut(|d| d.get_persisted::<bool>(id_grade()).unwrap_or(false));
+        // na janela estreita a tarefa aberta ocupa o lugar do quadro, até fechar
+        if let Some(t) = aberta.as_ref().filter(|_| !grade && tudo.width() <= 760.0) {
+            let mut p = ui.new_child(UiBuilder::new().max_rect(tudo));
+            self.painel_tarefa(&mut p, t, &mut acao);
+            self.mes = Some(dados);
+            self.aplicar_mes(acao);
+            return;
+        }
+        let esquerda = if aberta.is_some() && !grade {
             Rect::from_min_max(
                 tudo.min,
                 pos2(tudo.right() - PAINEL_TAREFA - 20.0, tudo.bottom()),
@@ -398,8 +441,25 @@ impl Central {
             .show(&mut filho, |ui| {
                 ui.set_max_width(ui.available_width() - 14.0); // espaço da barra de rolagem
                 ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
-                self.cabecalho_mes(ui, &dados, hoje, &mut passo);
-                ui.add_space(20.0);
+                self.cabecalho_mes(ui, &dados, hoje, &mut passo, &mut acao);
+                ui.add_space(16.0);
+                if dados.tarefas.is_empty() {
+                    ui.label(
+                        egui::RichText::new(
+                            "Nenhuma tarefa nesta competência. Verifique o cadastro de empresas.",
+                        )
+                        .font(fonte("corpo"))
+                        .color(tema().apagado),
+                    );
+                    return;
+                }
+                if grade {
+                    self.grade(ui, &dados, hoje, aberta.as_ref(), &mut acao);
+                    ui.add_space(8.0);
+                    return;
+                }
+                indicadores(ui, &dados, hoje);
+                ui.add_space(12.0);
                 // com uma empresa escolhida, a linha mostra só as tarefas dela
                 let vista = Dados {
                     competencia: dados.competencia.clone(),
@@ -418,10 +478,10 @@ impl Central {
                     erros_modelo: Vec::new(),
                 };
                 linha_do_fechamento(ui, &vista, hoje);
-                ui.add_space(18.0);
+                ui.add_space(14.0);
                 self.filtros(ui, &dados);
                 ui.add_space(12.0);
-                self.quadro(ui, &dados, &mut acao);
+                self.quadro(ui, &dados, hoje, &mut acao);
                 if !dados.erros_modelo.is_empty() {
                     ui.add_space(12.0);
                     ui.label(
@@ -436,13 +496,10 @@ impl Central {
                 ui.add_space(8.0);
             });
 
-        if let Some(t) = &aberta {
-            if tudo.width() > 760.0 {
-                let r =
-                    Rect::from_min_max(pos2(tudo.right() - PAINEL_TAREFA, tudo.top()), tudo.max);
-                let mut p = ui.new_child(UiBuilder::new().max_rect(r));
-                self.painel_tarefa(&mut p, t, &mut acao);
-            }
+        if let Some(t) = aberta.as_ref().filter(|_| !grade) {
+            let r = Rect::from_min_max(pos2(tudo.right() - PAINEL_TAREFA, tudo.top()), tudo.max);
+            let mut p = ui.new_child(UiBuilder::new().max_rect(r));
+            self.painel_tarefa(&mut p, t, &mut acao);
         }
 
         self.mes = Some(dados);
@@ -450,6 +507,10 @@ impl Central {
             self.competencia = central::mudar_competencia(&self.competencia, passo);
             self.mes_estado.aberta = None;
         }
+        self.aplicar_mes(acao);
+    }
+
+    fn aplicar_mes(&mut self, acao: Option<AcaoMes>) {
         match acao {
             Some(AcaoMes::Abrir(chave)) => {
                 if self.mes_estado.aberta.as_ref() != Some(&chave) {
@@ -486,11 +547,19 @@ impl Central {
                     self.ir(Tela::Empresa(i));
                 }
             }
+            Some(AcaoMes::Lote) => self.fechar_mes(),
             None => {}
         }
     }
 
-    fn cabecalho_mes(&mut self, ui: &mut Ui, dados: &Dados, hoje: NaiveDate, passo: &mut i32) {
+    fn cabecalho_mes(
+        &mut self,
+        ui: &mut Ui,
+        dados: &Dados,
+        hoje: NaiveDate,
+        passo: &mut i32,
+        acao: &mut Option<AcaoMes>,
+    ) {
         let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 64.0), Sense::hover());
         // ‹ Novembro 2026 ›
         let f_titulo = egui::FontId::new(30.0, egui::FontFamily::Name(visual::MEDIO.into()));
@@ -526,42 +595,36 @@ impl Central {
         if seta(ui, r.left() + 30.0 + w, "›", "mes_prox") {
             *passo = 1;
         }
-        let (feitas, total) = fechamento::contagem(&dados.tarefas, None);
-        let mut sub = format!("{feitas} de {total} tarefas feitas · hoje é {}", ddmm(hoje));
-        if let Some((nome, dia)) = proximo_prazo(dados, hoje) {
-            let quando = match (dia - hoje).num_days() {
-                0 => "hoje".to_string(),
-                1 => "amanhã".to_string(),
-                _ => format!("em {}", ddmm(dia)),
-            };
-            sub.push_str(&format!(" · {nome} vence {quando}"));
+        // à direita: a visão e o lote
+        let dir = Rect::from_min_size(
+            pos2(r.left() + 60.0 + w, r.top() + 2.0),
+            vec2((r.width() - 60.0 - w).max(0.0), 36.0),
+        );
+        let mut d = ui.new_child(
+            UiBuilder::new()
+                .max_rect(dir)
+                .layout(egui::Layout::right_to_left(egui::Align::Center)),
+        );
+        d.spacing_mut().item_spacing.x = 10.0;
+        let lote = d.add(Botao::new("Fechar em lote").estilo(Estilo::Primario));
+        if lote.clicked() {
+            *acao = Some(AcaoMes::Lote);
         }
-        ui.painter().text(
-            pos2(r.left() + 26.0, r.top() + 50.0),
-            Align2::LEFT_CENTER,
-            sub,
+        d.spacing_mut().item_spacing.x = 6.0;
+        let mut grade = d.data_mut(|m| m.get_persisted::<bool>(id_grade()).unwrap_or(false));
+        // da direita para a esquerda
+        let itens = [(true, "Grade".to_string()), (false, "Quadro".to_string())];
+        if segmentos(&mut d, &itens, &mut grade) {
+            d.data_mut(|m| m.insert_persisted(id_grade(), grade));
+        }
+        texto(
+            ui,
+            pos2(r.left() + 26.0, r.top() + 42.0),
+            &frase(&dados.tarefas, &dados.competencia, hoje),
             fonte("corpo"),
             tema().apagado,
-        );
-        // anel do andamento, à direita
-        let c = pos2(r.right() - 34.0, r.center().y);
-        anel(
-            ui,
-            c,
-            28.0,
-            if total == 0 {
-                0.0
-            } else {
-                feitas as f32 / total as f32
-            },
-        );
-        let pct = (feitas * 100).checked_div(total).unwrap_or(0);
-        ui.painter().text(
-            c,
-            Align2::CENTER_CENTER,
-            format!("{pct}%"),
-            fonte("corpo_m"),
-            tema().tinta,
+            r.width() - 26.0,
+            1,
         );
     }
 
@@ -625,14 +688,22 @@ impl Central {
         });
     }
 
-    fn quadro(&mut self, ui: &mut Ui, dados: &Dados, acao: &mut Option<AcaoMes>) {
+    fn quadro(&mut self, ui: &mut Ui, dados: &Dados, hoje: NaiveDate, acao: &mut Option<AcaoMes>) {
         let est = &mut self.mes_estado;
-        let visiveis: Vec<&Tarefa> = dados
+        let mut visiveis: Vec<&Tarefa> = dados
             .tarefas
             .iter()
             .filter(|t| est.depto.is_none_or(|d| t.depto == d))
             .filter(|t| est.empresa.as_ref().is_none_or(|e| &t.empresa == e))
             .collect();
+        // em cima, o checklist que a pessoa está marcando; depois, o que passou do limite
+        visiveis.sort_by_key(|t| {
+            let mexida = est.mexidas.iter().position(|c| c == &t.chave);
+            (
+                mexida.unwrap_or(usize::MAX),
+                !atrasada(t, &dados.competencia, hoje),
+            )
+        });
         let largura = ui.available_width();
         let vao = 12.0;
         // colunas de no mínimo 150 px; sem espaço para as cinco, elas quebram em mais de uma fileira
@@ -655,31 +726,23 @@ impl Central {
                 lista.len().min(POR_COLUNA)
             };
             // medir os cartões primeiro para desenhar o fundo da coluna
-            let alturas: Vec<f32> = lista[..mostrar].iter().map(|_| 70.0).collect();
+            let cartoes: Vec<Cartao> = lista[..mostrar]
+                .iter()
+                .map(|t| Cartao::medir(ui, t, lc - 16.0, &dados.competencia, hoje))
+                .collect();
             let resto = lista.len() - mostrar;
+            let rodape = resto > 0 || todas && lista.len() > POR_COLUNA;
             let alt = 44.0
-                + alturas.iter().map(|h| h + 8.0).sum::<f32>()
-                + if resto > 0 || todas && lista.len() > POR_COLUNA {
-                    30.0
-                } else {
-                    0.0
-                }
-                + 6.0;
-            let col = Rect::from_min_size(pos2(x, topo_fileira), vec2(lc, alt.max(120.0)));
+                + cartoes.iter().map(|c| c.alto + 8.0).sum::<f32>()
+                + if rodape { 30.0 } else { 0.0 }
+                + 2.0;
+            let col = Rect::from_min_size(pos2(x, topo_fileira), vec2(lc, alt.max(90.0)));
             ui.painter().rect_filled(col, 16.0, tema().painel);
-            let (_, _, forte) = cores_situacao(s);
-            icone(
-                ui.painter(),
-                icone_situacao(s),
-                pos2(col.left() + 10.0, col.top() + 15.0),
-                14.0,
-                forte,
-            );
             ui.painter().text(
-                pos2(col.left() + 28.0, col.top() + 22.0),
+                pos2(col.left() + 14.0, col.top() + 22.0),
                 Align2::LEFT_CENTER,
                 s.nome(),
-                fonte("legenda_m"),
+                fonte("corpo_m"),
                 tema().tinta,
             );
             ui.painter().text(
@@ -687,22 +750,22 @@ impl Central {
                 Align2::RIGHT_CENTER,
                 lista.len().to_string(),
                 fonte("legenda_m"),
-                tema().sutil,
+                tema().apagado,
             );
             let mut y = col.top() + 44.0;
-            for t in &lista[..mostrar] {
-                let r = Rect::from_min_size(pos2(col.left() + 8.0, y), vec2(lc - 16.0, 70.0));
+            for (t, c) in lista.iter().zip(cartoes) {
+                let r = Rect::from_min_size(pos2(col.left() + 8.0, y), vec2(lc - 16.0, c.alto));
+                y += c.alto + 8.0;
                 let selecionada = est.aberta.as_ref() == Some(&t.chave);
-                if cartao_tarefa(ui, r, t, selecionada, dados) {
-                    *acao = Some(AcaoMes::Abrir(t.chave.clone()));
+                if let Some(a) = c.desenhar(ui, r, t, selecionada) {
+                    *acao = Some(a);
                 }
-                y += 78.0;
             }
-            if resto > 0 || todas && lista.len() > POR_COLUNA {
+            if rodape {
                 let txt = if todas {
-                    "mostrar menos".to_string()
+                    "Mostrar menos".to_string()
                 } else {
-                    format!("+ {resto} tarefas")
+                    format!("Ver mais {resto}")
                 };
                 let r = Rect::from_min_size(pos2(col.left() + 8.0, y), vec2(lc - 16.0, 26.0));
                 let resp = ui
@@ -712,7 +775,7 @@ impl Central {
                     pos2(r.left() + 6.0, r.center().y),
                     Align2::LEFT_CENTER,
                     txt,
-                    fonte("legenda"),
+                    fonte("legenda_m"),
                     if resp.hovered() {
                         tema().acento
                     } else {
@@ -732,7 +795,7 @@ impl Central {
         ui.allocate_exact_size(vec2(largura, fundo_max - topo), Sense::hover());
     }
 
-    fn painel_tarefa(&mut self, ui: &mut Ui, t: &Tarefa, acao: &mut Option<AcaoMes>) {
+    pub(super) fn painel_tarefa(&mut self, ui: &mut Ui, t: &Tarefa, acao: &mut Option<AcaoMes>) {
         let r = ui.max_rect();
         let dentro = cartao(ui, r);
         let mut ui = ui.new_child(UiBuilder::new().max_rect(dentro));
@@ -929,7 +992,7 @@ impl Central {
 }
 
 /// O que a pessoa fez na tela do Mês (aplicado depois de desenhar).
-enum AcaoMes {
+pub(super) enum AcaoMes {
     Abrir(String),
     Fechar,
     Situacao(Tarefa, Situacao),
@@ -937,6 +1000,7 @@ enum AcaoMes {
     Item(Tarefa, usize, bool),
     Automacao(String, String),
     Empresa(String),
+    Lote,
 }
 
 /// "2026-12-04 10:05" -> "04/12 às 10:05".
@@ -947,114 +1011,369 @@ fn data_br(q: &str) -> String {
     }
 }
 
-/// O próximo prazo (meta ou limite) de um departamento que ainda tem tarefa aberta.
-fn proximo_prazo(dados: &Dados, hoje: NaiveDate) -> Option<(&'static str, NaiveDate)> {
+/// O quadro ou a grade: a escolha fica para a próxima vez que abrir a Central.
+fn id_grade() -> egui::Id {
+    egui::Id::unique("mes_em_grade")
+}
+
+/// Passou do limite do departamento e não está feita.
+pub(super) fn atrasada(t: &Tarefa, comp: &str, hoje: NaiveDate) -> bool {
+    t.situacao != Situacao::Feita
+        && fechamento::prazo(t.depto, comp)
+            .limite
+            .is_some_and(|l| l < hoje)
+}
+
+/// Empresas com todas as tarefas feitas, e quantas têm tarefa no mês.
+fn empresas_fechadas(tarefas: &[Tarefa]) -> (usize, usize) {
+    let mut v: Vec<(&str, bool)> = Vec::new();
+    for t in tarefas {
+        let feita = t.situacao == Situacao::Feita;
+        match v.iter_mut().find(|(e, _)| *e == t.empresa) {
+            Some((_, f)) => *f &= feita,
+            None => v.push((&t.empresa, feita)),
+        }
+    }
+    (v.iter().filter(|(_, f)| *f).count(), v.len())
+}
+
+/// "todas do Balancete" ou "Folha 2, Fiscal 1".
+fn por_depto<'a>(tarefas: impl Iterator<Item = &'a Tarefa>) -> String {
+    let deptos: Vec<Depto> = tarefas.map(|t| t.depto).collect();
+    let partes: Vec<(Depto, usize)> = Depto::TODOS
+        .into_iter()
+        .map(|d| (d, deptos.iter().filter(|x| **x == d).count()))
+        .filter(|(_, n)| *n > 0)
+        .collect();
+    match partes[..] {
+        [(d, 1)] => format!("do departamento {}", d.nome()),
+        [(d, _)] => format!("todas: {}", d.nome()),
+        _ => partes
+            .iter()
+            .map(|(d, n)| format!("{} {n}", d.nome()))
+            .collect::<Vec<_>>()
+            .join(", "),
+    }
+}
+
+/// O próximo prazo de um departamento que ainda tem tarefa aberta: o dia e se é a meta (o limite vem depois).
+fn proximo_prazo(
+    tarefas: &[Tarefa],
+    comp: &str,
+    hoje: NaiveDate,
+) -> Option<(Depto, NaiveDate, bool)> {
     Depto::TODOS
         .into_iter()
         .filter(|d| {
-            let (f, t) = fechamento::contagem(&dados.tarefas, Some(*d));
+            let (f, t) = fechamento::contagem(tarefas, Some(*d));
             f < t
         })
         .filter_map(|d| {
-            let p = fechamento::prazo(d, &dados.competencia);
-            [p.meta, p.limite]
+            let p = fechamento::prazo(d, comp);
+            let dia = [p.meta, p.limite]
                 .into_iter()
                 .flatten()
-                .filter(|x| *x >= hoje)
-                .min()
-                .map(|x| (d.nome(), x))
+                .find(|x| *x >= hoje)?;
+            Some((d, dia, p.limite != Some(dia)))
         })
-        .min_by_key(|(_, x)| *x)
+        .min_by_key(|(_, dia, _)| *dia)
 }
 
-fn anel(ui: &Ui, c: egui::Pos2, raio: f32, frac: f32) {
-    let p = ui.painter();
-    p.circle_stroke(c, raio, Stroke::new(7.0, tema().painel));
-    if frac > 0.0 {
-        let n = 64;
-        let pts: Vec<egui::Pos2> = (0..=n)
-            .map(|i| {
-                let a = -std::f32::consts::FRAC_PI_2
-                    + std::f32::consts::TAU * frac * i as f32 / n as f32;
-                c + vec2(a.cos(), a.sin()) * raio
-            })
-            .collect();
-        p.add(Shape::line(pts, Stroke::new(7.0, tema().verde)));
+fn daqui(dia: NaiveDate, hoje: NaiveDate) -> String {
+    match (dia - hoje).num_days() {
+        0 => "hoje".into(),
+        1 => "amanhã".into(),
+        n => format!("em {n} dias"),
     }
 }
 
-/// Cartão de uma tarefa no quadro; devolve se foi clicado.
-fn cartao_tarefa(ui: &mut Ui, r: Rect, t: &Tarefa, selecionada: bool, dados: &Dados) -> bool {
-    let resp = ui
-        .interact(r, ui.scope_id().with(("tarefa", &t.chave)), Sense::click())
-        .on_hover_cursor(CursorIcon::PointingHand);
-    let p = ui.painter();
-    p.rect_filled(r, 12.0, tema().elevado);
-    if selecionada {
-        p.rect_stroke(r, 12.0, Stroke::new(1.5, tema().tinta), StrokeKind::Inside);
-    } else if resp.hovered() {
-        p.rect_stroke(
-            r,
-            12.0,
-            Stroke::new(1.0, tema().linha_campo),
-            StrokeKind::Inside,
-        );
-    }
-    let (_, fundo, cor) = cor_depto(t.depto.nome());
-    let mut x = r.left() + 10.0;
-    x += selo(ui, pos2(x, r.top() + 10.0), t.depto.nome(), fundo, cor) + 6.0;
-    if t.tipo == Tipo::Checklist {
-        let feitos = t.itens.iter().filter(|(_, m)| *m).count();
-        selo(
-            ui,
-            pos2(x, r.top() + 10.0),
-            &format!("{feitos}/{}", t.itens.len()),
-            tema().painel,
-            tema().apagado,
-        );
-    }
-    texto(
-        ui,
-        pos2(r.left() + 10.0, r.top() + 32.0),
-        &t.nome,
-        fonte("corpo_m"),
-        tema().tinta,
-        r.width() - 20.0,
-        1,
-    );
-    let explicacao = if t.motivo.is_empty() && t.automatica {
-        &t.visto
-    } else {
-        &t.motivo
-    };
-    let (detalhe, cor) = match t.situacao {
-        Situacao::Aguardando | Situacao::Erro if !explicacao.is_empty() => (
-            format!("{} · {}", t.empresa, explicacao),
-            if t.situacao == Situacao::Erro {
-                tema().vermelho_tinta
-            } else {
-                tema().ambar_tinta
-            },
+/// O subtítulo: o que passou do limite ou, sem atraso, quanto falta.
+fn frase(tarefas: &[Tarefa], comp: &str, hoje: NaiveDate) -> String {
+    let vencidos: Vec<&str> = Depto::TODOS
+        .into_iter()
+        .filter(|d| {
+            tarefas
+                .iter()
+                .any(|t| t.depto == *d && atrasada(t, comp, hoje))
+        })
+        .map(Depto::nome)
+        .collect();
+    let (f, n) = fechamento::contagem(tarefas, None);
+    let resto = match vencidos.split_last() {
+        Some((d, [])) => format!("{d} passou do limite com tarefas em aberto."),
+        Some((ult, outros)) => format!(
+            "{} e {ult} passaram do limite com tarefas em aberto.",
+            outros.join(", ")
         ),
-        Situacao::Feita => (t.empresa.clone(), tema().positivo),
-        _ => {
-            let pz = fechamento::prazo(t.depto, &dados.competencia).limite;
-            match pz {
-                Some(l) => (format!("{} · até {}", t.empresa, ddmm(l)), tema().apagado),
-                None => (t.empresa.clone(), tema().apagado),
-            }
+        None if n > 0 && f == n => "Tudo feito neste mês.".into(),
+        None => "Nenhum departamento passou do limite.".into(),
+    };
+    format!("Hoje é {}. {resto}", ddmm(hoje))
+}
+
+/// Os quatro números do mês; só o que está fora do normal ganha cor.
+fn indicadores(ui: &mut Ui, dados: &Dados, hoje: NaiveDate) {
+    let (ts, comp) = (&dados.tarefas, dados.competencia.as_str());
+    let (fechadas, empresas) = empresas_fechadas(ts);
+    let (feitas, total) = fechamento::contagem(ts, None);
+    let atrasadas = || ts.iter().filter(|t| atrasada(t, comp, hoje));
+    let erros = || ts.iter().filter(|t| t.situacao == Situacao::Erro);
+    let cor = |n: usize| {
+        if n > 0 {
+            tema().vermelho_tinta
+        } else {
+            tema().tinta
         }
     };
-    texto(
-        ui,
-        pos2(r.left() + 10.0, r.top() + 50.0),
-        &detalhe,
-        fonte("legenda"),
-        cor,
-        r.width() - 20.0,
-        1,
-    );
-    resp.clicked()
+    let (na, ne) = (atrasadas().count(), erros().count());
+    let (dia, quem) = match proximo_prazo(ts, comp, hoje) {
+        Some((d, dia, meta)) => (
+            ddmm(dia),
+            format!(
+                "{}{}, {}",
+                if meta { "meta: " } else { "" },
+                d.nome(),
+                daqui(dia, hoje)
+            ),
+        ),
+        None => ("-".into(), "nenhum prazo pela frente".into()),
+    };
+    let itens = [
+        (
+            "Empresas fechadas",
+            format!("{fechadas} de {empresas}"),
+            format!("{feitas} de {total} tarefas feitas"),
+            tema().tinta,
+        ),
+        (
+            "Atrasadas",
+            na.to_string(),
+            if na == 0 {
+                "nada passou do limite".into()
+            } else {
+                por_depto(atrasadas())
+            },
+            cor(na),
+        ),
+        (
+            "Com erro",
+            ne.to_string(),
+            if ne == 0 {
+                "nenhuma tarefa com erro".into()
+            } else {
+                por_depto(erros())
+            },
+            cor(ne),
+        ),
+        ("Prazo mais perto", dia, quem, tema().tinta),
+    ];
+    let largura = ui.available_width();
+    const VAO: f32 = 12.0;
+    let cols = if largura >= 680.0 { 4 } else { 2 };
+    let w = (largura - VAO * (cols as f32 - 1.0)) / cols as f32;
+    let fileiras = itens.len().div_ceil(cols);
+    let alto = fileiras as f32 * (88.0 + VAO) - VAO;
+    let (r, _) = ui.allocate_exact_size(vec2(largura, alto), Sense::hover());
+    for (i, (rotulo, valor, sub, cor)) in itens.iter().enumerate() {
+        let canto = r.min
+            + vec2(
+                (i % cols) as f32 * (w + VAO),
+                (i / cols) as f32 * (88.0 + VAO),
+            );
+        let q = Rect::from_min_size(canto, vec2(w, 88.0));
+        cartao(ui, q);
+        let x = q.left() + 16.0;
+        let wt = w - 32.0;
+        let f = egui::FontId::new(26.0, egui::FontFamily::Name(visual::MEDIO.into()));
+        let y = q.top();
+        texto(
+            ui,
+            pos2(x, y + 11.0),
+            rotulo,
+            fonte("legenda"),
+            tema().apagado,
+            wt,
+            1,
+        );
+        texto(ui, pos2(x, y + 27.0), valor, f, *cor, wt, 1);
+        texto(
+            ui,
+            pos2(x, y + 62.0),
+            sub,
+            fonte("legenda"),
+            tema().apagado,
+            wt,
+            1,
+        );
+    }
+}
+
+/// Botões em que um fica escolhido (Quadro ou Grade, os filtros da grade). Devolve se trocou.
+pub(super) fn segmentos<T: PartialEq + Copy>(
+    ui: &mut Ui,
+    itens: &[(T, String)],
+    atual: &mut T,
+) -> bool {
+    let mut trocou = false;
+    for (v, t) in itens {
+        if visual::chip(ui, t, v == atual, None).clicked() && v != atual {
+            *atual = *v;
+            trocou = true;
+        }
+    }
+    trocou
+}
+
+/// Os próximos passos do checklist que o cartão mostra: os que faltam, na ordem.
+fn passos_do_cartao(t: &Tarefa) -> Vec<usize> {
+    if t.situacao == Situacao::Feita {
+        return Vec::new();
+    }
+    t.itens
+        .iter()
+        .enumerate()
+        .filter(|(_, (_, m))| !m)
+        .map(|(i, _)| i)
+        .take(PASSOS)
+        .collect()
+}
+
+/// Cartão de uma tarefa no quadro, medido antes de desenhar: o nome e os passos quebram linha.
+struct Cartao {
+    alto: f32,
+    /// nome, empresa e o que falta (prazo ou motivo)
+    textos: Vec<Arc<egui::Galley>>,
+    passos: Vec<(usize, Arc<egui::Galley>)>,
+}
+
+impl Cartao {
+    const MARGEM: f32 = 11.0;
+
+    fn medir(ui: &Ui, t: &Tarefa, largura: f32, comp: &str, hoje: NaiveDate) -> Self {
+        let w = largura - 2.0 * Self::MARGEM;
+        let g = |t: &str, f: &str, cor, w: f32, linhas| galera(ui, t, fonte(f), cor, w, linhas);
+        let explicacao = if t.motivo.is_empty() && t.automatica {
+            &t.visto
+        } else {
+            &t.motivo
+        };
+        let limite = fechamento::prazo(t.depto, comp).limite;
+        let (detalhe, cor) = match t.situacao {
+            Situacao::Erro if !explicacao.is_empty() => (explicacao.clone(), tema().vermelho_tinta),
+            Situacao::Aguardando if !explicacao.is_empty() => {
+                (explicacao.clone(), tema().ambar_tinta)
+            }
+            Situacao::Feita => (t.depto.nome().to_string(), tema().apagado),
+            _ => match limite {
+                Some(l) if atrasada(t, comp, hoje) => {
+                    (format!("venceu {}", ddmm(l)), tema().vermelho_tinta)
+                }
+                Some(l) => (format!("limite {}", ddmm(l)), tema().apagado),
+                None => ("depende da apuração".into(), tema().apagado),
+            },
+        };
+        let mut textos = vec![
+            g(&t.nome, "corpo_m", tema().tinta, w - 22.0, 2),
+            g(&t.empresa, "legenda", tema().apagado, w, 1),
+            g(&detalhe, "legenda", cor, w, 2),
+        ];
+        let passos: Vec<_> = passos_do_cartao(t)
+            .into_iter()
+            .map(|i| (i, g(&t.itens[i].0, "legenda", tema().tinta, w - 24.0, 3)))
+            .collect();
+        if !passos.is_empty() {
+            let feitos = t.itens.iter().filter(|(_, m)| *m).count();
+            let conta = format!("{feitos} de {} passos feitos", t.itens.len());
+            textos.push(g(&conta, "legenda", tema().apagado, w, 1));
+        }
+        let alto = 2.0 * Self::MARGEM - 2.0
+            + textos.iter().map(|g| g.size().y + 2.0).sum::<f32>()
+            + passos.iter().map(|(_, g)| Self::alto_passo(g)).sum::<f32>()
+            + if passos.is_empty() { 0.0 } else { 14.0 };
+        Self {
+            alto,
+            textos,
+            passos,
+        }
+    }
+
+    fn alto_passo(g: &egui::Galley) -> f32 {
+        (g.size().y + 10.0).max(28.0)
+    }
+
+    fn desenhar(self, ui: &mut Ui, r: Rect, t: &Tarefa, selecionada: bool) -> Option<AcaoMes> {
+        let resp = ui
+            .interact(r, ui.scope_id().with(("tarefa", &t.chave)), Sense::click())
+            .on_hover_cursor(CursorIcon::PointingHand);
+        resp.widget_info(|| {
+            let nome = format!("{}, {}", t.nome, t.empresa);
+            egui::WidgetInfo::selected(egui::Role::Button, true, selecionada, nome)
+        });
+        let p = ui.painter().clone();
+        p.rect_filled(r, 12.0, tema().elevado);
+        let borda = if selecionada || resp.has_focus() {
+            Stroke::new(1.5, tema().acento)
+        } else if resp.hovered() {
+            Stroke::new(1.0, tema().linha_campo)
+        } else {
+            Stroke::new(1.0, tema().linha)
+        };
+        p.rect_stroke(r, 12.0, borda, StrokeKind::Inside);
+        icone(
+            &p,
+            icone_situacao(t.situacao),
+            pos2(r.right() - Self::MARGEM - 16.0, r.top() + Self::MARGEM),
+            16.0,
+            cores_situacao(t.situacao).2,
+        );
+        let x = r.left() + Self::MARGEM;
+        let mut y = r.top() + Self::MARGEM;
+        let mut acao = resp.clicked().then(|| AcaoMes::Abrir(t.chave.clone()));
+        for (k, g) in self.textos.into_iter().enumerate() {
+            // o traço separa a tarefa dos passos dela
+            if k == 3 {
+                y += 5.0;
+                p.hline(
+                    x..=r.right() - Self::MARGEM,
+                    y,
+                    Stroke::new(1.0, tema().linha),
+                );
+                y += 5.0;
+            }
+            let h = g.size().y;
+            p.galley(pos2(x, y), g, tema().tinta);
+            y += h + 2.0;
+        }
+        y += 2.0;
+        for (i, g) in self.passos {
+            let h = Self::alto_passo(&g);
+            let linha = Rect::from_min_size(pos2(r.left() + 4.0, y), vec2(r.width() - 8.0, h));
+            y += h;
+            let resp = ui
+                .interact(
+                    linha,
+                    ui.scope_id().with(("passo", &t.chave, i)),
+                    Sense::click(),
+                )
+                .on_hover_cursor(CursorIcon::PointingHand);
+            resp.widget_info(|| {
+                egui::WidgetInfo::selected(egui::Role::CheckBox, true, false, &t.itens[i].0)
+            });
+            let caixa = Rect::from_min_size(pos2(x, linha.top() + 6.0), vec2(16.0, 16.0));
+            let cor = if resp.hovered() || resp.has_focus() {
+                p.rect_filled(linha, 8.0, tema().sobre);
+                tema().acento
+            } else {
+                tema().linha_campo
+            };
+            p.rect_stroke(caixa, 5.0, Stroke::new(1.5, cor), StrokeKind::Inside);
+            p.galley(pos2(x + 24.0, linha.top() + 5.0), g, tema().tinta);
+            if resp.clicked() {
+                acao = Some(AcaoMes::Item(t.clone(), i, true));
+            }
+        }
+        acao
+    }
 }
 
 /// A linha do painel da tarefa que diz de onde veio a situação: o que a Central viu nos arquivos (TXT na
@@ -1143,46 +1462,43 @@ fn linha_do_fechamento(ui: &mut Ui, dados: &Dados, hoje: NaiveDate) {
         .max()
         .unwrap_or(25)
         .max(10);
-    let alto = 18.0 + 22.0 + 30.0 + deptos.len() as f32 * 40.0 + 6.0;
-    let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), alto + 36.0), Sense::hover());
-    let d = cartao(ui, r);
+    const FAIXA: f32 = 30.0;
+    let alto = 26.0 + deptos.len() as f32 * FAIXA + 4.0;
+    let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), alto + 28.0), Sense::hover());
+    cartao(ui, r);
+    let d = r.shrink2(vec2(18.0, 14.0));
     let p = ui.painter();
     p.text(
-        d.min,
-        Align2::LEFT_TOP,
-        "Linha do fechamento",
-        fonte("nav"),
-        tema().tinta,
-    );
-    let w_t = medir(ui, "Linha do fechamento", fonte("nav"), f32::INFINITY).x;
-    p.text(
-        pos2(d.left() + w_t + 12.0, d.top() + 3.0),
-        Align2::LEFT_TOP,
-        format!(
-            "{} · faixa = prazo, preenchido = feito, losango = meta",
-            MESES[mes as usize - 1].to_lowercase()
-        ),
+        pos2(d.left(), d.top() + 11.0),
+        Align2::LEFT_CENTER,
+        MESES[mes as usize - 1].to_lowercase(),
         fonte("legenda"),
-        tema().sutil,
+        tema().apagado,
     );
-    let rotulo = 130.0;
+    // à esquerda o departamento, à direita o prazo escrito (na janela estreita, só o limite)
+    let largo = d.width() >= 720.0;
+    let (rotulo, prazo_w) = if largo {
+        (140.0, 190.0)
+    } else {
+        (132.0, 104.0)
+    };
     let x0 = d.left() + rotulo;
-    let largura = d.width() - rotulo;
+    let largura = d.width() - rotulo - prazo_w;
     let dia_w = largura / ultimo as f32;
     let xd = |dia: f32| x0 + (dia - 1.0) * dia_w;
     // cabeçalho dos dias
-    let y_dias = d.top() + 40.0;
+    let y_dias = d.top() + 11.0;
     for dia in 1..=ultimo {
         let data = NaiveDate::from_ymd_opt(ano, mes, dia).expect("dia do mês");
         let util = fechamento::dia_util(data);
-        let cel = Rect::from_min_size(pos2(xd(dia as f32), y_dias - 11.0), vec2(dia_w, 22.0))
+        let cel = Rect::from_min_size(pos2(xd(dia as f32), y_dias - 10.0), vec2(dia_w, 20.0))
             .shrink2(vec2(1.0, 0.0));
         if data == hoje {
-            p.rect_filled(cel, 6.0, tema().tinta);
-        } else if !util {
-            p.rect_filled(cel, 6.0, tema().painel);
+            let q = Rect::from_center_size(cel.center(), vec2(cel.width().max(20.0), 20.0));
+            p.rect_filled(q, 6.0, tema().tinta);
         }
-        if dia_w >= 18.0 || dia % 2 == 1 || data == hoje {
+        let perto = hoje.year() == ano && hoje.month() == mes && hoje.day().abs_diff(dia) == 1;
+        if dia_w >= 18.0 || data == hoje || dia % 2 == 1 && !perto {
             p.text(
                 cel.center(),
                 Align2::CENTER_CENTER,
@@ -1198,119 +1514,201 @@ fn linha_do_fechamento(ui: &mut Ui, dados: &Dados, hoje: NaiveDate) {
             );
         }
     }
-    let mut y = y_dias + 26.0;
+    // hoje: linha atrás das faixas, para não cortar o que elas mostram
+    let mut y = y_dias + 15.0;
+    let fim = y + deptos.len() as f32 * FAIXA;
+    if hoje.year() == ano && hoje.month() == mes && hoje.day() <= ultimo {
+        let x = xd(hoje.day() as f32 + 0.5);
+        p.vline(x, y..=fim, Stroke::new(1.0, tema().sutil));
+    }
     for dep in &deptos {
         let (feitas, total) = fechamento::contagem(&dados.tarefas, Some(*dep));
-        let (forte, fundo, tinta) = cor_depto(dep.nome());
+        let meio = y + FAIXA / 2.0;
         p.text(
-            pos2(d.left(), y + 10.0),
+            pos2(d.left(), meio),
             Align2::LEFT_CENTER,
             dep.nome(),
             fonte("corpo_m"),
             tema().tinta,
         );
         p.text(
-            pos2(d.left(), y + 27.0),
-            Align2::LEFT_CENTER,
+            pos2(x0 - 14.0, meio),
+            Align2::RIGHT_CENTER,
             format!("{feitas}/{total}"),
             fonte("legenda"),
-            tema().sutil,
+            tema().apagado,
         );
         let pz = fechamento::prazo(*dep, &dados.competencia);
-        let banda_y = Rect::from_min_size(pos2(x0, y + 4.0), vec2(0.0, 26.0));
-        match pz.limite {
-            Some(lim) => {
-                let fim = xd(lim.day() as f32 + 1.0);
-                let banda =
-                    Rect::from_min_max(pos2(x0, banda_y.top()), pos2(fim, banda_y.bottom()));
-                p.rect_filled(banda, 8.0, fundo);
-                if total > 0 && feitas > 0 {
-                    let w = banda.width() * feitas as f32 / total as f32;
-                    p.rect_filled(
-                        Rect::from_min_size(banda.min, vec2(w, banda.height())),
-                        8.0,
-                        forte,
-                    );
-                }
-                if let Some(meta) = pz.meta.filter(|m| *m != lim) {
-                    let c = pos2(xd(meta.day() as f32 + 0.5), banda.center().y);
-                    let s = 6.0;
-                    p.add(Shape::convex_polygon(
-                        vec![
-                            c + vec2(0.0, -s),
-                            c + vec2(s, 0.0),
-                            c + vec2(0.0, s),
-                            c + vec2(-s, 0.0),
-                        ],
-                        tema().verde,
-                        Stroke::new(1.5, tema().elevado),
-                    ));
-                }
-                let txt = format!("até {}", ddmm(lim));
-                let w_txt = medir(ui, &txt, fonte("contagem"), f32::INFINITY).x;
-                if banda.width() > w_txt + 70.0 {
-                    // no pedaço preenchido o texto troca de cor, para continuar legível nos dois lados
-                    let cheio = banda.width() * feitas as f32 / total.max(1) as f32;
-                    let mut pintado = banda;
-                    pintado.set_width(cheio);
-                    let mut resto = banda;
-                    resto.min.x += cheio;
-                    for (area, cor_txt) in [(resto, tinta), (pintado, tema().sobre_forte)] {
-                        p.with_clip_rect(area.intersect(p.clip_rect())).text(
-                            pos2(banda.right() - 8.0, banda.center().y),
-                            Align2::RIGHT_CENTER,
-                            &txt,
-                            fonte("contagem"),
-                            cor_txt,
-                        );
-                    }
-                } else {
-                    // faixa curta: o prazo fica do lado de fora
-                    p.text(
-                        pos2(banda.right() + 8.0, banda.center().y),
-                        Align2::LEFT_CENTER,
-                        txt,
-                        fonte("contagem"),
-                        tinta,
-                    );
-                }
-            }
-            None => {
-                let banda = Rect::from_min_max(
-                    pos2(x0, banda_y.top()),
-                    pos2(x0 + largura, banda_y.bottom()),
-                );
-                p.rect_stroke(
-                    banda,
-                    8.0,
-                    Stroke::new(1.0, forte.gamma_multiply(0.5)),
-                    StrokeKind::Inside,
-                );
-                if total > 0 && feitas > 0 {
-                    let w = banda.width() * feitas as f32 / total as f32;
-                    p.rect_filled(
-                        Rect::from_min_size(banda.min, vec2(w, banda.height())),
-                        8.0,
-                        fundo,
-                    );
-                }
-                p.text(
-                    pos2(banda.left() + 10.0, banda.center().y),
-                    Align2::LEFT_CENTER,
-                    "depende da apuração · conferir na Receita",
-                    fonte("legenda"),
-                    tinta,
-                );
+        let (y0, y1) = (meio - 8.0, meio + 8.0);
+        let venceu = feitas < total && pz.limite.is_some_and(|l| l < hoje);
+        let ate = pz.limite.map_or(x0 + largura, |l| xd(l.day() as f32 + 1.0));
+        let banda = Rect::from_min_max(pos2(x0, y0), pos2(ate, y1));
+        if pz.limite.is_some() {
+            p.rect_filled(banda, 6.0, tema().marcado);
+        } else {
+            p.rect_filled(banda, 6.0, tema().elevado);
+            p.rect_stroke(
+                banda,
+                6.0,
+                Stroke::new(1.0, tema().linha_campo),
+                StrokeKind::Inside,
+            );
+        }
+        if feitas > 0 {
+            let w = banda.width() * feitas as f32 / total as f32;
+            p.rect_filled(
+                Rect::from_min_size(banda.min, vec2(w, banda.height())),
+                6.0,
+                tema().verde,
+            );
+        }
+        if let Some(lim) = pz.limite {
+            let cor = if venceu {
+                tema().vermelho
+            } else {
+                tema().apagado
+            };
+            let marco = Rect::from_min_max(pos2(ate - 1.0, y0 - 3.0), pos2(ate + 1.0, y1 + 3.0));
+            p.rect_filled(marco, 0.0, cor);
+            if let Some(meta) = pz.meta.filter(|m| *m != lim) {
+                let c = pos2(xd(meta.day() as f32 + 0.5), meio);
+                let s = 5.5;
+                p.add(Shape::convex_polygon(
+                    vec![
+                        c + vec2(0.0, -s),
+                        c + vec2(s, 0.0),
+                        c + vec2(0.0, s),
+                        c + vec2(-s, 0.0),
+                    ],
+                    tema().elevado,
+                    Stroke::new(1.5, tema().apagado),
+                ));
             }
         }
-        y += 40.0;
+        let xp = x0 + largura + 14.0;
+        match (pz.limite, pz.meta) {
+            _ if feitas == total => {
+                let f = fonte("legenda");
+                p.text(
+                    pos2(xp, meio),
+                    Align2::LEFT_CENTER,
+                    "tudo feito",
+                    f,
+                    tema().apagado,
+                );
+            }
+            (Some(l), _) if venceu => {
+                let t = format!("venceu {}", ddmm(l));
+                let f = fonte("legenda_m");
+                p.text(
+                    pos2(xp, meio),
+                    Align2::LEFT_CENTER,
+                    t,
+                    f,
+                    tema().vermelho_tinta,
+                );
+            }
+            (Some(l), meta) => {
+                let mut x = xp;
+                if let Some(m) = meta.filter(|m| *m != l && largo) {
+                    let t = format!("meta {}", ddmm(m));
+                    let f = fonte("legenda");
+                    let q = p.text(pos2(x, meio), Align2::LEFT_CENTER, t, f, tema().apagado);
+                    x = q.right() + 14.0;
+                }
+                let t = format!("limite {}", ddmm(l));
+                let f = fonte("legenda_m");
+                p.text(pos2(x, meio), Align2::LEFT_CENTER, t, f, tema().tinta);
+            }
+            (None, _) => {
+                let t = if largo {
+                    "depende da apuração"
+                } else {
+                    "sem data fixa"
+                };
+                let f = fonte("legenda");
+                p.text(pos2(xp, meio), Align2::LEFT_CENTER, t, f, tema().apagado);
+            }
+        }
+        y += FAIXA;
     }
-    // hoje: linha vertical sobre as faixas
-    if hoje.year() == ano && hoje.month() == mes && hoje.day() <= ultimo {
-        let x = xd(hoje.day() as f32 + 0.5);
-        p.line_segment(
-            [pos2(x, y_dias + 12.0), pos2(x, y - 6.0)],
-            Stroke::new(2.0, tema().tinta),
+}
+
+#[cfg(test)]
+pub(super) mod testes {
+    use super::*;
+
+    pub(crate) fn tarefa(empresa: &str, id: &str, depto: Depto, situacao: Situacao) -> Tarefa {
+        Tarefa {
+            chave: fechamento::chave(empresa, id),
+            empresa: empresa.into(),
+            id: id.into(),
+            nome: id.into(),
+            depto,
+            tipo: Tipo::Automacao(id.into()),
+            situacao,
+            automatica: false,
+            visto: String::new(),
+            visto_em: None,
+            motivo: String::new(),
+            itens: Vec::new(),
+            quando: String::new(),
+            eventos: Vec::new(),
+        }
+    }
+
+    fn dia(d: u32) -> NaiveDate {
+        NaiveDate::from_ymd_opt(2026, 12, d).unwrap()
+    }
+
+    #[test]
+    fn numeros_do_mes() {
+        // novembro/2026: Folha até 10/12, Balancete até 07/12, Fiscal com meta em 15/12
+        let v = [
+            tarefa("Tecmobil", "folha", Depto::Folha, Situacao::Feita),
+            tarefa("Tecmobil", "estoque", Depto::Balancete, Situacao::Feita),
+            tarefa("Gabardine", "folha", Depto::Folha, Situacao::Feita),
+            tarefa(
+                "Gabardine",
+                "estoque",
+                Depto::Balancete,
+                Situacao::Aguardando,
+            ),
+            tarefa("Gabardine", "efd_icms", Depto::Fiscal, Situacao::AFazer),
+            tarefa("Gabardine", "dctfweb", Depto::Impostos, Situacao::AFazer),
+        ];
+        assert_eq!(empresas_fechadas(&v), (1, 2));
+        let atrasadas = |d: u32| {
+            v.iter()
+                .filter(|t| atrasada(t, "11/2026", dia(d)))
+                .map(|t| t.id.as_str())
+                .collect::<Vec<_>>()
+        };
+        assert!(atrasadas(7).is_empty(), "no dia do limite ainda dá tempo");
+        assert_eq!(atrasadas(8), ["estoque"]);
+        assert_eq!(
+            proximo_prazo(&v, "11/2026", dia(8)),
+            Some((Depto::Fiscal, dia(15), true)),
+            "a Folha já está feita"
         );
+        assert_eq!(
+            frase(&v, "11/2026", dia(8)),
+            "Hoje é 08/12. Balancete passou do limite com tarefas em aberto."
+        );
+        assert_eq!(por_depto(v[3..5].iter()), "Balancete 1, Fiscal 1");
+        assert_eq!(por_depto(v[..1].iter()), "do departamento Folha");
+    }
+
+    #[test]
+    fn cartao_mostra_os_proximos_passos() {
+        let mut t = tarefa("Tecmobil", "dctfweb", Depto::Impostos, Situacao::Andamento);
+        t.tipo = Tipo::Checklist;
+        t.itens = [true, false, true, false, false, false]
+            .iter()
+            .map(|m| ("passo".to_string(), *m))
+            .collect();
+        assert_eq!(passos_do_cartao(&t), [1, 3, 4]);
+        t.situacao = Situacao::Feita;
+        assert!(passos_do_cartao(&t).is_empty());
     }
 }
