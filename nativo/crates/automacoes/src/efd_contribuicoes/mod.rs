@@ -293,28 +293,48 @@ pub fn localizar(
     Ok((arq, rec, avisos))
 }
 
-// ---------------------------------------------------------------- crédito de bens x serviços
+// ---------------------------------------------------------------- crédito separado pela base
 
 /// Linha do detalhamento da base de cálculo do crédito (M105) que é serviço tomado.
 const LINHA_SERVICOS: &str = "03 AQUISICAO DE SERVICOS";
+/// Linhas da base que são mercadoria para revenda ou devolução de venda.
+const LINHAS_REVENDA: [&str; 2] = ["01 AQUISICAO DE BENS PARA REVENDA", "12 DEVOLUCAO DE VENDA"];
 
-/// A empresa lança o crédito separado (`{tributo}_credito_bens` / `{tributo}_credito_servicos`).
-pub fn separa_credito(emp: &Value) -> bool {
+/// Partes do crédito que a empresa pode lançar em contas separadas (`{tributo}_credito_{parte}`): em pares, a que
+/// sai da base do demonstrativo e o resto do crédito.
+const PARTES: [(&str, &str); 2] = [("servicos", "bens"), ("revenda", "materia_prima")];
+
+/// O que o Demonstrativo dos Créditos dá: o período e o crédito (PIS, COFINS) dos serviços tomados e o da revenda
+/// com as devoluções.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Demonstrativo {
+    pub periodo: Option<String>,
+    pub servicos: (f64, f64),
+    pub revenda: (f64, f64),
+}
+
+fn usa_partes(emp: &Value, (parte, resto): (&str, &str)) -> bool {
     emp["lancamentos"]
         .as_array()
         .into_iter()
         .flatten()
         .any(|l| {
             let v = s(&l["valor"]);
-            v.ends_with("_credito_servicos") || v.ends_with("_credito_bens")
+            v.ends_with(&format!("_credito_{parte}")) || v.ends_with(&format!("_credito_{resto}"))
         })
 }
 
-/// Crédito de serviços tomados (PIS, COFINS) do "Demonstração dos Créditos Apurados no Período" do
+/// A empresa lança o crédito separado: bens e serviços (`{tributo}_credito_bens` / `_servicos`) ou matéria-prima e
+/// revenda (`_materia_prima` / `_revenda`).
+pub fn separa_credito(emp: &Value) -> bool {
+    PARTES.iter().any(|p| usa_partes(emp, *p))
+}
+
+/// Crédito de serviços tomados e de revenda (PIS, COFINS) do "Demonstração dos Créditos Apurados no Período" do
 /// visualizador da EFD-Contribuições: em cada tipo de crédito, a base da linha 03 (serviços utilizados como
-/// insumo) × a alíquota, arredondado. Devolve o período e os dois valores; `None` se o texto não é o
+/// insumo), da 01 (revenda) e da 12 (devolução de vendas) × a alíquota, arredondado. `None` se o texto não é o
 /// demonstrativo.
-pub fn ler_demonstrativo(texto: &str) -> Option<(Option<String>, f64, f64)> {
+pub fn ler_demonstrativo(texto: &str) -> Option<Demonstrativo> {
     let t = sem_acento(texto);
     if !t.contains("DEMONSTRACAO DOS CREDITOS") {
         return None;
@@ -325,7 +345,11 @@ pub fn ler_demonstrativo(texto: &str) -> Option<(Option<String>, f64, f64)> {
         .map(|m| format!("{}/{}", &m[1], &m[2]));
     let aliq = Regex::new(r"(\d+,\d{4})").expect("regex da alíquota");
     let valor = Regex::new(r"(-?[\d.]+,\d{2})\b").expect("regex do valor");
-    let (mut aliquotas, mut pis, mut cofins) = ((0.0, 0.0), 0.0, 0.0);
+    let mut aliquotas = (0.0, 0.0);
+    let mut d = Demonstrativo {
+        periodo,
+        ..Default::default()
+    };
     for linha in linhas_py(&t) {
         if linha.contains("ALIQUOTA DO CREDITO") {
             let a: Vec<f64> = aliq
@@ -335,18 +359,26 @@ pub fn ler_demonstrativo(texto: &str) -> Option<(Option<String>, f64, f64)> {
             if a.len() >= 2 {
                 aliquotas = (a[0], a[1]);
             }
-        } else if linha.trim_start().starts_with(LINHA_SERVICOS) {
-            let v: Vec<f64> = valor
-                .captures_iter(linha)
-                .filter_map(|c| valor_br(&c[1]))
-                .collect();
-            if v.len() >= 2 {
-                pis += round2(v[v.len() - 2] * aliquotas.0 / 100.0);
-                cofins += round2(v[v.len() - 1] * aliquotas.1 / 100.0);
-            }
+            continue;
+        }
+        let l = linha.trim_start();
+        let parte = if l.starts_with(LINHA_SERVICOS) {
+            &mut d.servicos
+        } else if LINHAS_REVENDA.iter().any(|x| l.starts_with(x)) {
+            &mut d.revenda
+        } else {
+            continue;
+        };
+        let v: Vec<f64> = valor
+            .captures_iter(linha)
+            .filter_map(|c| valor_br(&c[1]))
+            .collect();
+        if v.len() >= 2 {
+            parte.0 = round2(parte.0 + round2(v[v.len() - 2] * aliquotas.0 / 100.0));
+            parte.1 = round2(parte.1 + round2(v[v.len() - 1] * aliquotas.1 / 100.0));
         }
     }
-    Some((periodo, round2(pis), round2(cofins)))
+    Some(d)
 }
 
 /// Acha o Demonstrativo dos Créditos do mês entre os PDFs da EFD-Contribuições (o mais recente do período).
@@ -354,11 +386,11 @@ pub fn localizar_demonstrativo(
     emp: &Value,
     comp: &str,
     ler_texto: &dyn Fn(&str) -> Result<String, String>,
-) -> Option<(String, (f64, f64))> {
+) -> Option<(String, Demonstrativo)> {
     let pasta = pasta_mes(emp, comp);
     let mut todos = Vec::new();
     arquivos(Path::new(&pasta), "", &mut todos);
-    let mut achados: Vec<(String, f64, (f64, f64))> = todos
+    let mut achados: Vec<(String, f64, Demonstrativo)> = todos
         .into_iter()
         .filter(|(arq, rel)| {
             Path::new(arq)
@@ -368,10 +400,10 @@ pub fn localizar_demonstrativo(
         })
         .filter_map(|(_, rel)| {
             let arq = caminho::juntar(&pasta, &[&rel]);
-            let (periodo, pis, cofins) = ler_demonstrativo(&ler_texto(&arq).ok()?)?;
-            (periodo.as_deref() == Some(comp)).then(|| {
+            let d = ler_demonstrativo(&ler_texto(&arq).ok()?)?;
+            (d.periodo.as_deref() == Some(comp)).then(|| {
                 let t = mtime(Path::new(&arq));
-                (arq, t, (pis, cofins))
+                (arq, t, d)
             })
         })
         .collect();
@@ -379,27 +411,35 @@ pub fn localizar_demonstrativo(
     achados.into_iter().next().map(|(a, _, v)| (a, v))
 }
 
-/// Põe no recibo `{tributo}_credito_servicos` e `{tributo}_credito_bens` (o resto do crédito disponível).
-/// Sem o demonstrativo, o crédito todo vai como bens. Devolve os avisos.
-pub fn separar_credito(rec: &mut Recibo, servicos: Option<(f64, f64)>) -> Vec<String> {
+/// Põe no recibo as partes do crédito (`{tributo}_credito_servicos` e `_bens`, `_revenda` e `_materia_prima`): a que
+/// sai do demonstrativo e o resto do crédito disponível. Sem o demonstrativo, o crédito todo vai no resto (bens ou
+/// matéria-prima). Devolve os avisos das partes que a empresa usa.
+pub fn separar_credito(rec: &mut Recibo, demo: Option<&Demonstrativo>, emp: &Value) -> Vec<String> {
     let mut avisos = Vec::new();
-    let (sp, sc) = servicos.unwrap_or((0.0, 0.0));
-    for (t, serv) in [("pis", sp), ("cofins", sc)] {
-        let credito = rec.valor(&format!("{t}_credito"));
-        let mut serv = serv;
-        if serv > credito + 0.005 {
-            avisos.push(format!(
-                "{}: crédito de serviços do demonstrativo ({}) maior que o crédito disponível do recibo ({}); usei o do recibo.",
-                t.to_uppercase(),
-                moeda(serv),
-                moeda(credito)
-            ));
-            serv = credito;
+    let vazio = Demonstrativo::default();
+    let d = demo.unwrap_or(&vazio);
+    for (par, (pis, cofins)) in PARTES.into_iter().zip([d.servicos, d.revenda]) {
+        if !usa_partes(emp, par) {
+            continue;
         }
-        rec.valores
-            .insert(format!("{t}_credito_servicos"), json!(round2(serv)));
-        rec.valores
-            .insert(format!("{t}_credito_bens"), json!(round2(credito - serv)));
+        let (parte, resto) = par;
+        for (t, mut v) in [("pis", pis), ("cofins", cofins)] {
+            let credito = rec.valor(&format!("{t}_credito"));
+            if v > credito + 0.005 {
+                avisos.push(format!(
+                    "{}: crédito de {} do demonstrativo ({}) maior que o crédito disponível do recibo ({}); usei o do recibo.",
+                    t.to_uppercase(),
+                    if parte == "servicos" { "serviços" } else { parte },
+                    moeda(v),
+                    moeda(credito)
+                ));
+                v = credito;
+            }
+            rec.valores
+                .insert(format!("{t}_credito_{parte}"), json!(round2(v)));
+            rec.valores
+                .insert(format!("{t}_credito_{resto}"), json!(round2(credito - v)));
+        }
     }
     avisos
 }
@@ -473,7 +513,10 @@ pub fn conferir(rec: &Recibo, comp: &str, emp: &Value) -> (Vec<String>, Vec<Stri
     for t in ["pis", "cofins"] {
         for c in ["credito", "apurada", "descontado", "deducoes"] {
             let k = format!("{t}_{c}");
-            let separado = c == "credito" && usados.contains(&format!("{k}_bens"));
+            let separado = c == "credito"
+                && PARTES
+                    .iter()
+                    .any(|(_, resto)| usados.contains(&format!("{k}_{resto}")));
             if v(&k) != 0.0 && !usados.contains(&k) && !separado {
                 let nome = CAMPOS.iter().find(|(id, _)| *id == c).unwrap().1;
                 avisos.push(format!(
@@ -581,7 +624,7 @@ pub fn apurar(
 }
 
 /// O `apurar` com o leitor de texto do Demonstrativo dos Créditos (só usado pela empresa que separa o
-/// crédito em bens e serviços).
+/// crédito em bens e serviços ou em matéria-prima e revenda).
 pub fn apurar_com(
     emp: &Value,
     comp: &str,
@@ -592,21 +635,32 @@ pub fn apurar_com(
     let (arquivo, mut recibo, mut avisos) = localizar(emp, comp, ler)?;
     let mut notas_demo = Vec::new();
     if separa_credito(emp) {
-        match localizar_demonstrativo(emp, comp, ler_texto) {
-            Some((arq, servicos)) => {
-                notas_demo.push(format!(
-                    "Crédito de serviços tomados pelo Demonstrativo dos Créditos ({}).",
-                    caminho::nome(&arq)
-                ));
-                avisos.extend(separar_credito(&mut recibo, Some(servicos)));
-            }
-            None => {
-                avisos.push(format!(
-                    "Demonstrativo dos Créditos de {comp} não encontrado na pasta: o crédito todo foi como bens (sem separar os serviços tomados)."
-                ));
-                avisos.extend(separar_credito(&mut recibo, None));
-            }
+        let revenda = usa_partes(emp, PARTES[1]);
+        let achado = localizar_demonstrativo(emp, comp, ler_texto);
+        match &achado {
+            Some((arq, _)) => notas_demo.push(format!(
+                "Crédito de {} pelo Demonstrativo dos Créditos ({}).",
+                if revenda {
+                    "revenda e devolução"
+                } else {
+                    "serviços tomados"
+                },
+                caminho::nome(arq)
+            )),
+            None => avisos.push(format!(
+                "Demonstrativo dos Créditos de {comp} não encontrado na pasta: o crédito todo foi como {}.",
+                if revenda {
+                    "matéria-prima (sem separar a revenda e as devoluções)"
+                } else {
+                    "bens (sem separar os serviços tomados)"
+                }
+            )),
         }
+        avisos.extend(separar_credito(
+            &mut recibo,
+            achado.as_ref().map(|(_, d)| d),
+            emp,
+        ));
     }
     let (av, mut notas) = conferir(&recibo, comp, emp);
     avisos.extend(av);
@@ -929,7 +983,11 @@ Crédito vinculado à receita tributada no mercado interno - Alíquotas Diferenc
         // 2.000 × 1,65% + 100 × 0,65% = 33,65; 2.000 × 7,6% + 100 × 3% = 155,00
         assert_eq!(
             ler_demonstrativo(DEMONSTRATIVO),
-            Some((Some("09/2026".into()), 33.65, 155.0))
+            Some(Demonstrativo {
+                periodo: Some("09/2026".into()),
+                servicos: (33.65, 155.0),
+                revenda: (16.5, 76.0),
+            })
         );
         assert_eq!(ler_demonstrativo(RECIBO), None);
     }
@@ -937,8 +995,10 @@ Crédito vinculado à receita tributada no mercado interno - Alíquotas Diferenc
     #[test]
     fn credito_separado_em_bens_e_servicos() {
         let mut r = ler_recibo_texto(RECIBO, "recibo.pdf").unwrap();
-        assert!(separar_credito(&mut r, Some((33.65, 155.0))).is_empty());
         let emp = empresa_separada();
+        let d = ler_demonstrativo(DEMONSTRATIVO).unwrap();
+        assert!(separar_credito(&mut r, Some(&d), &emp).is_empty());
+        assert!(!r.valores.contains_key("pis_credito_revenda"));
         assert!(separa_credito(&emp) && !separa_credito(&empresa(true)));
         assert!(conferir(&r, "09/2026", &emp).0.is_empty());
         let txt: Vec<String> = montar_linhas(&emp, "09/2026", &r.valores)
@@ -954,6 +1014,35 @@ Crédito vinculado à receita tributada no mercado interno - Alíquotas Diferenc
         ] {
             assert!(txt.contains(&l.to_string()), "{l} fora de {txt:?}");
         }
+    }
+
+    #[test]
+    fn credito_separado_em_materia_prima_e_revenda() {
+        let mut emp = empresa_separada();
+        for l in emp["lancamentos"].as_array_mut().unwrap() {
+            let v = s(&l["valor"])
+                .replace("_credito_bens", "_credito_materia_prima")
+                .replace("_credito_servicos", "_credito_revenda");
+            l["valor"] = json!(v);
+        }
+        assert!(separa_credito(&emp));
+        // a devolução de venda soma com a revenda: (1.000 + 200) × 1,65% e × 7,6%
+        let d = ler_demonstrativo(&DEMONSTRATIVO.replace(
+            "03 Aquisição de serviços utilizados como insumo 2.000,00 2.000,00",
+            "12 Devolução de Vendas Sujeitas à Incidência Não-Cumulativa 200,00 200,00",
+        ))
+        .unwrap();
+        assert_eq!(d.revenda, (19.8, 91.2));
+        let mut r = ler_recibo_texto(RECIBO, "recibo.pdf").unwrap();
+        assert!(separar_credito(&mut r, Some(&d), &emp).is_empty());
+        assert!(conferir(&r, "09/2026", &emp).0.is_empty());
+        assert_eq!(r.valor("pis_credito_revenda"), 19.8);
+        assert_eq!(r.valor("pis_credito_materia_prima"), 80.2);
+        assert_eq!(r.valor("cofins_credito_materia_prima"), 308.8);
+        // sem o demonstrativo, tudo como matéria-prima
+        separar_credito(&mut r, None, &emp);
+        assert_eq!(r.valor("pis_credito_revenda"), 0.0);
+        assert_eq!(r.valor("pis_credito_materia_prima"), 100.0);
     }
 
     #[test]
