@@ -62,6 +62,48 @@ fn valor(t: &str) -> Option<f64> {
         .then(|| arred(val(t)))
 }
 
+/// Um pedaço de uma coluna de valor, mesmo sem algum algarismo (",00").
+fn so_valor(t: &str) -> bool {
+    let t = t.trim();
+    t.contains(',') && t.chars().all(|c| c.is_ascii_digit() || ".,-".contains(c))
+}
+
+/// O valor `v` pode ser o que sobrou escrito em `lido`: são os mesmos sinais, na mesma ordem, faltando um ou dois.
+fn completa(lido: &str, v: f64) -> bool {
+    let inteiro = dinheiro(v);
+    let mut falta = inteiro.chars();
+    let faltam = inteiro.chars().count() as i64 - lido.trim().chars().count() as i64;
+    (1..=2).contains(&faltam) && lido.trim().chars().all(|c| falta.any(|f| f == c))
+}
+
+/// O crédito e o débito da linha. A observação comprida passa por cima do valor e, onde os dois têm o mesmo algarismo
+/// no mesmo lugar, o leitor de PDF fica só com um ("0,00" vira ",00"). Aí o valor sai do saldo da linha: só vale se
+/// completa o que está escrito e se a linha fica com crédito ou débito, não os dois.
+fn credito_e_debito(cred: &str, deb: &str, saldo: f64, s: f64) -> Option<(f64, f64)> {
+    let (c, d) = (valor(cred), valor(deb));
+    if let (Some(c), Some(d)) = (c, d) {
+        if (arred(saldo + c - d) - s).abs() <= 0.004 {
+            return Some((c, d));
+        }
+    }
+    let mut achados = Vec::new();
+    if let Some(d) = d {
+        achados.push((
+            arred(s - saldo + d),
+            d,
+            completa(cred, arred(s - saldo + d)),
+        ));
+    }
+    if let Some(c) = c {
+        achados.push((c, arred(saldo + c - s), completa(deb, arred(saldo + c - s))));
+    }
+    achados.retain(|(c, d, ok)| *ok && *c >= 0.0 && *d >= 0.0 && (*c == 0.0 || *d == 0.0));
+    match achados[..] {
+        [(c, d, _)] => Some((c, d)),
+        _ => None,
+    }
+}
+
 fn data(t: &str) -> Option<NaiveDate> {
     NaiveDate::parse_from_str(t.trim(), "%d/%m/%Y").ok()
 }
@@ -174,8 +216,9 @@ fn ler_relatorio(arquivo: &str, paginas: &[Vec<Pedaco>]) -> Result<Importado, Er
             // os valores são alinhados à direita com o título da coluna
             let no_fim = |x: f64| {
                 l.iter()
-                    .filter(|p| (p.x1 - x).abs() < 2.0)
-                    .find_map(|p| valor(&p.texto))
+                    .rev()
+                    .find(|p| (p.x1 - x).abs() < 2.0 && so_valor(&p.texto))
+                    .map_or("", |p| p.texto.trim())
             };
             let entre = |de: f64, ate: f64| {
                 l.iter()
@@ -185,23 +228,25 @@ fn ler_relatorio(arquivo: &str, paginas: &[Vec<Pedaco>]) -> Result<Importado, Er
                     .collect::<Vec<_>>()
                     .join(" ")
             };
-            let (Some(c), Some(d), Some(s)) = (no_fim(cred.1), no_fim(deb.1), no_fim(sal.1)) else {
+            let (cred, deb, s) = (no_fim(cred.1), no_fim(deb.1), valor(no_fim(sal.1)));
+            let Some(s) = s.filter(|_| !cred.is_empty() && !deb.is_empty()) else {
                 return erro(format!(
                     "NÃO IMPORTADO: não consegui ler os valores da linha de {} ({}).",
                     dt.format("%d/%m/%Y"),
                     entre(obs.0, obs.0 + 5.0)
                 ));
             };
-            saldo = arred(saldo + c - d);
-            if (saldo - s).abs() > 0.004 {
+            let Some((c, d)) = credito_e_debito(cred, deb, saldo, s) else {
+                let (c, d) = (valor(cred).unwrap_or(0.0), valor(deb).unwrap_or(0.0));
                 return erro(format!(
                     "NÃO IMPORTADO: o saldo não fecha na linha de {} ({}): calculado {}, no relatório {}.",
                     dt.format("%d/%m/%Y"),
                     entre(obs.0, obs.0 + 5.0),
-                    dinheiro(saldo),
+                    dinheiro(arred(saldo + c - d)),
                     dinheiro(s)
                 ));
-            }
+            };
+            saldo = s;
             sc += c;
             sd += d;
             let doc = norm(&entre(l[0].x1 + 2.0, classe.0));
