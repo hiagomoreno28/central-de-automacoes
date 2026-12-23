@@ -6,6 +6,8 @@
 //! (é a que o escritório usava no histórico: "TRANSF ENTRE CONTAS MESMA"). A observação comprida passa por cima dos
 //! valores, então o PDF é lido pelos pedaços de texto na ordem em que foram escritos, não pela linha.
 //!
+//! O mesmo relatório em CSV (a exportação do Sisplan, com uma coluna por campo) dá as mesmas linhas que o PDF.
+//!
 //! O histórico da regra é a classe e o nome é a observação sem o " - AP NR:..."; o saldo é conferido linha a linha.
 
 use super::{arred, dinheiro, erro, norm, val, Banco, Erro, Importado, Lanc, LinhaSistema};
@@ -306,12 +308,169 @@ fn ler_relatorio(arquivo: &str, paginas: &[Vec<Pedaco>]) -> Result<Importado, Er
     })
 }
 
+// ---------- CSV ----------
+
+/// Largura da coluna Classe Gerencial no relatório, em milésimos da fonte: cabe "ALIMENTACAO/PASSAGEM/HOSPEDA" e não
+/// cabe "JUROS DESCONTO/ANTECIPACAO DE".
+const LARGURA_CLASSE: u32 = 18_300;
+
+/// Largura da letra na fonte do relatório (Arial), em milésimos.
+fn largura(c: char) -> u32 {
+    match c {
+        ' ' | '/' | '.' | ',' | ':' | 'I' => 278,
+        '-' | '(' | ')' => 333,
+        'J' => 500,
+        'F' | 'T' | 'Z' => 611,
+        'A' | 'B' | 'E' | 'K' | 'P' | 'S' | 'V' | 'X' | 'Y' | '&' => 667,
+        'C' | 'D' | 'H' | 'N' | 'R' | 'U' => 722,
+        'G' | 'O' | 'Q' => 778,
+        'M' => 833,
+        'W' => 944,
+        _ => 556,
+    }
+}
+
+/// A classe como sai na primeira linha do PDF, que é a que está nas regras das empresas e no histórico do TXT
+/// ("TRANSF ENTRE CONTAS MESMA EMPRESA" -> "TRANSF ENTRE CONTAS MESMA").
+fn primeira_linha(classe: &str) -> String {
+    let (mut usado, mut espaco) = (0, None);
+    for (i, c) in classe.char_indices() {
+        if c == ' ' {
+            espaco = Some(i);
+        }
+        usado += largura(c);
+        if usado > LARGURA_CLASSE && c != ' ' {
+            return classe[..espaco.unwrap_or(i)].trim_end().to_string();
+        }
+    }
+    classe.to_string()
+}
+
+/// "3830,7", "1.234,56" ou "1,78813934326172E-9" (o zero do Sisplan) -> valor.
+fn valor_csv(t: &str) -> Option<f64> {
+    let t = t.trim();
+    let t = if t.contains(',') {
+        t.replace('.', "").replace(',', ".")
+    } else {
+        t.to_string()
+    };
+    t.parse::<f64>().ok().filter(|v| v.is_finite()).map(arred)
+}
+
+/// Lê o relatório exportado em CSV. `None` = é um CSV, mas não o do Sisplan.
+pub fn ler_csv(arquivo: &str, texto: &str) -> Option<Result<Importado, Erro>> {
+    let regs = crate::rj::registros_csv_com(texto, ';');
+    let titulos: Vec<String> = regs.first()?.iter().map(|t| norm(t)).collect();
+    let mut col = [0; 11];
+    for (c, nome) in col.iter_mut().zip([
+        "LANCAMENTO",
+        "NUMERO",
+        "CONTA",
+        "DESC_CONTA",
+        "VALOR",
+        "SALDO",
+        "DTCONT",
+        "DESGRUPO",
+        "OPERACAO",
+        "SALDOINI",
+        "OBS",
+    ]) {
+        *c = titulos.iter().position(|t| t == nome)?;
+    }
+    Some(ler_registros(arquivo, &regs, col))
+}
+
+fn ler_registros(arquivo: &str, regs: &[Vec<String>], col: [usize; 11]) -> Result<Importado, Erro> {
+    let mut banco = String::new();
+    let (mut inicial, mut saldo, mut sc, mut sd) = (0.0, 0.0, 0.0, 0.0);
+    let mut linhas: Vec<LinhaSistema> = Vec::new();
+    for (i, r) in regs.iter().enumerate().skip(1) {
+        if r.iter().all(|c| c.trim().is_empty()) {
+            continue;
+        }
+        let [lanc, numero, conta, desc, v, s, dt, classe, operacao, si, obs] =
+            col.map(|c| r.get(c).map_or("", |t| t.trim()));
+        let da_linha = norm(&format!("{conta} - {desc}"));
+        let sinal = match operacao {
+            "+" => Some(1.0),
+            "-" => Some(-1.0),
+            _ => None,
+        };
+        let (Some(dt), Some(v), Some(s), Some(si), Some(sinal)) =
+            (data(dt), valor_csv(v), valor_csv(s), valor_csv(si), sinal)
+        else {
+            return erro(format!(
+                "NÃO IMPORTADO: não consegui ler a data ou os valores da linha {} do CSV do Sisplan.",
+                i + 1
+            ));
+        };
+        if linhas.is_empty() {
+            (banco, inicial, saldo) = (da_linha, si, si);
+        } else if banco != da_linha {
+            return erro("NÃO IMPORTADO: o relatório do Sisplan tem mais de uma conta. Tire um relatório por conta.");
+        }
+        let (c, d) = if sinal > 0.0 { (v, 0.0) } else { (0.0, v) };
+        saldo = arred(saldo + c - d);
+        let observacao = norm(obs);
+        if (saldo - s).abs() > 0.004 {
+            return erro(format!(
+                "NÃO IMPORTADO: o saldo não fecha na linha de {} ({observacao}): calculado {}, no relatório {}.",
+                dt.format("%d/%m/%Y"),
+                dinheiro(saldo),
+                dinheiro(s)
+            ));
+        }
+        sc += c;
+        sd += d;
+        linhas.push(LinhaSistema {
+            banco: banco.clone(),
+            e: String::new(),
+            data: Some(dt),
+            tipo: TIPO.into(),
+            interno: lanc.to_string(),
+            doc: norm(numero),
+            credito: c,
+            debito: d,
+            historico: primeira_linha(&norm(classe)),
+            contra: String::new(),
+            chave_nome: nome_da_observacao(&observacao),
+            nome: nome_da_observacao(&observacao),
+            obs: observacao,
+        });
+    }
+    if linhas.is_empty() {
+        return erro("NÃO IMPORTADO: nenhum lançamento encontrado.");
+    }
+    Ok(Importado {
+        arquivo: arquivo.to_string(),
+        linhas,
+        saldo_inicial: inicial,
+        saldo_final: saldo,
+        creditos: arred(sc),
+        debitos: arred(sd),
+        repetidos: 0,
+        bancos: vec![banco.clone()],
+        banco,
+        avisos: Vec::new(),
+        so_pagamentos: false,
+    })
+}
+
 /// O que já foi lido (a busca abre todos os PDF da pasta para cada banco): vale enquanto o arquivo não muda.
 type Lidos = HashMap<(String, Option<SystemTime>), Option<Result<Importado, Erro>>>;
 static LIDOS: Mutex<Option<Lidos>> = Mutex::new(None);
 
-/// Lê o PDF. `None` = é um PDF, mas não o relatório do Sisplan (o extrato do banco, uma fatura...).
+/// Lê o PDF ou o CSV. `None` = não é o relatório do Sisplan (o extrato do banco, uma fatura...).
 pub fn ler_arquivo(arquivo: &str) -> Option<Result<Importado, Erro>> {
+    if super::extensao(arquivo) == "csv" {
+        return match std::fs::read(arquivo) {
+            Err(e) => Some(erro(format!("{arquivo}: {e}"))),
+            Ok(b) => {
+                let texto = crate::rj::decodificar(&b).unwrap_or_else(|| super::decodificar(&b));
+                ler_csv(arquivo, &texto)
+            }
+        };
+    }
     let quando = std::fs::metadata(arquivo).and_then(|m| m.modified()).ok();
     let chave = (arquivo.to_string(), quando);
     if let Some(r) = LIDOS
@@ -338,7 +497,7 @@ pub fn ler_arquivo(arquivo: &str) -> Option<Result<Importado, Erro>> {
 /// O relatório é da conta do banco escolhido (o `sistema` do `bancos.json` = a linha "Conta:" do relatório).
 pub fn importar(arquivo: &str, banco: Option<&Banco>) -> Result<Importado, Erro> {
     let i = ler_arquivo(arquivo).unwrap_or_else(|| {
-        erro("NÃO IMPORTADO: o PDF não é o Relatório de Extrato do Conta Corrente do Sisplan.")
+        erro("NÃO IMPORTADO: o arquivo não é o Relatório de Extrato do Conta Corrente do Sisplan.")
     })?;
     if let Some(b) = banco {
         let esperado = norm(&b.sistema);
