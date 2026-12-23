@@ -7,7 +7,7 @@ Fontes que o programa lê no lugar do Lançamentos BANCOS, reconhecidas pelo tí
 - **Relação das contas a pagar baixadas** (Excel do sistema da loja): cada título baixado é uma saída pelo Valor Líquido; o banco sai da "Descrição Cta Baixa" e a conta, da Razão Social.
 - **Pagamentos por data de pagamento, sintético** (Excel): um banco só, dado pelo filtro do cabeçalho; a soma tem de bater com a linha TOTAL.
 - **Stone** (`"extrato": "stone"`, sem `sistema`): tudo vem da planilha do app.
-- **Sisplan** (`"sistema": "sisplan"`): "Relatório de Extrato do Conta Corrente", em PDF, um por conta de banco ou de cartão, com o saldo conferido linha a linha. Cartão tem `"extrato": "nenhum"` (não há OFX).
+- **Sisplan** (`"sistema": "sisplan"`): "Relatório de Extrato do Conta Corrente", em CSV ou PDF (o CSV vale primeiro), um por conta de banco ou de cartão, com o saldo conferido linha a linha. Cartão tem `"extrato": "nenhum"` (não há OFX).
 
 ## Arquivos do mês
 `{pasta da empresa}\AAAA\MM-AAAA\EXTRATOS`: o Lançamentos BANCOS (`.xls`/`.xlsx` com "BANCOS" no nome; o do banco certo é achado pelo nome do banco dentro do arquivo) e o OFX (achado pela conta do `bancos.json`). Por empresa: `extratos` (outro nome da pasta), `arquivo_sistema` (`"*"` = qualquer planilha) e `sistema_no_ano` (o Lançamentos BANCOS numa pasta do ano, `AAAA\{sistema_no_ano}`, com "MM-AAAA" no nome). O OFX pode ser `.ofx` ou `.ofc` e estar numa subpasta; com mais de um da mesma conta vale o que tem mais lançamentos no mês. Os TXT vão para `...\MM-AAAA\IMPORTAÇÃO`, um por mês da data dos lançamentos: `{código Domínio} - Pagamentos e Recebimentos - {BANCO} - AAAAMM.txt`, linhas `dd/mm/aaaa;débito;;crédito;;valor;histórico;código`, ANSI, CRLF, sem quebra no fim.
