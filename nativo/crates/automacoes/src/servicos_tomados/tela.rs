@@ -11,24 +11,23 @@ use super::{
 };
 use crate::comum::tela::{
     cabecalho, campo, campo_rotulado, combo, divisor, entrada, modal, nota, rotulo, tabela,
-    COR_ATENCAO, COR_ERRO, COR_INFO, COR_OK,
 };
 use crate::Automacao;
 use eframe::egui::{self, vec2, Align, Color32, Layout, ScrollArea, TextEdit, Ui};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver};
-use visual::{Botao, Estilo, APAGADO, TINTA};
+use visual::{tema, Botao, Estilo};
 
 /// As cores da situação (as do `COR` do `.py`, nos tons de situação do tema).
 fn cor(situacao: &str) -> Color32 {
     match situacao {
-        CONFERIDA => COR_OK,
-        DIVERGENTE => COR_ERRO,
-        NAO_LANCADA | SEM_ARQUIVO => COR_ATENCAO,
-        NAO_CONFERIDA => COR_INFO,
-        DUPLICADA | IGNORADO => APAGADO,
-        _ => TINTA,
+        CONFERIDA => tema().positivo,
+        DIVERGENTE => tema().vermelho_tinta,
+        NAO_LANCADA | SEM_ARQUIVO => tema().ambar_tinta,
+        NAO_CONFERIDA => tema().info_tinta,
+        DUPLICADA | IGNORADO => tema().apagado,
+        _ => tema().tinta,
     }
 }
 

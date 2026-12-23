@@ -1001,6 +1001,39 @@ fn alterar(
     json::gravar(&arq, &json!({ "competencia": comp, "tarefas": tarefas }))
 }
 
+/// O que está gravado de uma tarefa no `fechamento/MM-AAAA.json`, para o Desfazer guardar antes de uma mudança.
+pub fn guardada(base: &Path, comp: &str, chave: &str) -> Option<Value> {
+    marcacoes(base, comp).get(chave).cloned()
+}
+
+/// Desfaz uma mudança: a tarefa volta a ser `antes` (`None` = não tinha nada gravado), com os eventos de antes.
+/// Só se ela ainda está como a mudança deixou (`depois`); se outra coisa gravou nela, devolve `false` e não mexe.
+pub fn restaurar(
+    base: &Path,
+    comp: &str,
+    chave: &str,
+    antes: Option<Value>,
+    depois: Option<&Value>,
+) -> io::Result<bool> {
+    let mut tarefas = marcacoes(base, comp);
+    if tarefas.get(chave) != depois {
+        return Ok(false);
+    }
+    match antes {
+        Some(v) => {
+            tarefas.insert(chave.into(), v);
+        }
+        None => {
+            tarefas.shift_remove(chave);
+        }
+    }
+    json::gravar(
+        &arquivo_mes(base, comp),
+        &json!({ "competencia": comp, "tarefas": tarefas }),
+    )?;
+    Ok(true)
+}
+
 // ---------------------------------------------------------------- resumo por departamento
 
 /// Feitas e total de um departamento.
@@ -1596,5 +1629,36 @@ mod testes {
             vec![(Andamento, 1.0), (Aguardando, 2.0)]
         );
         assert_eq!(esperando_ha(&t, agora), Some(2.0));
+    }
+
+    #[test]
+    fn restaurar_desfaz_so_o_que_ninguem_mexeu_depois() {
+        let base = std::env::temp_dir().join(format!("central_restaurar_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(base.join("fechamento")).unwrap();
+        let (comp, k) = ("11/2026", "Tecmobil|efd_icms");
+        let grava = |v: &Value| {
+            json::gravar(
+                &arquivo_mes(&base, comp),
+                &json!({ "competencia": comp, "tarefas": { k: v } }),
+            )
+            .unwrap()
+        };
+        let (a, b, c) = (
+            json!({ "situacao": "andamento" }),
+            json!({ "situacao": "feita" }),
+            json!({ "situacao": "erro" }),
+        );
+        grava(&b);
+        assert!(restaurar(&base, comp, k, Some(a.clone()), Some(&b)).unwrap());
+        assert_eq!(guardada(&base, comp, k), Some(a.clone()));
+        // outra gravação no meio: não mexe
+        grava(&c);
+        assert!(!restaurar(&base, comp, k, Some(a), Some(&b)).unwrap());
+        assert_eq!(guardada(&base, comp, k), Some(c.clone()));
+        // antes não havia nada gravado: a tarefa sai do arquivo
+        assert!(restaurar(&base, comp, k, None, Some(&c)).unwrap());
+        assert_eq!(guardada(&base, comp, k), None);
+        std::fs::remove_dir_all(&base).unwrap();
     }
 }

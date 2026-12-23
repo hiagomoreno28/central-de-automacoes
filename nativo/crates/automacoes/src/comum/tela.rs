@@ -8,19 +8,8 @@ use eframe::egui::{
     Shadow, Stroke, TextEdit, Ui,
 };
 use std::sync::mpsc::{channel, Receiver, TryRecvError};
-pub use visual::{cabecalho, cartao, chip, secao, selo};
-use visual::{
-    fonte, Botao, Estilo, AFUNDADO, APAGADO, AZUL_FUNDO, ELEVADO, LINHA_CAMPO, PAINEL, SOBRE, TINTA,
-};
-
-/// Texto das linhas que bateram / deram certo (o verde do "Tudo certo").
-pub const COR_OK: Color32 = visual::POSITIVO;
-/// Texto do que pede atenção (falta o OFX, sem par): a tinta do âmbar "aguardando".
-pub const COR_ATENCAO: Color32 = visual::AMBAR_TINTA;
-/// Texto de erro e de pendência: a tinta do vermelho "com erro".
-pub const COR_ERRO: Color32 = visual::VERMELHO_TINTA;
-/// Texto do que a automação criou ou só informa (gerado pelo OFX, link): a tinta do azul "em andamento".
-pub const COR_INFO: Color32 = visual::AZUL_TINTA;
+pub use visual::{cabecalho, cartao, chip, secao, selo, tema};
+use visual::{fonte, Botao, Estilo};
 
 /// Leitura em segundo plano (PDFs da pasta do mês, razão, extrato): a tarefa roda numa thread e a tela continua
 /// respondendo; quando ela termina, a tela é redesenhada e [`SegundoPlano::terminou`] devolve o resultado (uma
@@ -79,7 +68,7 @@ impl<T: Send + 'static> SegundoPlano<T> {
 /// Selo "Lendo..." com a rodinha, nas ações do cabeçalho enquanto um [`SegundoPlano`] roda.
 pub fn selo_lendo(ui: &mut Ui, texto: &str) {
     selo_tom(ui, texto, Tom::Info);
-    ui.add(egui::Spinner::new().size(14.0).color(COR_INFO));
+    ui.add(egui::Spinner::new().size(14.0).color(tema().info_tinta));
 }
 
 /// Tom de um selo ou aviso: as cores de situação da tela do Mês.
@@ -96,21 +85,21 @@ impl Tom {
     /// (fundo claro, tinta escura) do selo.
     pub fn cores(self) -> (Color32, Color32) {
         match self {
-            Tom::Ok => (visual::POSITIVO_FUNDO, visual::POSITIVO),
-            Tom::Atencao => (visual::AMBAR_FUNDO, visual::AMBAR_TINTA),
-            Tom::Erro => (visual::VERMELHO_FUNDO, visual::VERMELHO_TINTA),
-            Tom::Info => (visual::AZUL_FUNDO, visual::AZUL_TINTA),
-            Tom::Neutro => (PAINEL, APAGADO),
+            Tom::Ok => (visual::tema().positivo_fundo, visual::tema().positivo),
+            Tom::Atencao => (visual::tema().ambar_fundo, visual::tema().ambar_tinta),
+            Tom::Erro => (visual::tema().vermelho_fundo, visual::tema().vermelho_tinta),
+            Tom::Info => (visual::tema().info_fundo, visual::tema().info_tinta),
+            Tom::Neutro => (tema().painel, tema().apagado),
         }
     }
     /// Cor forte (pontinho do chip, barra).
     pub fn forte(self) -> Color32 {
         match self {
-            Tom::Ok => visual::VERDE,
-            Tom::Atencao => visual::AMBAR,
-            Tom::Erro => visual::VERMELHO,
-            Tom::Info => visual::AZUL,
-            Tom::Neutro => visual::SUTIL,
+            Tom::Ok => visual::tema().verde,
+            Tom::Atencao => visual::tema().ambar,
+            Tom::Erro => visual::tema().vermelho,
+            Tom::Info => visual::tema().acento,
+            Tom::Neutro => visual::tema().sutil,
         }
     }
 }
@@ -124,7 +113,7 @@ pub fn selo_tom(ui: &mut Ui, texto: &str, tom: Tom) -> egui::Response {
 /// Uma frase em corpo na cor do tom (`Neutro` = apagado): lista vazia, "sem OFX", "tudo certo".
 pub fn aviso(ui: &mut Ui, texto: &str, tom: Tom) {
     let cor = match tom {
-        Tom::Neutro => APAGADO,
+        Tom::Neutro => tema().apagado,
         t => t.cores().1,
     };
     ui.label(RichText::new(texto).font(fonte("corpo")).color(cor));
@@ -132,14 +121,21 @@ pub fn aviso(ui: &mut Ui, texto: &str, tom: Tom) {
 
 /// Explicação curta em legenda apagada (debaixo de um título, em cima de uma tabela), quebrando a linha.
 pub fn nota(ui: &mut Ui, texto: &str) {
-    ui.add(egui::Label::new(RichText::new(texto).font(fonte("legenda")).color(APAGADO)).wrap());
+    ui.add(
+        egui::Label::new(
+            RichText::new(texto)
+                .font(fonte("legenda"))
+                .color(tema().apagado),
+        )
+        .wrap(),
+    );
 }
 
 /// Linha fina (`LINHA`) separando partes de um cartão, com 12 px em cima e embaixo.
 pub fn divisor(ui: &mut Ui) {
     ui.add_space(12.0);
     let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 1.0), egui::Sense::hover());
-    ui.painter().rect_filled(r, 0.0, visual::LINHA);
+    ui.painter().rect_filled(r, 0.0, visual::tema().linha);
     ui.add_space(12.0);
 }
 
@@ -190,7 +186,8 @@ pub fn linha_arquivo(
             Some(n) => {
                 selo_tom(ui, ok, Tom::Ok);
                 ui.add(
-                    egui::Label::new(RichText::new(n).font(fonte("corpo")).color(TINTA)).truncate(),
+                    egui::Label::new(RichText::new(n).font(fonte("corpo")).color(tema().tinta))
+                        .truncate(),
                 );
             }
             None => {
@@ -232,8 +229,8 @@ pub fn sombra() -> Shadow {
 /// O registro: texto em fonte mono, sem quebrar as linhas (as do TXT são compridas), sempre no fim.
 pub fn registro(ui: &mut Ui, id: &str, texto: &str, altura: f32) {
     Frame::NONE
-        .fill(AFUNDADO)
-        .stroke(Stroke::new(1.0, LINHA_CAMPO))
+        .fill(tema().afundado)
+        .stroke(Stroke::new(1.0, tema().linha_campo))
         .corner_radius(10)
         .inner_margin(Margin::same(10))
         .show(ui, |ui| {
@@ -245,15 +242,23 @@ pub fn registro(ui: &mut Ui, id: &str, texto: &str, altura: f32) {
                 .stick_to_bottom(true)
                 .show(ui, |ui| {
                     ui.add(
-                        egui::Label::new(RichText::new(texto).font(fonte("texto")).color(TINTA))
-                            .extend(),
+                        egui::Label::new(
+                            RichText::new(texto)
+                                .font(fonte("texto"))
+                                .color(tema().tinta),
+                        )
+                        .extend(),
                     );
                 });
         });
 }
 
 pub fn rotulo(ui: &mut Ui, texto: &str) {
-    ui.label(RichText::new(texto).font(fonte("legenda_m")).color(APAGADO));
+    ui.label(
+        RichText::new(texto)
+            .font(fonte("legenda_m"))
+            .color(tema().apagado),
+    );
 }
 
 pub fn campo(ui: &mut Ui, texto: &mut String, largura: f32, direita: bool) -> egui::Response {
@@ -280,11 +285,21 @@ pub fn modal(
     botoes: &[&str],
 ) -> Option<usize> {
     let mut escolha = None;
-    egui::Modal::new(egui::Id::unique(id)).show(ctx, |ui| {
+    let moldura = Frame::NONE
+        .fill(tema().elevado)
+        .stroke(Stroke::new(1.0, tema().linha))
+        .corner_radius(16)
+        .inner_margin(Margin::same(20));
+    let janela = egui::Modal::new(egui::Id::unique(id)).frame(moldura);
+    janela.show(ctx, |ui| {
         ui.set_max_width(460.0);
-        ui.label(RichText::new(titulo).font(fonte("nav")).color(TINTA));
+        ui.label(RichText::new(titulo).font(fonte("nav")).color(tema().tinta));
         ui.add_space(10.0);
-        ui.label(RichText::new(texto).font(fonte("corpo")).color(TINTA));
+        ui.label(
+            RichText::new(texto)
+                .font(fonte("corpo"))
+                .color(tema().tinta),
+        );
         ui.add_space(16.0);
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 8.0;
@@ -307,7 +322,7 @@ pub fn modal(
 }
 
 /// Altura de uma linha das tabelas.
-pub const ALTURA_LINHA: f32 = 20.0;
+pub const ALTURA_LINHA: f32 = 28.0;
 
 /// Uma linha de [`tabela`]: cor do texto, negrito e os valores das colunas.
 pub type LinhaTabela<'a> = (egui::Color32, bool, &'a [String]);
@@ -354,8 +369,9 @@ pub fn tabela_ordenavel(
     let total_w: f32 = colunas.iter().map(|c| c.1).sum::<f32>()
         + ui.spacing().item_spacing.x * colunas.len().saturating_sub(1) as f32;
     Frame::NONE
-        .fill(ELEVADO)
-        .corner_radius(14)
+        .fill(tema().elevado)
+        .stroke(Stroke::new(1.0, tema().linha))
+        .corner_radius(16)
         .inner_margin(Margin::symmetric(12, 10))
         .shadow(sombra())
         .show(ui, |ui| {
@@ -363,13 +379,13 @@ pub fn tabela_ordenavel(
             ScrollArea::horizontal()
                 .id_salt(format!("{id} horizontal"))
                 .show(ui, |ui| {
-                    // faixa do cabeçalho em PAINEL (como o cabeçalho das tabelas no ESTILO.md)
+                    // faixa do cabeçalho em `painel`
                     let larg = total_w.max(ui.available_width());
                     let faixa = Rect::from_min_size(
                         ui.cursor().min - vec2(4.0, 2.0),
                         vec2(larg + 8.0, ALTURA_LINHA + 4.0),
                     );
-                    ui.painter().rect_filled(faixa, 8.0, PAINEL);
+                    ui.painter().rect_filled(faixa, 8.0, tema().painel);
                     let mut ordenar = None;
                     ui.horizontal(|ui| {
                         for (c, (t, w, direita)) in colunas.iter().enumerate() {
@@ -388,9 +404,9 @@ pub fn tabela_ordenavel(
                             ui.allocate_ui_with_layout(vec2(*w, ALTURA_LINHA), lay, |ui| {
                                 ui.set_min_width(*w);
                                 let cor = if clicavel && ordem.is_some_and(|(oc, _)| oc == c) {
-                                    TINTA
+                                    tema().tinta
                                 } else {
-                                    APAGADO
+                                    tema().apagado
                                 };
                                 let mut l = Label::new(
                                     RichText::new(titulo).font(fonte("legenda_m")).color(cor),
@@ -424,15 +440,15 @@ pub fn tabela_ordenavel(
                             let larg = total_w.max(ui.available_width());
                             for k in faixa {
                                 let (cor, negrito, valores) = linhas[k];
-                                // fundo da linha: marcada em azul claro, hover em SOBRE
+                                // fundo da linha: marcada em `marcado`, sob o mouse em `sobre`
                                 let r_linha = Rect::from_min_size(
                                     pos2(ui.cursor().min.x - 4.0, ui.cursor().min.y),
                                     vec2(larg + 8.0, ALTURA_LINHA),
                                 );
                                 if marcada == Some(k) {
-                                    ui.painter().rect_filled(r_linha, 6.0, AZUL_FUNDO);
+                                    ui.painter().rect_filled(r_linha, 6.0, tema().marcado);
                                 } else if ui.rect_contains_pointer(r_linha) {
-                                    ui.painter().rect_filled(r_linha, 6.0, SOBRE);
+                                    ui.painter().rect_filled(r_linha, 6.0, tema().sobre);
                                 }
                                 let resp = ui
                                     .horizontal(|ui| {
@@ -569,7 +585,8 @@ pub fn historico<L: AsRef<[String]>>(
                             ui.end_row();
                             for l in linhas {
                                 for (i, v) in l.as_ref().iter().enumerate() {
-                                    let t = RichText::new(v).font(fonte("corpo")).color(TINTA);
+                                    let t =
+                                        RichText::new(v).font(fonte("corpo")).color(tema().tinta);
                                     if direita(i) {
                                         ui.with_layout(
                                             Layout::right_to_left(Align::Center),
@@ -696,8 +713,8 @@ pub fn duas_colunas<T>(
 /// `altura`.
 pub fn editor_texto(ui: &mut Ui, id: &str, texto: &mut String, altura: f32, dica: &str) {
     Frame::NONE
-        .fill(AFUNDADO)
-        .stroke(Stroke::new(1.0, LINHA_CAMPO))
+        .fill(tema().afundado)
+        .stroke(Stroke::new(1.0, tema().linha_campo))
         .corner_radius(10)
         .inner_margin(Margin::same(4))
         .show(ui, |ui| {

@@ -20,7 +20,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::Arc;
 use std::time::Instant;
-use visual::{fonte, Botao, Estilo, AFUNDADO, LINHA_CAMPO, TINTA};
+use visual::{fonte, tema, Botao, Estilo};
 
 /// O que a tarefa em segundo plano manda para a tela.
 enum Recado {
@@ -334,8 +334,8 @@ impl Folha {
         ui.add_space(4.0);
         let mut mudou = false;
         Frame::NONE
-            .fill(AFUNDADO)
-            .stroke(Stroke::new(1.0, LINHA_CAMPO))
+            .fill(tema().afundado)
+            .stroke(Stroke::new(1.0, tema().linha_campo))
             .corner_radius(10)
             .inner_margin(Margin::symmetric(10, 6))
             .show(ui, |ui| {
@@ -347,7 +347,10 @@ impl Folha {
                     .show(ui, |ui| {
                         for (n, m) in self.emps.iter().zip(self.marcadas.iter_mut()) {
                             mudou |= ui
-                                .checkbox(m, RichText::new(n).font(fonte("corpo")).color(TINTA))
+                                .checkbox(
+                                    m,
+                                    RichText::new(n).font(fonte("corpo")).color(tema().tinta),
+                                )
                                 .changed();
                         }
                     });
@@ -415,7 +418,8 @@ impl Folha {
                 let nomes = nomes_receitas(&self.receitas);
                 let mut editar = None;
                 for (n, m) in nomes.iter().zip(self.rels.iter_mut()) {
-                    let r = ui.checkbox(m, RichText::new(n).font(fonte("corpo")).color(TINTA));
+                    let r =
+                        ui.checkbox(m, RichText::new(n).font(fonte("corpo")).color(tema().tinta));
                     if r.double_clicked() {
                         editar = Some(n.clone());
                     }
@@ -428,7 +432,7 @@ impl Folha {
                     &mut self.simular,
                     RichText::new("Simular (não envia teclas)")
                         .font(fonte("corpo"))
-                        .color(TINTA),
+                        .color(tema().tinta),
                 );
             },
         );
@@ -511,7 +515,7 @@ impl Folha {
                     ui.label(
                         RichText::new("Cole os nomes, um por linha:")
                             .font(fonte("corpo"))
-                            .color(TINTA),
+                            .color(tema().tinta),
                     );
                     ui.add_space(6.0);
                     ui.add(
