@@ -1,20 +1,17 @@
 //! "Conciliar lançamentos" (aba "Uma conta"), em duas telas: na 1ª, debaixo dos arquivos, o período, os critérios e
-//! "Confirmar"; a 2ª, em tela cheia, é a da Conciliação Bancária do Domínio. Período,
-//! critérios, os lançamentos do extrato e os contábeis (do razão da conta escolhida) lado a lado com os totais,
-//! "Conciliação automática", "Conciliação manual" (marcar um ou mais de cada lado, com a mesma soma), os
-//! conciliados com "Desconciliar" e "Gerar lançamentos" (o que sobrou do extrato entra no TXT de importação).
+//! "Confirmar"; a 2ª, em tela cheia, é a da Conciliação Bancária do Domínio, desenhada em `lado_a_lado`: os totais,
+//! os critérios e uma tabela só, com o extrato ao lado do razão. Aqui ficam a 1ª tela e as ações: "Conciliação
+//! automática", conciliar os marcados (um ou mais de cada lado, com a mesma soma), "Desconciliar", "Desfazer" e
+//! "Gerar lançamentos" (o que sobrou do extrato entra no TXT de importação).
 //! A regra está em `conciliacao::pares`; cada mudança fica gravada no `conciliacao_pares.json`.
 
+use super::super::brl;
 use super::super::pares::{
     self, acrescentar_txt, chave_gravada, codigo_da_empresa, conferir, linha_txt, nome_txt,
     pasta_txt, tipo, Criterios, Gerar, Pareamento,
 };
-use super::super::{brl, Mov};
 use super::Conciliacao;
-use crate::comum::tela::{
-    aviso, cabecalho, campo, campo_rotulado, divisor, entrada, nota, rotulo, selo_tom, tabela,
-    LinhaTabela, Tom,
-};
+use crate::comum::tela::{campo, campo_rotulado, divisor, entrada, nota, rotulo, Tom};
 use crate::importacao_extrato as imp;
 use chrono::{Datelike, NaiveDate};
 use eframe::egui::{self, vec2, Align, Layout, RichText, ScrollArea, TextEdit, Ui};
@@ -25,24 +22,28 @@ use visual::{fonte, tema, Botao, Estilo};
 /// O que a vista "Conciliar lançamentos" guarda.
 #[derive(Default)]
 pub(super) struct Conciliar {
-    ini: String,
-    fim: String,
-    crit: Criterios,
-    p: Option<Pareamento>,
+    pub(super) ini: String,
+    pub(super) fim: String,
+    pub(super) crit: Criterios,
+    pub(super) p: Option<Pareamento>,
     /// chave do período no `conciliacao_pares.json`
     chave: String,
-    sel_ext: BTreeSet<usize>,
-    sel_raz: BTreeSet<usize>,
-    par: Option<usize>,
+    pub(super) sel_ext: BTreeSet<usize>,
+    pub(super) sel_raz: BTreeSet<usize>,
+    pub(super) par: Option<usize>,
     /// a janela "Gerar lançamentos" aberta
-    gerar: Option<JanelaGerar>,
+    pub(super) gerar: Option<JanelaGerar>,
     /// última mensagem (o que a automática fez, o erro da manual)
-    msg: Option<(String, Tom)>,
+    pub(super) msg: Option<(String, Tom)>,
     /// na tela 2 (depois do "Confirmar")
-    conciliando: bool,
+    pub(super) conciliando: bool,
+    /// o que a tabela lado a lado mostra
+    pub(super) ver: super::lado_a_lado::Ver,
+    /// a última mudança foi um par manual: dá para desfazer
+    pub(super) pode_desfazer: bool,
 }
 
-struct JanelaGerar {
+pub(super) struct JanelaGerar {
     linhas: Vec<Gerar>,
     conta_banco: String,
     empresa: String,
@@ -73,57 +74,12 @@ fn fim_do_mes(d: NaiveDate) -> NaiveDate {
         .unwrap_or(d)
 }
 
-fn linha_ext(m: &Mov) -> [String; 5] {
-    [
-        fmt(m.data),
-        m.historico.clone(),
-        m.doc.clone(),
-        brl(m.valor.abs()),
-        tipo(m.valor).into(),
-    ]
-}
-
-fn linha_raz(m: &Mov) -> [String; 5] {
-    [
-        m.doc.clone(),
-        fmt(m.data),
-        m.historico.clone(),
-        brl(m.valor.abs()),
-        tipo(m.valor).into(),
-    ]
-}
-
-/// Vários lançamentos numa célula: "3 lançamentos: A + B + C".
-fn juntar(movs: &[&Mov]) -> (String, String, String, f64) {
-    let v: f64 = movs.iter().map(|m| m.valor).sum();
-    let data = movs.first().map(|m| fmt(m.data)).unwrap_or_default();
-    let doc = movs
-        .iter()
-        .map(|m| m.doc.as_str())
-        .filter(|d| !d.is_empty())
-        .collect::<Vec<_>>()
-        .join(", ");
-    let hist = if movs.len() == 1 {
-        movs[0].historico.clone()
-    } else {
-        format!(
-            "{} lançamentos: {}",
-            movs.len(),
-            movs.iter()
-                .map(|m| m.historico.as_str())
-                .collect::<Vec<_>>()
-                .join(" + ")
-        )
-    };
-    (data, hist, doc, v)
-}
-
 impl Conciliacao {
     fn arquivo_pares(&self) -> std::path::PathBuf {
         self.base.join(pares::ARQUIVO)
     }
 
-    fn nome_conta(&self) -> String {
+    pub(super) fn nome_conta(&self) -> String {
         self.razao
             .as_ref()
             .and_then(|r| {
@@ -184,6 +140,7 @@ impl Conciliacao {
         self.conc.sel_ext.clear();
         self.conc.sel_raz.clear();
         self.conc.par = None;
+        self.conc.pode_desfazer = false;
     }
 
     fn gravar_pares(&mut self) {
@@ -193,8 +150,9 @@ impl Conciliacao {
         }
     }
 
-    fn automatica(&mut self) {
+    pub(super) fn automatica(&mut self) {
         let crit = self.conc.crit;
+        self.conc.pode_desfazer = false;
         let Some(p) = &mut self.conc.p else { return };
         if !crit.algum() {
             self.conc.msg = Some(("Marque pelo menos um critério.".into(), Tom::Atencao));
@@ -213,13 +171,14 @@ impl Conciliacao {
         self.gravar_pares();
     }
 
-    fn manual(&mut self) {
+    pub(super) fn manual(&mut self) {
         let Some(p) = &mut self.conc.p else { return };
         let e: Vec<usize> = self.conc.sel_ext.iter().copied().collect();
         let r: Vec<usize> = self.conc.sel_raz.iter().copied().collect();
         match p.manual(&e, &r) {
             Ok(()) => {
                 self.conc.msg = Some(("Conciliado.".into(), Tom::Ok));
+                self.conc.pode_desfazer = true;
                 self.conc.sel_ext.clear();
                 self.conc.sel_raz.clear();
                 self.gravar_pares();
@@ -228,11 +187,24 @@ impl Conciliacao {
         }
     }
 
+    /// Desfaz o último par manual, com os lançamentos dele marcados de novo.
+    pub(super) fn desfazer_manual(&mut self) {
+        self.conc.pode_desfazer = false;
+        let Some(par) = self.conc.p.as_mut().and_then(|p| p.pares.pop()) else {
+            return;
+        };
+        self.conc.sel_ext = par.ext.into_iter().collect();
+        self.conc.sel_raz = par.raz.into_iter().collect();
+        self.conc.msg = None;
+        self.gravar_pares();
+    }
+
     /// "Desconciliar" o par marcado (ou tirar da lista um lançamento gerado no TXT).
-    fn desconciliar(&mut self) {
+    pub(super) fn desconciliar(&mut self) {
         let Some(k) = self.conc.par.take() else {
             return;
         };
+        self.conc.pode_desfazer = false;
         let Some(p) = &mut self.conc.p else { return };
         if k < p.pares.len() {
             p.desconciliar(k);
@@ -250,7 +222,7 @@ impl Conciliacao {
 
     /// Abre a janela "Gerar lançamentos" com o que sobrou do extrato: a conta sugerida pelas regras da
     /// Importação de Extrato (se a empresa tiver), senão em branco para digitar.
-    fn abrir_gerar(&mut self) {
+    pub(super) fn abrir_gerar(&mut self) {
         let Some(p) = &self.conc.p else { return };
         let livres = p.livres_ext();
         if livres.is_empty() {
@@ -460,294 +432,7 @@ impl Conciliacao {
         self.conc.conciliando && self.conc.p.is_some()
     }
 
-    /// Tela 2: a conciliação em tela cheia, como a do Domínio. "Voltar" volta para os arquivos.
-    pub(super) fn ui_conciliando(&mut self, ui: &mut Ui) {
-        let mut sub = self.nome_conta();
-        if !self.empresa.is_empty() {
-            sub = format!("{} · {sub}", self.empresa);
-        }
-        sub += &format!(" · {} a {}", self.conc.ini.trim(), self.conc.fim.trim());
-        let mut voltar = false;
-        cabecalho(ui, "Conciliação Bancária", &sub, |ui| {
-            voltar = ui
-                .add(Botao::new("Voltar aos arquivos").estilo(Estilo::Contorno))
-                .clicked();
-        });
-        if voltar {
-            self.conc.conciliando = false;
-            self.conc.gerar = None;
-            return;
-        }
-        ui.add_space(12.0);
-        ui.horizontal_wrapped(|ui| {
-            rotulo(ui, "Critérios:");
-            criterios(ui, &mut self.conc.crit);
-        });
-        ui.add_space(8.0);
-        // os painéis e os conciliados dividem a altura (com um mínimo; abaixo dele, rola)
-        let livre = ui.available_height();
-        let tabelas = (livre - 330.0).max(260.0);
-        let (alto_p, alto_c) = ((tabelas * 0.58).max(150.0), (tabelas * 0.42).max(110.0));
-        ScrollArea::vertical()
-            .id_salt("conciliação em tela cheia")
-            .auto_shrink([false, false])
-            .show(ui, |ui| self.paineis(ui, alto_p, alto_c));
-        self.janela_gerar(ui.ctx());
-    }
-
-    fn paineis(&mut self, ui: &mut Ui, alto: f32, alto_c: f32) {
-        let Some(p) = &self.conc.p else { return };
-        let (le, lr) = (p.livres_ext(), p.livres_raz());
-        let (te, tr) = (p.soma_ext(&le), p.soma_raz(&lr));
-        let se: Vec<usize> = self.conc.sel_ext.iter().copied().collect();
-        let sr: Vec<usize> = self.conc.sel_raz.iter().copied().collect();
-        let (sse, ssr) = (p.soma_ext(&se), p.soma_raz(&sr));
-        let ext_l: Vec<[String; 5]> = le.iter().map(|&i| linha_ext(&p.ext[i])).collect();
-        let raz_l: Vec<[String; 5]> = lr.iter().map(|&j| linha_raz(&p.raz[j])).collect();
-        let marc = |sel: &BTreeSet<usize>, i: usize| sel.contains(&i);
-        let metade = (ui.available_width() - 12.0) / 2.0;
-        let mut clicou_e = None;
-        let mut clicou_r = None;
-        ui.horizontal_top(|ui| {
-            ui.allocate_ui(vec2(metade, alto + 70.0), |ui| {
-                ui.vertical(|ui| {
-                    rotulo(ui, "Lançamentos do extrato bancário");
-                    let linhas: Vec<LinhaTabela> = le
-                        .iter()
-                        .zip(&ext_l)
-                        .map(|(&i, v)| {
-                            let s = marc(&self.conc.sel_ext, i);
-                            (
-                                if s { tema().info_tinta } else { tema().tinta },
-                                s,
-                                v.as_slice(),
-                            )
-                        })
-                        .collect();
-                    clicou_e = tabela(
-                        ui,
-                        "extrato sem par",
-                        &[
-                            ("Data", 86.0, false),
-                            ("Histórico", (metade - 350.0).max(140.0), false),
-                            ("Documento", 80.0, false),
-                            ("Valor", 90.0, true),
-                            ("Tipo", 32.0, false),
-                        ],
-                        &linhas,
-                        None,
-                        alto,
-                    );
-                    totais(ui, le.len(), te, se.len(), sse);
-                });
-            });
-            ui.allocate_ui(vec2(metade, alto + 70.0), |ui| {
-                ui.vertical(|ui| {
-                    rotulo(ui, "Lançamentos contábeis");
-                    let linhas: Vec<LinhaTabela> = lr
-                        .iter()
-                        .zip(&raz_l)
-                        .map(|(&j, v)| {
-                            let s = marc(&self.conc.sel_raz, j);
-                            (
-                                if s { tema().info_tinta } else { tema().tinta },
-                                s,
-                                v.as_slice(),
-                            )
-                        })
-                        .collect();
-                    clicou_r = tabela(
-                        ui,
-                        "contábeis sem par",
-                        &[
-                            ("Lote", 60.0, false),
-                            ("Data", 86.0, false),
-                            ("Histórico", (metade - 330.0).max(140.0), false),
-                            ("Valor", 90.0, true),
-                            ("Tipo", 32.0, false),
-                        ],
-                        &linhas,
-                        None,
-                        alto,
-                    );
-                    totais(ui, lr.len(), tr, sr.len(), ssr);
-                });
-            });
-        });
-        if let Some((k, _)) = clicou_e {
-            let i = le[k];
-            if !self.conc.sel_ext.remove(&i) {
-                self.conc.sel_ext.insert(i);
-            }
-        }
-        if let Some((k, _)) = clicou_r {
-            let j = lr[k];
-            if !self.conc.sel_raz.remove(&j) {
-                self.conc.sel_raz.insert(j);
-            }
-        }
-        // botões e a mensagem
-        let (mut auto, mut manual, mut limpar, mut gerar) = (false, false, false, false);
-        let tem_sel = !self.conc.sel_ext.is_empty() || !self.conc.sel_raz.is_empty();
-        if let Some((t, tom)) = &self.conc.msg {
-            aviso(ui, t, *tom);
-        } else {
-            nota(
-                ui,
-                "Clique nas linhas para marcar (um ou mais de cada lado, com a mesma soma) e use Conciliação manual.",
-            );
-        }
-        ui.add_space(4.0);
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 8.0;
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.spacing_mut().item_spacing.x = 8.0;
-                auto = ui
-                    .add(Botao::new("Conciliação automática").estilo(Estilo::Primario))
-                    .clicked();
-                manual = ui
-                    .add(
-                        Botao::new("Conciliação manual")
-                            .ativo(!self.conc.sel_ext.is_empty() && !self.conc.sel_raz.is_empty()),
-                    )
-                    .clicked();
-                limpar = ui
-                    .add(Botao::new("Limpar marcação").ativo(tem_sel))
-                    .clicked();
-            });
-        });
-        if auto {
-            self.automatica();
-        }
-        if manual {
-            self.manual();
-        }
-        if limpar {
-            self.conc.sel_ext.clear();
-            self.conc.sel_raz.clear();
-        }
-        ui.add_space(12.0);
-        // conciliados
-        let Some(p) = &self.conc.p else { return };
-        let mut linhas_c: Vec<[String; 9]> = Vec::new();
-        for par in &p.pares {
-            let e: Vec<&Mov> = par.ext.iter().map(|&i| &p.ext[i]).collect();
-            let r: Vec<&Mov> = par.raz.iter().map(|&j| &p.raz[j]).collect();
-            let (de, he, doc, ve) = juntar(&e);
-            let (dr, hr, _, vr) = juntar(&r);
-            linhas_c.push([
-                de,
-                he,
-                doc,
-                brl(ve.abs()),
-                tipo(ve).into(),
-                dr,
-                hr,
-                brl(vr.abs()),
-                if par.auto { "automática" } else { "manual" }.into(),
-            ]);
-        }
-        for &i in &p.gerados {
-            let m = &p.ext[i];
-            let [d, h, doc, v, t] = linha_ext(m);
-            linhas_c.push([
-                d,
-                h,
-                doc,
-                v,
-                t,
-                String::new(),
-                "gerado no TXT de importação".into(),
-                String::new(),
-                "gerado".into(),
-            ]);
-        }
-        let n_pares = p.pares.len();
-        ui.horizontal(|ui| {
-            rotulo(ui, "Lançamentos conciliados");
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.spacing_mut().item_spacing.x = 6.0;
-                if !p.gerados.is_empty() {
-                    selo_tom(
-                        ui,
-                        &format!("{} gerado(s) no TXT", p.gerados.len()),
-                        Tom::Info,
-                    );
-                }
-                selo_tom(ui, &format!("{n_pares} par(es)"), Tom::Ok);
-            });
-        });
-        let linhas: Vec<LinhaTabela> = linhas_c
-            .iter()
-            .enumerate()
-            .map(|(k, v)| {
-                (
-                    if k < n_pares {
-                        tema().tinta
-                    } else {
-                        tema().info_tinta
-                    },
-                    false,
-                    v.as_slice(),
-                )
-            })
-            .collect();
-        let w = ((ui.available_width() - 660.0) / 2.0).max(140.0);
-        if let Some((k, _)) = tabela(
-            ui,
-            "lançamentos conciliados",
-            &[
-                ("Data", 86.0, false),
-                ("Histórico do extrato", w, false),
-                ("Documento", 80.0, false),
-                ("Valor", 90.0, true),
-                ("Tipo", 32.0, false),
-                ("Data", 86.0, false),
-                ("Histórico contábil", w, false),
-                ("Valor", 90.0, true),
-                ("Como", 80.0, false),
-            ],
-            &linhas,
-            self.conc.par,
-            alto_c,
-        ) {
-            self.conc.par = Some(k);
-        }
-        ui.add_space(6.0);
-        let sobra = p.livres_ext().len();
-        let (mut descon, mut abrir) = (false, false);
-        nota(
-            ui,
-            "Os pares ficam gravados: ao abrir o mesmo período de novo, a conciliação volta como estava.",
-        );
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 8.0;
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.spacing_mut().item_spacing.x = 8.0;
-                abrir = ui
-                    .add(
-                        Botao::new(&format!("Gerar lançamentos ({sobra})"))
-                            .estilo(Estilo::Primario)
-                            .ativo(sobra > 0),
-                    )
-                    .clicked();
-                descon = ui
-                    .add(Botao::new("Desconciliar").ativo(self.conc.par.is_some()))
-                    .clicked();
-            });
-        });
-        if descon {
-            self.desconciliar();
-        }
-        if abrir {
-            gerar = true;
-        }
-        if gerar {
-            self.abrir_gerar();
-        }
-    }
-
-    fn janela_gerar(&mut self, ctx: &egui::Context) {
+    pub(super) fn janela_gerar(&mut self, ctx: &egui::Context) {
         if self.conc.gerar.is_none() {
             return;
         }
@@ -847,7 +532,7 @@ impl Conciliacao {
 }
 
 /// Os cinco critérios do Domínio, marcáveis.
-fn criterios(ui: &mut Ui, c: &mut Criterios) {
+pub(super) fn criterios(ui: &mut Ui, c: &mut Criterios) {
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing.x = 18.0;
         for (v, t) in [
@@ -862,17 +547,5 @@ fn criterios(ui: &mut Ui, c: &mut Criterios) {
         ] {
             ui.checkbox(v, RichText::new(t).font(fonte("corpo")));
         }
-    });
-}
-
-fn totais(ui: &mut Ui, n: usize, total: f64, n_sel: usize, sel: f64) {
-    // sem o "-0,00" da soma em ponto flutuante
-    let brl = |v: f64| brl(if v.abs() < 0.005 { 0.0 } else { v });
-    ui.horizontal(|ui| {
-        let mut t = format!("{n} sem par · total {}", brl(total));
-        if n_sel > 0 {
-            t += &format!(" · marcados {n_sel}: {}", brl(sel));
-        }
-        ui.label(RichText::new(t).font(fonte("corpo_m")).color(tema().tinta));
     });
 }

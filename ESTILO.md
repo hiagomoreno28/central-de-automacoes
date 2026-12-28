@@ -44,6 +44,9 @@ As telas das automações em Rust (`nativo/crates/automacoes/src/*/tela.rs`) pas
 
 - **Ordem da tela**, de cima para baixo: `cabecalho` (título em `titulo`, subtítulo em legenda com a empresa e o que a identifica, ações à direita com um principal só) → cartão de **entrada** (`entrada`: campos com o rótulo em cima, `campo_rotulado`, separados por `divisor`) → **abas em cápsula** (`abas`, os chips dos filtros do Mês) com o resumo à direita → o conteúdo (tabela, registro, histórico) em cartões.
 - **Botões** em caixa de frase: "Conferir", "Revisar", "Comparar" (antes "CONFERIR"...). O principal fica no cabeçalho, não perdido numa fileira de botões.
+- **Ações que não cabem ao lado do título** (v5.30): o `cabecalho` as desce para a linha de baixo sozinho; a tela não precisa tratar.
+- **Totais que filtram** (Fechar o mês em lote, v5.30): cartões com o número e a situação; o clicado fica em `painel` com a borda `apagado`, e o zero fica apagado.
+- **Dois lados numa tabela só** (Conciliar lançamentos, v5.30): abre só com as diferenças; o par fica apagado na mesma linha, e o que sobrou, em `tinta`, só no lado dele.
 - **Campos e combos com 36 px** (`campo`, `combo`), a altura do `Botao`, para alinharem na mesma linha.
 - **Arquivos de entrada**: `linha_arquivo` (rótulo, selo "encontrado"/"1 PDF" em verde ou o que falta no tom certo, o nome e os botões à direita).
 - **Selos e cores de situação**: `Tom` (`Ok`, `Atencao`, `Erro`, `Info`, `Neutro`) dá o par fundo claro / tinta escura do Mês (`selo_tom`); o texto das linhas de tabela usa `COR_OK`, `COR_ATENCAO`, `COR_ERRO`, `COR_INFO` (as tintas do verde, âmbar, vermelho e azul). Nada de `Color32::from_rgb` solto numa tela.

@@ -24,6 +24,7 @@ use visual::{fonte, tema, Botao, Estilo};
 
 mod conciliar;
 mod em_lote;
+mod lado_a_lado;
 
 /// "Todas as contas" (a conciliação em lote) ou "Uma conta" (a tela da versão Python).
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -491,8 +492,15 @@ impl Conciliacao {
                 });
             });
             divisor(ui);
-            ui.horizontal_top(|ui| {
-                ui.spacing_mut().item_spacing.x = 24.0;
+            // a conta divide a linha com o banco e a competência; na janela pequena eles descem
+            let larga = ui.available_width() > 960.0;
+            let direcao = if larga {
+                Layout::left_to_right(Align::Min)
+            } else {
+                Layout::top_down(Align::Min)
+            };
+            ui.with_layout(direcao, |ui| {
+                ui.spacing_mut().item_spacing = egui::vec2(24.0, 12.0);
                 campo_rotulado(ui, "Conta do razão", |ui| {
                     let antes = self.conta;
                     let atual = self
