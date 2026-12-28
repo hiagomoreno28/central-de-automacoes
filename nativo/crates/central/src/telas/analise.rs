@@ -26,6 +26,12 @@ pub(crate) struct Meses {
     meses: Vec<(String, Vec<Tarefa>)>,
 }
 
+impl Meses {
+    pub(super) fn meses(&self) -> &[(String, Vec<Tarefa>)] {
+        &self.meses
+    }
+}
+
 /// Qual das três telas.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum Qual {
@@ -34,7 +40,7 @@ pub(crate) enum Qual {
     Comparar,
 }
 
-enum Ir {
+pub(super) enum Ir {
     Tela(Qual),
     Tarefa(String, String, String),
     Empresa(String),
@@ -97,7 +103,7 @@ impl Central {
                 ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
                 match qual {
                     Qual::Prazos => prazos(ui, &m, agora, &mut ir),
-                    Qual::Gargalos => gargalos(ui, &m, agora, &mut ir),
+                    Qual::Gargalos => super::gargalos::gargalos(ui, &m, agora, &mut ir),
                     Qual::Comparar => comparar(ui, &m, agora, &mut ir),
                 }
                 ui.add_space(12.0);
@@ -336,24 +342,33 @@ fn tempo_medio<'a>(
 
 // ---------------------------------------------------------------- Prazos
 
-fn prazos(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
-    let hoje = agora.date();
-    let Some((comp, tarefas)) = m.meses.last() else {
-        return;
+fn com_artigo(d: Depto) -> String {
+    let artigo = match d {
+        Depto::Folha => "a",
+        Depto::Impostos => "os",
+        Depto::Balancete | Depto::Fiscal => "o",
     };
-    let (ritmo, prev) = fechamento::previsao(tarefas, comp, hoje);
-    let (feitas, total) = fechamento::contagem(tarefas, None);
+    format!("{artigo} {}", d.nome())
+}
+
+/// A previsão do mês em uma frase: o departamento que passa do prazo, o que passa da meta ou tudo certo.
+pub(super) fn titulo_previsao(
+    prev: &[Previsao],
+    comp: &str,
+    feitas: usize,
+    total: usize,
+) -> String {
     let atrasa = prev.iter().find(|p| matches!(p.rumo, Rumo::Atrasa(_)));
     let depois = prev.iter().find(|p| p.rumo == Rumo::DepoisDaMeta);
     let sem_ritmo = prev.iter().any(|p| p.rumo == Rumo::SemRitmo);
-    let titulo = match (atrasa, depois) {
+    match (atrasa, depois) {
         (Some(p), _) => {
             let Rumo::Atrasa(n) = p.rumo else {
                 unreachable!()
             };
             format!(
-                "No ritmo atual, o {} fecha em {}, {} depois do prazo",
-                p.depto.nome(),
+                "No ritmo atual, {} fecha em {}, {} depois do prazo",
+                com_artigo(p.depto),
                 p.data.map(ddmm).unwrap_or_default(),
                 if n == 1 {
                     "um dia útil".to_string()
@@ -367,13 +382,23 @@ fn prazos(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
             nome_mes(comp).to_lowercase()
         ),
         (None, Some(p)) => format!(
-            "No ritmo atual, tudo fecha no limite; o {} passa da meta e fecha em {}",
-            p.depto.nome(),
+            "No ritmo atual, tudo fecha no limite; {} passa da meta e fecha em {}",
+            com_artigo(p.depto),
             p.data.map(ddmm).unwrap_or_default()
         ),
         (None, None) if feitas == total => "Tudo feito nesta competência".to_string(),
         (None, None) => "No ritmo atual, tudo fecha dentro da meta".to_string(),
+    }
+}
+
+fn prazos(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
+    let hoje = agora.date();
+    let Some((comp, tarefas)) = m.meses.last() else {
+        return;
     };
+    let (ritmo, prev) = fechamento::previsao(tarefas, comp, hoje);
+    let (feitas, total) = fechamento::contagem(tarefas, None);
+    let titulo = titulo_previsao(&prev, comp, feitas, total);
     let fim = prev.iter().filter_map(|p| p.data).max();
     let risco = prev
         .iter()
@@ -869,67 +894,27 @@ fn lista_tarefas(
 
 // ---------------------------------------------------------------- Gargalos
 
-fn gargalos(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
+/// O que sustenta o mapa de Gargalos: quanto do tempo é espera, quem você espera agora e o que se repete.
+pub(super) fn detalhes_gargalos(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
     let todas: Vec<&Tarefa> = m.meses.iter().flat_map(|(_, t)| t.iter()).collect();
-    let com_eventos = todas.iter().filter(|t| !t.eventos.is_empty()).count();
-    let geral = tempo_medio(todas.iter().copied(), agora);
     let (comp, atuais) = m.meses.last().expect("seis meses");
-    let primeira = m
-        .meses
-        .first()
-        .map(|(c, _)| nome_mes(c).to_lowercase())
-        .unwrap_or_default();
-    let legenda = format!(
-        "{primeira} a {} · {com_eventos} tarefas com marcações",
-        nome_mes(comp).to_lowercase()
-    );
-    let (titulo, numeros) = match geral {
-        Some(g) if g.iter().sum::<f64>() > 0.0 => {
-            let soma: f64 = g.iter().sum();
-            let pct = (g[1] / soma * 100.0).round();
-            let por_depto: Vec<(Depto, [f64; 3])> = Depto::TODOS
-                .into_iter()
-                .filter_map(|d| {
-                    tempo_medio(todas.iter().copied().filter(|t| t.depto == d), agora)
-                        .map(|v| (d, v))
-                })
-                .collect();
-            let pior = por_depto
-                .iter()
-                .max_by(|a, b| a.1[1].total_cmp(&b.1[1]))
-                .map(|(d, v)| (d.nome(), v[1]));
-            let titulo = match pior {
-                Some((nome, dias)) if dias > 0.0 => format!(
-                    "Espera consome {pct:.0}% do tempo marcado das tarefas; o maior trecho é no {nome}, {} dias em média",
-                    um_decimal(dias)
-                ),
-                _ => format!("Espera consome {pct:.0}% do tempo marcado das tarefas"),
-            };
-            (
-                titulo,
-                vec![
-                    (
-                        um_decimal(g[1]),
-                        "dias esperando, em média".to_string(),
-                        tema().acento,
-                    ),
-                    (
-                        um_decimal(g[2]),
-                        "dias com erro, em média".to_string(),
-                        tema().tinta,
-                    ),
-                ],
-            )
-        }
-        _ => (
-            "Ainda sem histórico: os gargalos aparecem conforme as tarefas forem marcadas no Mês"
-                .to_string(),
-            Vec::new(),
-        ),
-    };
-    heroi(ui, Qual::Gargalos, &legenda, &titulo, &numeros, ir);
-    ui.add_space(18.0);
     let w = ui.available_width();
+    if let Some(g) = tempo_medio(todas.iter().copied(), agora) {
+        let soma: f64 = g.iter().sum();
+        if soma > 0.0 {
+            ui.label(
+                egui::RichText::new(format!(
+                    "Esperar consome {:.0}% do tempo marcado das tarefas: {} dias por tarefa, em média, e mais {} dias com erro.",
+                    g[1] / soma * 100.0,
+                    um_decimal(g[1]),
+                    um_decimal(g[2])
+                ))
+                .font(fonte("corpo"))
+                .color(tema().tinta),
+            );
+            ui.add_space(14.0);
+        }
+    }
 
     // quem você espera agora
     let mut esperando: Vec<&Tarefa> = atuais
