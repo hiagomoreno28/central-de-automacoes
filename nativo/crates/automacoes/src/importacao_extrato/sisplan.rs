@@ -379,8 +379,9 @@ fn valor_csv(t: &str) -> Option<f64> {
     t.parse::<f64>().ok().filter(|v| v.is_finite()).map(arred)
 }
 
-/// Lê o relatório exportado em CSV. `None` = é um CSV, mas não o do Sisplan.
-pub fn ler_csv(arquivo: &str, texto: &str) -> Option<Result<Importado, Erro>> {
+/// Lê o relatório exportado em CSV, com a data da DtCont (a do PDF) ou da DtLanc. `None` = é um CSV, mas não o do
+/// Sisplan.
+pub fn ler_csv(arquivo: &str, texto: &str, dt_lanc: bool) -> Option<Result<Importado, Erro>> {
     let regs = crate::rj::registros_csv_com(texto, ';');
     let titulos: Vec<String> = regs.first()?.iter().map(|t| norm(t)).collect();
     let mut col = [0; 11];
@@ -391,7 +392,7 @@ pub fn ler_csv(arquivo: &str, texto: &str) -> Option<Result<Importado, Erro>> {
         "DESC_CONTA",
         "VALOR",
         "SALDO",
-        "DTCONT",
+        if dt_lanc { "DTLANC" } else { "DTCONT" },
         "DESGRUPO",
         "OPERACAO",
         "SALDOINI",
@@ -483,13 +484,13 @@ type Lidos = HashMap<(String, Option<SystemTime>), Option<Result<Importado, Erro
 static LIDOS: Mutex<Option<Lidos>> = Mutex::new(None);
 
 /// Lê o PDF ou o CSV. `None` = não é o relatório do Sisplan (o extrato do banco, uma fatura...).
-pub fn ler_arquivo(arquivo: &str) -> Option<Result<Importado, Erro>> {
+pub fn ler_arquivo(arquivo: &str, dt_lanc: bool) -> Option<Result<Importado, Erro>> {
     if super::extensao(arquivo) == "csv" {
         return match std::fs::read(arquivo) {
             Err(e) => Some(erro(format!("{arquivo}: {e}"))),
             Ok(b) => {
                 let texto = crate::rj::decodificar(&b).unwrap_or_else(|| super::decodificar(&b));
-                ler_csv(arquivo, &texto)
+                ler_csv(arquivo, &texto, dt_lanc)
             }
         };
     }
@@ -535,7 +536,7 @@ pub(super) fn do_mes(i: &Importado, comp: &str) -> bool {
 
 /// O relatório é da conta do banco escolhido (o `sistema` do `bancos.json` = a linha "Conta:" do relatório).
 pub fn importar(arquivo: &str, banco: Option<&Banco>) -> Result<Importado, Erro> {
-    let i = ler_arquivo(arquivo).unwrap_or_else(|| {
+    let i = ler_arquivo(arquivo, banco.is_some_and(|b| b.dt_lanc)).unwrap_or_else(|| {
         erro("NÃO IMPORTADO: o arquivo não é o Relatório de Extrato do Conta Corrente do Sisplan.")
     })?;
     if let Some(b) = banco {

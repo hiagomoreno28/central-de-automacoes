@@ -113,6 +113,7 @@ fn banco(compensacao: bool) -> Banco {
         sistema: "[3-GAR] BANCO ITAU".into(),
         nome_txt: "ITAU".into(),
         compensacao,
+        dt_lanc: false,
         filial: String::new(),
         stone: false,
         sem_extrato: false,
@@ -2042,7 +2043,9 @@ fn sisplan_csv_da_o_mesmo_que_o_pdf() {
     let pdf = sisplan::ler_pedacos("a.pdf", &[sisplan_do_itau("-1.300,00")])
         .unwrap()
         .unwrap();
-    let csv = sisplan::ler_csv("a.csv", &csv_sisplan()).unwrap().unwrap();
+    let csv = sisplan::ler_csv("a.csv", &csv_sisplan(), false)
+        .unwrap()
+        .unwrap();
     assert_eq!(csv.banco, pdf.banco);
     assert_eq!(
         (
@@ -2067,6 +2070,33 @@ fn sisplan_csv_da_o_mesmo_que_o_pdf() {
 }
 
 #[test]
+fn sisplan_csv_com_a_data_da_coluna_do_banco() {
+    // baixado (DtCont) seis dias depois do dia em que o banco pagou (DtLanc)
+    let t = csv_sisplan()
+        .replace(";DtCont;", ";DtLanc;DtCont;")
+        .replace(";03/07/2026;", ";03/07/2026;09/07/2026;")
+        .replace(";01/07/2026;", ";01/07/2026;01/07/2026;")
+        .replace(";02/07/2026;", ";02/07/2026;02/07/2026;");
+    let arq = std::env::temp_dir().join(format!("sisplan_dt_lanc_{}.csv", std::process::id()));
+    std::fs::write(&arq, t).unwrap();
+    let ultima = |dt_lanc: bool| {
+        let b = Banco {
+            sistema: String::new(),
+            dt_lanc,
+            ..banco(false)
+        };
+        let i = sisplan::importar(&arq.display().to_string(), Some(&b)).unwrap();
+        assert_eq!(i.saldo_final, -1300.0);
+        i.linhas[4].data.unwrap().format("%d/%m/%Y").to_string()
+    };
+    let datas = (ultima(false), ultima(true));
+    std::fs::remove_file(&arq).unwrap();
+    assert_eq!(datas, ("09/07/2026".into(), "03/07/2026".into()));
+    // sem a coluna pedida, não é o relatório
+    assert!(sisplan::ler_csv("a.csv", &csv_sisplan(), true).is_none());
+}
+
+#[test]
 fn sisplan_csv_corta_a_classe_como_o_pdf() {
     for (classe, linha) in [
         ("COMISSAO DE COBRANCA TERCERIZADA", "COMISSAO DE COBRANCA"),
@@ -2085,14 +2115,15 @@ fn sisplan_csv_corta_a_classe_como_o_pdf() {
         ),
     ] {
         let t = csv_sisplan().replace("VENDA NACIONAL", classe);
-        let i = sisplan::ler_csv("a.csv", &t).unwrap().unwrap();
+        let i = sisplan::ler_csv("a.csv", &t, false).unwrap().unwrap();
         assert_eq!(i.linhas[4].historico, linha);
     }
 }
 
 #[test]
 fn sisplan_csv_recusa_o_que_nao_confere() {
-    let com = |de: &str, para: &str| sisplan::ler_csv("a.csv", &csv_sisplan().replace(de, para));
+    let com =
+        |de: &str, para: &str| sisplan::ler_csv("a.csv", &csv_sisplan().replace(de, para), false);
     let e = com(";1400;", ";1400,01;").unwrap().unwrap_err();
     assert!(e.0.contains("na linha de 02/07/2026"), "{}", e.0);
     let e = com(
