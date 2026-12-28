@@ -4,7 +4,8 @@ Cada pasta `vX.Y/` tem um `NOTAS.md` com o que mudou naquela versão, os PRs que
 
 | Versão | Data | PRs | Resumo |
 |---|---|---|---|
-| [v5.22](v5.22/NOTAS.md) | 23/12/2026 | este | Design novo, etapa 2: bancos da Importação de Extrato numa lista na vertical, com busca e a situação de cada um |
+| [v5.23](v5.23/NOTAS.md) | 23/12/2026 | este | Design novo, etapa 3: duplo clique no dia abre a conciliação dele, com tirar do TXT, mudar a conta e observação |
+| [v5.22](v5.22/NOTAS.md) | 23/12/2026 | [4](https://github.com/hiagomoreno28/central-de-automacoes/pull/4) | Design novo, etapa 2: bancos da Importação de Extrato numa lista na vertical, com busca e a situação de cada um |
 | [v5.21](v5.21/NOTAS.md) | 23/12/2026 | este | Design novo, etapa 1: temas claro e escuro em grafite e jade, peças novas e Desfazer nas tarefas do Mês |
 | [v5.20](v5.20/NOTAS.md) | 23/12/2026 | este | Desconto de duplicatas com cadastro de contas à parte dos bancos; crédito de PIS/COFINS dividido em matéria-prima e revenda |
 | [v5.19](v5.19/NOTAS.md) | 23/12/2026 | este | Importação de Extrato pelo relatório do Sisplan em CSV; no PDF, completa o valor que a observação comprida cobriu |

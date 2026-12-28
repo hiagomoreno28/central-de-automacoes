@@ -28,6 +28,7 @@ const DESCONTO: &str = "desconto_duplicatas.json";
 pub const HISTORICO: &str = "importacao_extrato_historico.json";
 /// Chave do histórico com as decisões da tela ("não lançar"), fora das empresas (a Home só olha as empresas).
 pub const DECISOES: &str = "_decisoes";
+pub const OBSERVACOES: &str = "_observacoes";
 
 /// Situações de um lançamento (as mesmas da planilha).
 pub const OK: &str = "OK";
@@ -646,7 +647,7 @@ pub fn gravar_regra_ofx(
 // ---------------------------------------------------------------- Lançamentos BANCOS
 
 /// Uma linha do Lançamentos BANCOS.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct LinhaSistema {
     pub banco: String,
     pub e: String,
@@ -2441,17 +2442,56 @@ pub fn guardar_decisoes(
     banco: &str,
     ids: &HashSet<String>,
 ) {
+    let ids: BTreeSet<&String> = ids.iter().collect();
+    guardar_do_banco(hist, DECISOES, empresa, comp, banco, json!(ids));
+}
+
+/// Observações escritas na conciliação do dia: id do lançamento -> texto.
+pub fn observacoes(
+    hist: &Value,
+    empresa: &str,
+    comp: &str,
+    banco: &str,
+) -> BTreeMap<String, String> {
+    hist[OBSERVACOES][empresa][comp][banco]
+        .as_object()
+        .map(|o| {
+            o.iter()
+                .filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_string())))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+pub fn guardar_observacoes(
+    hist: &mut Value,
+    empresa: &str,
+    comp: &str,
+    banco: &str,
+    obs: &BTreeMap<String, String>,
+) {
+    guardar_do_banco(hist, OBSERVACOES, empresa, comp, banco, json!(obs));
+}
+
+/// `{grupo: {empresa: {"MM/AAAA": {banco: valor}}}}`
+fn guardar_do_banco(
+    hist: &mut Value,
+    grupo: &str,
+    empresa: &str,
+    comp: &str,
+    banco: &str,
+    valor: Value,
+) {
     if !hist.is_object() {
         *hist = json!({});
     }
-    let d = objeto(hist, DECISOES);
-    let e = d.entry(empresa.to_string()).or_insert_with(|| json!({}));
+    let e = objeto(hist, grupo)
+        .entry(empresa.to_string())
+        .or_insert_with(|| json!({}));
     if !e.is_object() {
         *e = json!({});
     }
-    let c = objeto(e, comp);
-    let ids: BTreeSet<&String> = ids.iter().collect();
-    c.insert(banco.to_string(), json!(ids));
+    objeto(e, comp).insert(banco.to_string(), valor);
 }
 
 /// Registra o TXT gerado: `{empresa: {"MM/AAAA": {banco: {...}}}}` (a Home acha o "feito" por aqui).
