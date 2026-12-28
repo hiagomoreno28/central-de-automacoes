@@ -644,6 +644,17 @@ pub fn duas_colunas<T>(
     dir: impl FnOnce(&mut Ui, &mut T),
 ) {
     let altura = ui.available_height();
+    // na janela pequena a direita desce para baixo da esquerda, e a página rola
+    if ui.available_width() < largura_esq + 340.0 {
+        esq(ui, estado);
+        ui.add_space(16.0);
+        ui.allocate_ui_with_layout(
+            vec2(ui.available_width(), altura.max(420.0)),
+            Layout::top_down(Align::Min),
+            |ui| dir(ui, estado),
+        );
+        return;
+    }
     ui.horizontal_top(|ui| {
         ui.spacing_mut().item_spacing.x = 16.0;
         ui.allocate_ui_with_layout(
