@@ -5,6 +5,7 @@ pub(crate) mod analise;
 pub(crate) mod busca;
 pub(crate) mod cadastro;
 mod config;
+pub(crate) mod copia;
 pub(crate) mod empresa;
 mod gargalos;
 mod grade;

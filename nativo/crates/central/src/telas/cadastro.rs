@@ -308,7 +308,7 @@ impl Ficha {
             );
             campo(ui, &mut self.campos[4], CAMPOS[4].2 * LARGURA_CARACTERE);
             if cfg!(windows) && ui.add(Botao::new("Procurar")).clicked() {
-                if let Some(p) = procurar_pasta(&self.campos[4]) {
+                if let Some(p) = procurar_pasta("Pasta da empresa", &self.campos[4]) {
                     self.campos[4] = p;
                 }
             }
@@ -660,8 +660,8 @@ fn regra_ui(ui: &mut Ui, linha: &mut Linha, geral: &str) {
 
 /// A janela de escolher pasta do Windows, começando na pasta atual.
 #[cfg(windows)]
-fn procurar_pasta(atual: &str) -> Option<String> {
-    let mut d = rfd::FileDialog::new().set_title("Pasta da empresa");
+pub(super) fn procurar_pasta(titulo: &str, atual: &str) -> Option<String> {
+    let mut d = rfd::FileDialog::new().set_title(titulo);
     if !atual.is_empty() && std::path::Path::new(atual).is_dir() {
         d = d.set_directory(atual);
     }
@@ -669,7 +669,7 @@ fn procurar_pasta(atual: &str) -> Option<String> {
 }
 
 #[cfg(not(windows))]
-fn procurar_pasta(_atual: &str) -> Option<String> {
+pub(super) fn procurar_pasta(_titulo: &str, _atual: &str) -> Option<String> {
     None
 }
 

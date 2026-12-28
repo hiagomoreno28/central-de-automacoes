@@ -610,7 +610,7 @@ impl Central {
             }
         }
         // telas da Central
-        let telas: [(&str, &str, &'static str, Destino); 10] = [
+        let telas: [(&str, &str, &'static str, Destino); 11] = [
             ("Mês", "fechamento do mês", "mes", Destino::Tela(Tela::Mes)),
             (
                 "Empresas",
@@ -646,7 +646,13 @@ impl Central {
             ),
             (
                 "Configurações",
-                "tema, cadastro e atalhos",
+                "tema, cadastro e cópia de segurança",
+                "config",
+                Destino::Config,
+            ),
+            (
+                "Cópia de segurança",
+                "em Configurações",
                 "config",
                 Destino::Config,
             ),

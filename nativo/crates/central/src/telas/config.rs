@@ -1,5 +1,5 @@
 //! Configurações: o tema, com uma amostra de cada um; o cadastro (conferir e recarregar); a pasta dos dados e o
-//! `central.json`; os atalhos de teclado e a versão. Tudo vale só para este computador.
+//! `central.json`; a cópia de segurança (`copia.rs`); os atalhos de teclado e a versão. Tudo vale só para este computador.
 
 use super::cabecalho;
 use crate::{Central, VERSAO};
@@ -60,31 +60,44 @@ impl Central {
                             ui,
                             "Conferir o cadastro",
                             "Mostra o que falta no cadastro de cada empresa.",
-                            "Conferir",
-                        ) {
+                            false,
+                            &["Conferir"],
+                        )
+                        .is_some()
+                        {
                             clique = Some(Clique::Conferir);
                         }
                         if linha_ui(
                             ui,
                             "Recarregar",
                             "Lê de novo o cadastro, se algum arquivo mudou fora da Central.",
-                            "Recarregar",
-                        ) {
+                            false,
+                            &["Recarregar"],
+                        )
+                        .is_some()
+                        {
                             clique = Some(Clique::Recarregar);
                         }
-                        if linha_ui(ui, "Pasta dos dados", &base, "Abrir a pasta") {
+                        if linha_ui(ui, "Pasta dos dados", &base, false, &["Abrir a pasta"])
+                            .is_some()
+                        {
                             clique = Some(Clique::Pasta);
                         }
                         if linha_ui(
                             ui,
                             "Arquivo central.json",
                             "Ajustes avançados. Depois de mudar, use Recarregar.",
-                            "Abrir o arquivo",
-                        ) {
+                            false,
+                            &["Abrir o arquivo"],
+                        )
+                        .is_some()
+                        {
                             clique = Some(Clique::Arquivo);
                         }
                     },
                 );
+                ui.add_space(16.0);
+                self.copia_ui(ui);
                 ui.add_space(16.0);
                 secao(ui, "Atalhos de teclado", "", |_| {}, atalhos_ui);
                 ui.add_space(12.0);
@@ -225,21 +238,40 @@ fn amostra(p: &Painter, r: Rect, t: &Tema) {
     }
 }
 
-/// Nome e explicação à esquerda, o botão à direita.
-fn linha_ui(ui: &mut Ui, nome: &str, texto: &str, botao: &str) -> bool {
-    let mut clicou = false;
+/// Nome e explicação à esquerda (em vermelho se `erro`), os botões à direita. Devolve o botão clicado.
+pub(super) fn linha_ui(
+    ui: &mut Ui,
+    nome: &str,
+    texto: &str,
+    erro: bool,
+    botoes: &[&str],
+) -> Option<usize> {
+    let mut clicou = None;
     ui.allocate_ui_with_layout(
         vec2(ui.available_width(), 50.0),
         Layout::right_to_left(Align::Center),
         |ui| {
-            clicou = ui.add(Botao::new(botao)).clicked();
+            ui.spacing_mut().item_spacing.x = 8.0;
+            for (i, b) in botoes.iter().enumerate().rev() {
+                if ui.add(Botao::new(b)).clicked() {
+                    clicou = Some(i);
+                }
+            }
             ui.add_space(10.0);
             ui.with_layout(Layout::top_down(Align::Min), |ui| {
                 ui.add_space(6.0);
                 ui.spacing_mut().item_spacing.y = 2.0;
                 for (t, f, cor) in [
                     (nome, "corpo_m", tema().tinta),
-                    (texto, "legenda", tema().apagado),
+                    (
+                        texto,
+                        "legenda",
+                        if erro {
+                            tema().vermelho_tinta
+                        } else {
+                            tema().apagado
+                        },
+                    ),
                 ] {
                     ui.add(egui::Label::new(RichText::new(t).font(fonte(f)).color(cor)).truncate());
                 }

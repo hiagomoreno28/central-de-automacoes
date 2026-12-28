@@ -11,6 +11,8 @@ serde_json.workspace = true
 regex.workspace = true
 unicode-normalization.workspace = true
 chrono.workspace = true
+# a cópia de segurança é um .zip
+zip.workspace = true
 
 [dev-dependencies]
 gravado.workspace = true
