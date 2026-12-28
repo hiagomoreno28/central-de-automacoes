@@ -163,8 +163,7 @@ impl Central {
     /// A lista das empresas e, com uma `aberta`, o checklist dela ao lado (no lugar da lista, se for estreito).
     pub(crate) fn tela_empresas(&mut self, ui: &mut Ui, aberta: Option<usize>) {
         let aberta = aberta.filter(|&i| i < self.empresas.len());
-        let sem_janela = self.avisos.is_empty() && self.validacao.is_none() && self.ficha.is_none();
-        if aberta.is_some() && sem_janela && ui.input(|i| i.key_pressed(Key::Escape)) {
+        if aberta.is_some() && visual::tecla(ui.ctx(), Key::Escape) {
             self.ir(Tela::Empresas);
             return;
         }

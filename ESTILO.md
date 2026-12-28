@@ -11,6 +11,7 @@ Design aprovado pelo escritório em 23/12/2026. As cores ficam em `nativo/crates
 - **Tema:** segue o Windows. O item "Tema" no pé do menu troca entre "do Windows", "claro" e "escuro", e a escolha fica gravada.
 - **Nenhuma cor fixa numa tela.** Cor nova entra em `Tema`, nos dois temas, com o par no teste de contraste (`textos_legiveis_nos_dois_temas`: 4,5:1 nos textos, 3:1 no contorno dos campos).
 - **Cor tem significado:** jade (`acento`, `primaria`, `verde`) é marca, botão principal, progresso e feito; vermelho é erro ou atraso; âmbar é espera; azul (`info`) é informação neutra. O resto é grafite.
+- **Teclado:** Ctrl+número vai às telas do menu. Tecla sozinha (Esc, setas) se pergunta com `visual::tecla`, que só responde quando não há campo em uso, lista aberta nem janela por cima; o atalho aparece na dica (`visual::dica`). Esc fecha uma camada por vez.
 - **Departamentos não têm cor própria** (pedido do escritório): `cor_depto` devolve a mesma para todos e o nome diz qual é.
 - **Situação tem ícone e texto**, nunca só a cor (`a_fazer`, `andamento`, relógio, `alerta`, `check`).
 - **Menu lateral** no mesmo fundo da janela, separado por uma linha, com o item atual em `marcado` e o ícone em jade.

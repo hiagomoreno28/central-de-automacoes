@@ -3,7 +3,7 @@
 //! lista o que a Perrone está esperando; "atrasadas" lista o que passou do limite (redesenho de 04/12/2026).
 
 use super::analise::Qual;
-use super::mes::{cores_situacao, ddmm, nome_mes};
+use super::mes::{atrasada, cores_situacao, ddmm, icone_situacao, nome_mes};
 use crate::{Central, Tela};
 use chrono::{Local, NaiveDate};
 use eframe::egui::{
@@ -12,7 +12,7 @@ use eframe::egui::{
 };
 use nucleo::central::sem_acento;
 use nucleo::fechamento::{self, Depto, Situacao, Tarefa};
-use visual::{cor_depto, fonte, icone, tema};
+use visual::{fonte, icone, tema};
 
 /// A busca aberta (só existe enquanto a janela está na tela).
 #[derive(Default)]
@@ -20,7 +20,48 @@ pub(crate) struct Paleta {
     texto: String,
     sel: usize,
     focado: bool,
+    /// quem estava com o teclado antes; volta para ele se a busca fechar sem levar a lugar nenhum
+    antes: Option<Id>,
 }
+
+impl Paleta {
+    pub(crate) fn nova(ctx: &egui::Context) -> Self {
+        Self {
+            antes: ctx.memory(|m| m.focused()),
+            ..Default::default()
+        }
+    }
+
+    /// O primeiro Esc limpa o texto; devolve se é para fechar (já não havia texto).
+    fn esc(&mut self) -> bool {
+        self.sel = 0;
+        std::mem::take(&mut self.texto).is_empty()
+    }
+
+    /// Escreve uma sugestão, com o cursor no fim para continuar digitando.
+    fn escrever(&mut self, ctx: &egui::Context, texto: &str) {
+        self.texto = texto.into();
+        self.sel = 0;
+        let id = id_campo();
+        let mut estado = egui::text_edit::TextEditState::load(ctx, id).unwrap_or_default();
+        let fim = egui::text::CCursor::new(texto.chars().count());
+        estado
+            .cursor
+            .set_char_range(Some(egui::text::CCursorRange::one(fim)));
+        estado.store(ctx, id);
+    }
+}
+
+fn id_campo() -> Id {
+    Id::unique("busca_global_campo")
+}
+
+/// O que mais se procura, à mostra enquanto não há texto.
+const SUGESTOES: [(&str, Filtro); 3] = [
+    ("Atrasadas", Filtro::Atrasadas),
+    ("Aguardando", Filtro::Situacao(Situacao::Aguardando)),
+    ("Com erro", Filtro::Situacao(Situacao::Erro)),
+];
 
 /// O recorte que a pessoa pediu sobre as tarefas do mês.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -31,6 +72,17 @@ pub(crate) enum Filtro {
     Abertas,
     /// não feitas com o limite do departamento já passado
     Atrasadas,
+}
+
+impl Filtro {
+    fn vale(self, t: &Tarefa, comp: &str, hoje: NaiveDate) -> bool {
+        match self {
+            Filtro::Todas => true,
+            Filtro::Situacao(s) => t.situacao == s,
+            Filtro::Abertas => t.situacao != Situacao::Feita,
+            Filtro::Atrasadas => atrasada(t, comp, hoje),
+        }
+    }
 }
 
 /// O que se entendeu do texto: palavras-chave viram filtro, o resto procura em empresa e tarefa.
@@ -68,6 +120,7 @@ fn vazia(p: &str) -> bool {
             | "no"
             | "em"
             | "e"
+            | "com"
             | "quem"
             | "qual"
             | "quais"
@@ -106,14 +159,6 @@ fn depto_da_palavra(p: &str) -> Option<Depto> {
         .find(|d| p.len() >= 3 && sem_acento(d.nome()).to_lowercase().starts_with(p))
 }
 
-/// Está atrasada: não feita e o limite do departamento (no mês seguinte à competência) já passou.
-pub(crate) fn atrasada(t: &Tarefa, comp: &str, hoje: NaiveDate) -> bool {
-    t.situacao != Situacao::Feita
-        && fechamento::prazo(t.depto, comp)
-            .limite
-            .is_some_and(|l| l < hoje)
-}
-
 pub(crate) fn consultar<'a>(
     texto: &str,
     tarefas: &'a [Tarefa],
@@ -140,12 +185,7 @@ pub(crate) fn consultar<'a>(
         .iter()
         .filter(|t| depto.is_none_or(|d| t.depto == d))
         .filter(|t| combina(t))
-        .filter(|t| match filtro {
-            Filtro::Todas => true,
-            Filtro::Situacao(s) => t.situacao == s,
-            Filtro::Abertas => t.situacao != Situacao::Feita,
-            Filtro::Atrasadas => atrasada(t, comp, hoje),
-        })
+        .filter(|t| filtro.vale(t, comp, hoje))
         .collect();
     // empresa: as palavras que sobraram estão todas no nome de uma só
     let mut empresas: Vec<&str> = Vec::new();
@@ -275,6 +315,7 @@ enum Destino {
     Tela(Tela),
     Config,
     Balancete,
+    Lote,
     Tarefa { empresa: String, chave: String },
     Abrir { aut: String, emp: usize },
 }
@@ -284,6 +325,8 @@ struct Item {
     titulo: String,
     detalhe: String,
     icone: &'static str,
+    /// o ícone é o da situação da tarefa, na cor dela
+    situacao: bool,
     cor: Color32,
     destino: Destino,
 }
@@ -296,7 +339,7 @@ impl Central {
         if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, Key::K)) {
             self.paleta = match self.paleta {
                 Some(_) => None,
-                None => Some(Paleta::default()),
+                None => Some(Paleta::nova(ctx)),
             };
         }
         if self.paleta.is_none() {
@@ -342,7 +385,7 @@ impl Central {
             }
         }
         if esc {
-            fechar = true;
+            fechar = paleta.esc();
         }
         let id_modal = Id::unique("busca_global");
         let modal = egui::Modal::new(id_modal)
@@ -360,6 +403,11 @@ impl Central {
                 ui.set_width(640.0);
                 ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
                 campo(ui, paleta);
+                // o campo é posto por cima da faixa dele e deixa o cursor 10 pontos antes do risco
+                ui.add_space(10.0);
+                if paleta.texto.is_empty() {
+                    sugestoes(ui, paleta, tarefas, &comp, hoje);
+                }
                 ui.add_space(4.0);
                 if let Some((grande, frase)) = &resposta {
                     resposta_ui(ui, grande, frase);
@@ -391,7 +439,10 @@ impl Central {
                             ui.horizontal(|ui| {
                                 ui.add_space(20.0);
                                 ui.label(
-                                    RichText::new("Nada encontrado com esse texto.")
+                                    RichText::new(format!(
+                                        "Nada encontrado para \"{}\". Tente o nome da empresa ou da automação.",
+                                        texto.trim()
+                                    ))
                                         .font(fonte("corpo"))
                                         .color(tema().apagado),
                                 );
@@ -401,14 +452,17 @@ impl Central {
                     });
                 rodape(ui);
             });
-        if modal.should_close() {
+        // o Esc já foi tratado acima (o `should_close` do egui fecharia na primeira vez)
+        if modal.backdrop_response.clicked() {
             fechar = true;
         }
         if let Some(d) = ir {
             self.paleta = None;
             self.ir_para(d);
         } else if fechar {
-            self.paleta = None;
+            if let Some(id) = self.paleta.take().and_then(|p| p.antes) {
+                ctx.memory_mut(|m| m.request_focus(id));
+            }
         }
     }
 
@@ -418,6 +472,7 @@ impl Central {
             Destino::Tela(t) => self.ir(t),
             Destino::Config => self.abrir_cfg(),
             Destino::Balancete => self.emitir_balancete(),
+            Destino::Lote => self.fechar_mes(),
             Destino::Tarefa { empresa, chave } => {
                 let comp = self.competencia.clone();
                 self.abrir_no_mes(&comp, &empresa, &chave);
@@ -477,7 +532,8 @@ impl Central {
                 grupo: grupo_t,
                 titulo: t.nome.clone(),
                 detalhe,
-                icone: "check",
+                icone: icone_situacao(t.situacao),
+                situacao: true,
                 cor,
                 destino: Destino::Tarefa {
                     empresa: t.empresa.clone(),
@@ -491,6 +547,7 @@ impl Central {
                 titulo: format!("Ver as outras {sobra} no Mês"),
                 detalhe: nome_mes(comp),
                 icone: "mes",
+                situacao: false,
                 cor: tema().sutil,
                 destino: Destino::Tela(Tela::Mes),
             });
@@ -516,6 +573,7 @@ impl Central {
                 titulo: e.nome.clone(),
                 detalhe: format!("{f} de {t} feitas em {}", nome_mes(comp).to_lowercase()),
                 icone: "empresas",
+                situacao: false,
                 cor: tema().sutil,
                 destino: Destino::Tela(Tela::Empresa(i)),
             });
@@ -534,6 +592,7 @@ impl Central {
                             titulo: nome.to_string(),
                             detalhe: e.nome.clone(),
                             icone: "seta",
+                            situacao: false,
                             cor: tema().sutil,
                             destino: Destino::Abrir {
                                 aut: aut.clone(),
@@ -549,7 +608,7 @@ impl Central {
             }
         }
         // telas da Central
-        let telas: [(&str, &str, &'static str, Destino); 8] = [
+        let telas: [(&str, &str, &'static str, Destino); 9] = [
             ("Mês", "fechamento do mês", "mes", Destino::Tela(Tela::Mes)),
             (
                 "Empresas",
@@ -575,6 +634,7 @@ impl Central {
                 "barras",
                 Destino::Tela(Tela::Analise(Qual::Comparar)),
             ),
+            ("Fechar o mês em lote", "ferramenta", "sino", Destino::Lote),
             (
                 "Emitir balancete",
                 "ferramenta",
@@ -595,6 +655,7 @@ impl Central {
                     titulo: nome.to_string(),
                     detalhe: det.to_string(),
                     icone: ic,
+                    situacao: false,
                     cor: tema().sutil,
                     destino: d,
                 });
@@ -653,13 +714,13 @@ fn campo(ui: &mut Ui, paleta: &mut Paleta) {
     let resp = ui.put(
         area,
         egui::TextEdit::singleline(&mut paleta.texto)
-            .id(Id::unique("busca_global_campo"))
+            .id(id_campo())
             .frame(Frame::NONE)
             .font(egui::FontId::proportional(18.0))
             .text_color(tema().tinta)
             .align(Align2::LEFT_CENTER)
             .hint_text(
-                RichText::new("Busque ou pergunte: o que falta na Folha?")
+                RichText::new("Buscar empresa, automação ou tarefa")
                     .color(tema().inativo)
                     .font(egui::FontId::proportional(18.0)),
             )
@@ -672,6 +733,24 @@ fn campo(ui: &mut Ui, paleta: &mut Paleta) {
         resp.request_focus();
         paleta.focado = true;
     }
+}
+
+/// Atalhos do que mais se procura, com quantas tarefas há em cada um.
+fn sugestoes(ui: &mut Ui, paleta: &mut Paleta, tarefas: &[Tarefa], comp: &str, hoje: NaiveDate) {
+    ui.add_space(12.0);
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 6.0;
+        ui.add_space(18.0);
+        for (nome, filtro) in SUGESTOES {
+            let n = tarefas
+                .iter()
+                .filter(|t| filtro.vale(t, comp, hoje))
+                .count();
+            if visual::chip(ui, &format!("{nome} {n}"), false, None).clicked() {
+                paleta.escrever(ui.ctx(), &nome.to_lowercase());
+            }
+        }
+    });
 }
 
 fn resposta_ui(ui: &mut Ui, grande: &str, frase: &str) {
@@ -705,9 +784,9 @@ fn cabecalho(ui: &mut Ui, grupo: &str) {
     ui.painter().text(
         pos2(r.left() + 22.0, r.bottom() - 9.0),
         Align2::LEFT_CENTER,
-        grupo.to_uppercase(),
-        fonte("contagem"),
-        tema().inativo,
+        grupo,
+        fonte("legenda"),
+        tema().apagado,
     );
 }
 
@@ -721,8 +800,6 @@ fn linha(ui: &mut Ui, it: &Item, sel: bool) -> egui::Response {
     if resp.hovered() {
         ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
     }
-    let (forte, _, _) = cor_depto(it.detalhe.split(" · ").nth(1).unwrap_or(""));
-    let cor = if it.icone == "check" { it.cor } else { forte };
     let bola = Rect::from_center_size(
         pos2(caixa.left() + 22.0, caixa.center().y),
         vec2(28.0, 28.0),
@@ -730,19 +807,13 @@ fn linha(ui: &mut Ui, it: &Item, sel: bool) -> egui::Response {
     p.rect_filled(
         bola,
         8.0,
-        if it.icone == "check" {
-            cor.gamma_multiply(0.16)
+        if it.situacao {
+            it.cor.gamma_multiply(0.16)
         } else {
             tema().sobre
         },
     );
-    icone(
-        p,
-        it.icone,
-        bola.center() - vec2(8.0, 8.0),
-        16.0,
-        if it.icone == "check" { cor } else { it.cor },
-    );
+    icone(p, it.icone, bola.center() - vec2(8.0, 8.0), 16.0, it.cor);
     let x = bola.right() + 12.0;
     let galeria =
         ui.fonts_mut(|f| f.layout_no_wrap(it.titulo.clone(), fonte("corpo_m"), tema().tinta));
@@ -800,14 +871,14 @@ fn rodape(ui: &mut Ui) {
     p.text(
         pos2(r.left() + 22.0, r.center().y),
         Align2::LEFT_CENTER,
-        "Setas para escolher · Enter para abrir · Esc para fechar",
+        "Setas escolhem · Enter abre · Esc limpa e depois fecha",
         fonte("contagem"),
         tema().sutil,
     );
     p.text(
         pos2(r.right() - 22.0, r.center().y),
         Align2::RIGHT_CENTER,
-        "Experimente: atrasadas, folha, aguardando",
+        "Pergunte: o que falta na folha?",
         fonte("contagem"),
         tema().inativo,
     );
@@ -876,6 +947,28 @@ mod testes {
         let c = consultar("conciliacao", &ts, "11/2026", hoje);
         assert_eq!(c.tarefas.len(), 1);
         assert!(responder(&c, &ts, "11/2026", hoje).is_none());
+    }
+
+    #[test]
+    fn esc_limpa_e_depois_fecha() {
+        let mut p = Paleta {
+            texto: "folha".into(),
+            sel: 3,
+            ..Default::default()
+        };
+        assert!(!p.esc());
+        assert_eq!((p.texto.as_str(), p.sel), ("", 0));
+        assert!(p.esc());
+    }
+
+    /// Cada sugestão, escrita no campo, chega no filtro que ela conta.
+    #[test]
+    fn sugestoes_viram_o_filtro() {
+        let hoje = NaiveDate::from_ymd_opt(2026, 12, 11).unwrap();
+        for (nome, filtro) in SUGESTOES {
+            let c = consultar(&nome.to_lowercase(), &[], "11/2026", hoje);
+            assert!(c.filtro == filtro && c.resto.is_empty(), "{nome}");
+        }
     }
 
     #[test]

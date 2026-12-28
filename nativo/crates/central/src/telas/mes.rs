@@ -420,6 +420,9 @@ impl Central {
             .as_ref()
             .and_then(|c| dados.tarefas.iter().find(|t| &t.chave == c))
             .cloned();
+        if aberta.is_some() && visual::tecla(ui.ctx(), egui::Key::Escape) {
+            acao = Some(AcaoMes::Fechar);
+        }
         let grade = ui.data_mut(|d| d.get_persisted::<bool>(id_grade()).unwrap_or(false));
         // na janela estreita a tarefa aberta ocupa o lugar do quadro, até fechar
         if let Some(t) = aberta.as_ref().filter(|_| !grade && tudo.width() <= 760.0) {
@@ -833,6 +836,7 @@ impl Central {
                 let resp = ui
                     .interact(x, ui.scope_id().with("fechar_tarefa"), Sense::click())
                     .on_hover_cursor(CursorIcon::PointingHand);
+                let resp = visual::dica(resp, "Fechar a tarefa", Some("Esc"));
                 icone(
                     ui.painter(),
                     "x",

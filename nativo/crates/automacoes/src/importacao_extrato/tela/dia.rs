@@ -416,17 +416,23 @@ impl ImportacaoExtrato {
                 );
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     ui.spacing_mut().item_spacing.x = 6.0;
-                    fechar = ui.add(Botao::new("Todos os dias")).clicked();
-                    for (t, dica, adiante) in [
-                        ("›", "Próximo dia com diferença", true),
-                        ("‹", "Dia anterior com diferença", false),
+                    let todos = ui.add(Botao::new("Todos os dias"));
+                    fechar = visual::dica(todos, "Voltar para a lista", Some("Esc")).clicked()
+                        || visual::tecla(ui.ctx(), Key::Escape);
+                    for (t, dica, atalho, tecla, adiante) in [
+                        ("›", "Próximo dia com diferença", "→", Key::ArrowRight, true),
+                        (
+                            "‹",
+                            "Dia anterior com diferença",
+                            "←",
+                            Key::ArrowLeft,
+                            false,
+                        ),
                     ] {
                         let para = vizinho(&r.dias, data, adiante);
-                        if ui
-                            .add(Botao::new(t).ativo(para.is_some()))
-                            .on_hover_text(dica)
-                            .clicked()
-                        {
+                        let b = ui.add(Botao::new(t).ativo(para.is_some()));
+                        let clicou = visual::dica(b, dica, Some(atalho)).clicked();
+                        if para.is_some() && (clicou || visual::tecla(ui.ctx(), tecla)) {
                             *abrir = para;
                         }
                     }

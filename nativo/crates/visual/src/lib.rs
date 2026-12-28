@@ -10,11 +10,13 @@ use std::sync::Arc;
 
 mod icones;
 mod pecas;
+mod teclas;
 mod tema;
 pub use icones::{icone, ICONES};
 pub use pecas::{
     bloco_elevado, botao, cabecalho, chip, dica, iniciais, medir, pilula, selo, Botao, Estilo,
 };
+pub use teclas::{comecar_teclas, tecla, terminar_teclas};
 pub use tema::{acompanhar, cor_depto, tema, Tema, CLARO, ESCURO};
 
 /// Geist 500 ("Geist Medium" no Python): nomes nos cartões, itens do painel, botões.
