@@ -238,7 +238,7 @@ impl ImportacaoExtrato {
         self.lista.situacoes.insert(i, s);
     }
 
-    /// Uma conta gravada vale para todos os bancos: conta de novo os que já foram lidos.
+    /// Uma conta gravada pode valer para todos os bancos: conta de novo os que já foram lidos.
     pub(super) fn contar_todos(&mut self) {
         let lidos: Vec<usize> = self.lista.lidos.keys().copied().collect();
         for i in lidos {
@@ -546,6 +546,7 @@ mod testes {
             stone: false,
             sem_extrato: false,
             contas: Vec::new(),
+            proprio: None,
             desconto: false,
         }
     }

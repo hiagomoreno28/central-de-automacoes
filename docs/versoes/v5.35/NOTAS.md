@@ -1,6 +1,6 @@
 # v5.35: data da coluna DtLanc no CSV do Sisplan
 
-**Data:** 28/12/2026 · **PR:** este
+**Data:** 28/12/2026 · **PR:** [17](https://github.com/hiagomoreno28/central-de-automacoes/pull/17)
 
 ## O que mudou
 - **Data do CSV do Sisplan por banco** (pedido do escritório): com `"data_sisplan": "DtLanc"` no banco (`bancos.json`), a Importação de Extrato usa a data da coluna DtLanc. Sem isso, continua a da DtCont, que é a do PDF.
