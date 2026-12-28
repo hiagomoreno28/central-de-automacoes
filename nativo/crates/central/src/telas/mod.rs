@@ -6,6 +6,7 @@ pub(crate) mod analise;
 pub(crate) mod busca;
 pub(crate) mod cadastro;
 pub(crate) mod empresa;
+mod grade;
 pub(crate) mod mes;
 
 use crate::paginas::{self, Celula, Secao, VAO};
