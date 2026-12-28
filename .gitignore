@@ -13,6 +13,8 @@ central.log
 central.json.tmp
 central_historico.json
 central_historico.json.tmp
+/apontamentos.json
+/apontamentos.json.tmp
 
 # Central nativa (Rust)
 nativo/target/

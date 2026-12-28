@@ -316,6 +316,7 @@ enum Destino {
     Config,
     Balancete,
     Lote,
+    Apontamentos,
     Tarefa { empresa: String, chave: String },
     Abrir { aut: String, emp: usize },
 }
@@ -473,6 +474,7 @@ impl Central {
             Destino::Config => self.abrir_cfg(),
             Destino::Balancete => self.emitir_balancete(),
             Destino::Lote => self.fechar_mes(),
+            Destino::Apontamentos => self.apontamentos(),
             Destino::Tarefa { empresa, chave } => {
                 let comp = self.competencia.clone();
                 self.abrir_no_mes(&comp, &empresa, &chave);
@@ -608,7 +610,7 @@ impl Central {
             }
         }
         // telas da Central
-        let telas: [(&str, &str, &'static str, Destino); 9] = [
+        let telas: [(&str, &str, &'static str, Destino); 10] = [
             ("Mês", "fechamento do mês", "mes", Destino::Tela(Tela::Mes)),
             (
                 "Empresas",
@@ -634,6 +636,7 @@ impl Central {
                 "barras",
                 Destino::Tela(Tela::Analise(Qual::Comparar)),
             ),
+            ("Apontamentos", "tela", "alerta", Destino::Apontamentos),
             ("Fechar o mês em lote", "ferramenta", "sino", Destino::Lote),
             (
                 "Emitir balancete",

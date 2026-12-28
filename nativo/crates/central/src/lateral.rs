@@ -29,6 +29,8 @@ pub enum Ir {
     EmitirBalancete,
     /// "Fechar o mês em lote": o Simular de todas as automações de todas as empresas, numa aba
     FecharMes,
+    /// os erros e avisos de todas as empresas, numa aba
+    Apontamentos,
     /// abre a busca (o mesmo que Ctrl+K)
     Buscar,
     /// troca o tema: o do Windows, claro, escuro
@@ -431,6 +433,10 @@ fn conteudo(
             ir = Some(Ir::Analise(q));
         }
         ui.add_space(2.0);
+    }
+
+    if item(ui, "alerta", "Apontamentos", true, false, None) {
+        ir = Some(Ir::Apontamentos);
     }
 
     // automações do Domínio que não dependem do cadastro (a empresa é digitada nelas)

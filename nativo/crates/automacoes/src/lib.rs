@@ -1,6 +1,7 @@
 //! As automações que já passaram para Rust (`"motor": "rust"` no catálogo). Cada uma tem a `regra` (sem tela,
 //! com teste de paridade contra o `.py` dela) e a `tela`, que abre numa aba da Central nativa.
 
+pub mod apontamentos;
 pub mod balancete;
 pub mod caminho;
 pub mod comum;

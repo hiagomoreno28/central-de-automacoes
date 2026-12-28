@@ -9,6 +9,7 @@
 //! O que não entra (sai como [`Nivel::Fora`]): Estoque (precisa dos valores digitados) e Relatórios da Folha (robô
 //! no Domínio).
 
+pub mod rodada;
 pub mod tela;
 
 use crate::comum::{empresas_pedidas, mes_anterior};
