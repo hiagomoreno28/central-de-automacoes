@@ -4,6 +4,7 @@
 //! arquivos da pasta do mês.
 
 pub mod formula;
+pub mod simulacao;
 pub mod tela;
 
 use crate::caminho;
@@ -40,6 +41,28 @@ pub fn moeda(v: f64) -> String {
         })
         .collect();
     format!("R$ {br}")
+}
+
+/// Pasta de um arquivo ("" se não tiver).
+pub fn caminho_da_pasta(arq: &str) -> String {
+    Path::new(arq)
+        .parent()
+        .map(|p| p.display().to_string())
+        .unwrap_or_default()
+}
+
+/// Abre um arquivo ou uma pasta no programa do sistema (no Windows, o Explorer).
+pub fn abrir_no_sistema(caminho: impl AsRef<std::ffi::OsStr>) -> Result<(), String> {
+    let programa = if cfg!(windows) {
+        "explorer"
+    } else {
+        "xdg-open"
+    };
+    std::process::Command::new(programa)
+        .arg(caminho)
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
 }
 
 /// Valor no TXT: "1187412,36".

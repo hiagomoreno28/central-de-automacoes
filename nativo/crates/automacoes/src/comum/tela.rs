@@ -516,27 +516,6 @@ pub fn sub_empresas(nomes: &[String], automacao: &str) -> String {
     }
 }
 
-/// Cabeçalho das automações de simular e gerar (Estoque, RJ, EFDs): "Gerar TXT" é o principal, "Simular"
-/// em contorno. Devolve (gerar, simular).
-pub fn topo_gerar(ui: &mut Ui, titulo: &str, sub: &str, lendo: Option<&str>) -> (bool, bool) {
-    let (mut gerar, mut simular) = (false, false);
-    let livre = lendo.is_none();
-    cabecalho(ui, titulo, sub, |ui| {
-        gerar = ui
-            .add(
-                Botao::new("Gerar TXT")
-                    .estilo(Estilo::Primario)
-                    .ativo(livre),
-            )
-            .clicked();
-        simular = ui.add(Botao::new("Simular").ativo(livre)).clicked();
-        if let Some(t) = lendo {
-            selo_lendo(ui, t);
-        }
-    });
-    (gerar, simular)
-}
-
 /// Combo "Empresa" do cartão de entrada (só quando há mais de uma empresa; com uma, ela já está no
 /// subtítulo).
 pub fn escolha_empresa(ui: &mut Ui, id: &str, nomes: &[String], escolhida: &mut usize) {
@@ -609,37 +588,6 @@ pub fn historico<L: AsRef<[String]>>(
                 });
         },
     );
-}
-
-/// O registro e o histórico lado a lado, no espaço que sobra da aba (um embaixo do outro se ela for
-/// estreita). `hist(ui, altura)` desenha o histórico (normalmente [`historico`]).
-pub fn registro_e_historico(ui: &mut Ui, id: &str, texto: &str, hist: impl FnOnce(&mut Ui, f32)) {
-    let livre = ui.available_height();
-    if ui.available_width() >= 900.0 {
-        let alto = (livre - 90.0).max(120.0);
-        ui.columns(2, |cols| {
-            secao(
-                &mut cols[0],
-                "Registro",
-                "",
-                |_| {},
-                |ui| registro(ui, id, texto, alto - 20.0),
-            );
-            hist(&mut cols[1], alto + 2.0);
-        });
-    } else {
-        let hist_h = (livre * 0.3).clamp(90.0, 220.0);
-        let reg_h = (livre - hist_h - 180.0).max(120.0);
-        secao(
-            ui,
-            "Registro",
-            "",
-            |_| {},
-            |ui| registro(ui, id, texto, reg_h),
-        );
-        ui.add_space(16.0);
-        hist(ui, hist_h);
-    }
 }
 
 /// Cabeçalho das automações com robô (Relatórios da Folha, Emitir balancete): "Iniciar" é o principal (só
