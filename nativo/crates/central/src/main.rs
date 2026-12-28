@@ -9,7 +9,6 @@ mod abas;
 mod abrir;
 mod brinde;
 mod lateral;
-mod paginas;
 mod telas;
 
 use eframe::egui::{self, Frame, Margin};
@@ -83,15 +82,14 @@ struct Central {
     mes_estado: telas::mes::Estado,
     /// a empresa aberta nas últimas competências (tela da empresa)
     historia: Option<telas::empresa::Historia>,
+    /// a aba e o checklist abertos na tela de Empresas
+    empresa_estado: telas::empresa::Estado,
     /// as últimas competências de todas as empresas (Gargalos, Prazos, Comparar)
     analise: Option<telas::analise::Meses>,
     /// a busca do Ctrl+K, quando aberta
     paleta: Option<telas::busca::Paleta>,
     busca: String,
     focar_busca: bool,
-    /// página da grade de cartões da tela atual (volta a 0 ao trocar de tela)
-    pagina: usize,
-    ultima_roda: Option<Instant>,
     /// automações abertas, na ordem em que foram abertas (o grupo "Abertas" do menu)
     abertas: Vec<Aberta>,
     /// a automação na frente; `None` = a tela da Central (`tela`)
@@ -129,12 +127,11 @@ impl Central {
             mes: None,
             mes_estado: Default::default(),
             historia: None,
+            empresa_estado: Default::default(),
             analise: None,
             paleta: None,
             busca: String::new(),
             focar_busca: true,
-            pagina: 0,
-            ultima_roda: None,
             abertas: Vec::new(),
             aba: None,
             avisos: Vec::new(),
@@ -245,9 +242,6 @@ impl Central {
     /// Vai para uma tela da Central; a automação que estava na frente continua aberta no menu.
     fn ir(&mut self, tela: Tela) {
         self.aba = None;
-        if tela != self.tela {
-            self.pagina = 0;
-        }
         if tela == Tela::Empresas {
             self.focar_busca = true;
         }
@@ -424,16 +418,13 @@ impl Central {
             (lateral::LARGURA_FECHADA, FECHAR_LATERAL)
         };
         let Some((inicio, de)) = self.deslize else {
-            telas::deslizando(ctx, false);
             return fim;
         };
         let linear = (inicio.elapsed().as_secs_f32() / duracao.as_secs_f32()).min(1.0);
         if linear >= 1.0 {
             self.deslize = None;
-            telas::deslizando(ctx, false);
             return fim;
         }
-        telas::deslizando(ctx, true);
         ctx.request_repaint();
         let t = 1.0 - (1.0 - linear).powi(3);
         de + (fim - de) * t
@@ -583,8 +574,8 @@ impl eframe::App for Central {
                         }
                         match self.tela {
                             Tela::Mes => self.tela_mes(ui),
-                            Tela::Empresas => self.tela_empresas(ui),
-                            Tela::Empresa(i) => self.tela_empresa(ui, i),
+                            Tela::Empresas => self.tela_empresas(ui, None),
+                            Tela::Empresa(i) => self.tela_empresas(ui, Some(i)),
                             Tela::Analise(q) => self.tela_analise(ui, q),
                         }
                     });
