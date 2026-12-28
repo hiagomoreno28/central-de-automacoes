@@ -49,6 +49,7 @@ pub enum Atual {
     Mes,
     Empresas,
     Analise(Qual),
+    Config,
     /// a automação aberta `i`, na frente
     Aberta(usize),
 }
@@ -501,7 +502,7 @@ fn conteudo(
         "config",
         "Configurações",
         true,
-        false,
+        atual == Some(Atual::Config),
         None,
         Some("Ctrl ,"),
     ) {
