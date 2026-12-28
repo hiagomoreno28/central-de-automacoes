@@ -4,7 +4,7 @@ resolver = "2"
 members = ["crates/nucleo", "crates/visual", "crates/leitura", "crates/automacoes", "crates/central", "crates/gravado"]
 
 [workspace.package]
-version = "5.33.0"
+version = "5.34.0"
 edition = "2021"
 publish = false
 
@@ -26,7 +26,7 @@ calamine = { version = "0.37", features = ["dates"] }
 pdfium-render = { version = "0.9", default-features = false, features = ["pdfium_7881", "thread_safe"] }
 # XML das NF-e/NFC-e (Conferência XML × escrituração): leitor pequeno, sem dependências
 roxmltree = "0.20"
-# XMLs que vêm num .zip (portal da SEFAZ, sistema da empresa): só ler; a mesma versão e o mesmo deflate do calamine
+# XMLs que vêm num .zip (portal da SEFAZ, sistema da empresa) e a cópia de segurança; a mesma versão e o mesmo deflate do calamine
 zip = { version = "9", default-features = false, features = ["deflate"] }
 nucleo = { path = "crates/nucleo" }
 leitura = { path = "crates/leitura" }

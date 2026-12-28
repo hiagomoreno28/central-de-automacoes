@@ -4,6 +4,7 @@
 pub mod arquivo;
 pub mod cadastro;
 pub mod central;
+pub mod copia;
 pub mod empresas;
 pub mod fechamento;
 pub mod ficha;

@@ -103,6 +103,8 @@ struct Central {
     validacao: Option<Validacao>,
     /// a tela de cadastro aberta (Nova empresa ou Cadastro)
     ficha: Option<telas::cadastro::Ficha>,
+    /// a cópia de segurança: a rodando, as que existem e a janela de restaurar
+    copia: telas::copia::Estado,
     /// painel lateral com os nomes (o botão do topo fecha: só os ícones)
     lateral_aberta: bool,
     /// deslizando: quando começou e de que largura
@@ -141,6 +143,7 @@ impl Central {
             brinde: None,
             validacao: None,
             ficha: None,
+            copia: Default::default(),
             lateral_aberta: true,
             deslize: None,
         };
@@ -501,10 +504,12 @@ impl Central {
 impl eframe::App for Central {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         visual::acompanhar(ui.ctx());
+        self.cuidar_da_copia(ui.ctx());
         let sem_janela = self.ficha.is_none()
             && self.validacao.is_none()
             && self.avisos.is_empty()
-            && self.paleta.is_none();
+            && self.paleta.is_none()
+            && !self.restaurando();
         visual::comecar_teclas(ui.ctx(), sem_janela);
         if sem_janela {
             self.atalhos(ui.ctx());
@@ -651,9 +656,10 @@ impl eframe::App for Central {
             });
         // a ficha antes: o Esc que fecha um aviso não pode fechar a ficha também
         self.janela_ficha(ui.ctx());
+        self.janelas_copia(ui.ctx());
         self.janelas(ui.ctx());
         self.mostrar_brinde(ui.ctx());
-        if livre && self.avisos.is_empty() {
+        if livre && self.avisos.is_empty() && !self.restaurando() {
             self.busca_global(ui.ctx());
         }
         visual::terminar_teclas(ui.ctx());
