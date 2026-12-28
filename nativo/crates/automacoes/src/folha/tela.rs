@@ -1,19 +1,21 @@
 //! Tela dos Relatórios da Folha, numa aba da Central nativa: à esquerda as empresas salvas (marcar as que vão
-//! rodar), competência, pasta de destino, relatórios, "Simular" e os botões; à direita a receita do relatório
-//! (duplo clique para editar o JSON) e o registro. "Iniciar", "Calibrar cliques" e "Testar posições" rodam em
+//! rodar), competência, pasta de destino, relatórios, "Simular" e os botões; à direita o andamento por empresa, o
+//! registro e a receita do relatório (duplo clique para editar o JSON). "Iniciar", "Calibrar cliques" e "Testar posições" rodam em
 //! segundo plano (o robô mexe no teclado e no mouse) e escrevem no registro.
 
+use super::andamento::{Andamento, Fim, Situacao};
 use super::robo::{self, Robo};
 use super::{
     carregar, carregar_empresas, gravar_json, nomes_receitas, relatorios_marcados, rodar,
     salvar_empresas, selecao_inicial, validar_inicio, CALIBRACAO, RECEITAS,
 };
 use crate::comum::tela::{
-    campo, campo_rotulado, divisor, duas_colunas, editor_texto, modal, nota, registro, rotulo,
-    secao, topo_robo,
+    abas, aviso, campo, campo_rotulado, cartao, divisor, duas_colunas, editor_texto, modal, nota,
+    registro, rotulo, secao, selo_tom, topo_robo, Tom,
 };
 use crate::Automacao;
 use eframe::egui::{self, Align, Frame, Key, Layout, Margin, RichText, ScrollArea, Stroke, Ui};
+use nucleo::central::nome_curto;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -40,6 +42,14 @@ enum Pergunta {
     Calibrar(usize),
 }
 
+/// O lado direito da tela.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Vista {
+    Andamento,
+    Registro,
+    Receita,
+}
+
 pub struct Folha {
     base: PathBuf,
     receitas: Value,
@@ -54,6 +64,10 @@ pub struct Folha {
     atual: Option<String>,
     editor: String,
     registro: String,
+    vista: Vista,
+    andamento: Option<Andamento>,
+    /// a tarefa em segundo plano é o Iniciar (e não a calibração ou o teste)
+    rodando: bool,
     pergunta: Option<Pergunta>,
     /// tarefa em segundo plano (rodando, calibrando ou testando)
     tarefa: Option<Receiver<Recado>>,
@@ -94,6 +108,9 @@ impl Folha {
             atual: None,
             editor: String::new(),
             registro: String::new(),
+            vista: Vista::Andamento,
+            andamento: None,
+            rodando: false,
             pergunta,
             tarefa: None,
             parar: Arc::new(AtomicBool::new(false)),
@@ -155,6 +172,7 @@ impl Folha {
 
     fn editar(&mut self, nome: &str) {
         self.atual = Some(nome.to_string());
+        self.vista = Vista::Receita;
         let r = self.receitas.get(nome).cloned().unwrap_or(Value::Null);
         self.editor = nucleo::json::texto(&r).trim_end_matches('\n').to_string();
     }
@@ -214,6 +232,9 @@ impl Folha {
             return self.avisar(titulo, texto);
         }
         self.parar.store(false, Ordering::SeqCst);
+        self.andamento = Some(Andamento::novo(emps.clone(), rels.clone(), self.simular));
+        self.rodando = true;
+        self.vista = Vista::Andamento;
         let (receitas, comp, pasta, sim) = (
             self.receitas.clone(),
             self.comp.clone(),
@@ -255,6 +276,7 @@ impl Folha {
             return;
         };
         self.calibrando = Some(n);
+        self.vista = Vista::Registro;
         let base = self.base.clone();
         self.em_segundo_plano(ctx, move |tx, log| {
             let mut escrever = |m: String| log(m);
@@ -273,6 +295,7 @@ impl Folha {
         if !self.base.join(CALIBRACAO).exists() {
             return self.avisar("Testar", "Ainda não há posição gravada.");
         }
+        self.vista = Vista::Registro;
         let base = self.base.clone();
         self.em_segundo_plano(ctx, move |tx, log| {
             let mut escrever = |m: String| log(m);
@@ -290,7 +313,14 @@ impl Folha {
         }
         for r in recados {
             match r {
-                Recado::Log(m) => self.log(&m),
+                Recado::Log(m) => {
+                    if self.rodando {
+                        if let Some(a) = &mut self.andamento {
+                            a.linha(&m);
+                        }
+                    }
+                    self.log(&m)
+                }
                 Recado::Erro(e) => {
                     self.log(&format!("✖ ERRO: {e}"));
                     self.calibrando = None;
@@ -305,6 +335,11 @@ impl Folha {
                 }
                 Recado::Fim => {
                     self.tarefa = None;
+                    if std::mem::take(&mut self.rodando) {
+                        if let Some(a) = &mut self.andamento {
+                            a.encerrar();
+                        }
+                    }
                     if let Some(n) = self.calibrando.take() {
                         if n + 1 < robo::alvos_calibrar().len() {
                             self.pergunta = Some(Pergunta::Calibrar(n + 1));
@@ -359,8 +394,8 @@ impl Folha {
             self.salvar_empresas();
         }
         ui.add_space(4.0);
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 6.0;
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
             if ui.add(Botao::new("Adicionar várias…")).clicked() {
                 self.pergunta = Some(Pergunta::Varias(String::new()));
             }
@@ -439,27 +474,62 @@ impl Folha {
     }
 
     fn direita(&mut self, ui: &mut Ui) {
+        abas(
+            ui,
+            &[
+                (Vista::Andamento, "Andamento".to_string()),
+                (Vista::Registro, "Registro".to_string()),
+                (Vista::Receita, "Receita".to_string()),
+            ],
+            &mut self.vista,
+        );
+        ui.add_space(12.0);
+        match self.vista {
+            Vista::Andamento => self.andamento_ui(ui),
+            Vista::Registro => {
+                let texto = if self.registro.is_empty() {
+                    "O que o robô fizer aparece aqui depois do Iniciar (com Simular ligado, ele só escreve os passos)."
+                } else {
+                    &self.registro
+                };
+                let h = (ui.available_height() - 90.0).max(100.0);
+                secao(
+                    ui,
+                    "Registro",
+                    "",
+                    |_| {},
+                    |ui| registro(ui, "registro da folha", texto, h),
+                );
+            }
+            Vista::Receita => self.receita_ui(ui),
+        }
+    }
+
+    fn receita_ui(&mut self, ui: &mut Ui) {
         let (titulo, nota_txt) = match &self.atual {
-            Some(a) => (format!("Receita: {a}"), "JSON".to_string()),
+            Some(a) => (format!("Receita: {a}"), "JSON"),
             None => (
                 "Receita".to_string(),
-                "duplo clique num relatório à esquerda para editar".to_string(),
+                "duplo clique num relatório à esquerda para editar",
             ),
         };
-        // receita e registro dividem a altura (cada cartão tem uns 70 px de título e margem)
-        let alto = ((ui.available_height() - 16.0) * 0.5 - 70.0).max(100.0);
+        let alto = (ui.available_height() - 90.0).max(100.0);
         let mut salvar = false;
         secao(
             ui,
             &titulo,
-            &nota_txt,
-            |ui| salvar = ui.add(Botao::new("Salvar receita")).clicked(),
+            nota_txt,
+            |ui| {
+                salvar = ui
+                    .add(Botao::new("Salvar receita").ativo(self.atual.is_some()))
+                    .clicked()
+            },
             |ui| {
                 editor_texto(
                     ui,
                     "receita da folha",
                     &mut self.editor,
-                    alto - 8.0,
+                    alto,
                     "Dê duplo clique num relatório à esquerda para ver e editar a receita.",
                 )
             },
@@ -467,20 +537,118 @@ impl Folha {
         if salvar {
             self.salvar_receita();
         }
-        ui.add_space(16.0);
-        let texto = if self.registro.is_empty() {
-            "O que o robô fizer aparece aqui depois do Iniciar (com Simular ligado, ele só escreve os passos)."
-        } else {
-            &self.registro
+    }
+
+    fn andamento_ui(&self, ui: &mut Ui) {
+        let Some(a) = &self.andamento else {
+            nota(
+                ui,
+                "Marque as empresas e os relatórios e clique em Iniciar. Aqui aparece o que já foi salvo, o que deu \
+                 erro e o que falta.",
+            );
+            return;
         };
-        let h = (ui.available_height() - 90.0).max(100.0);
-        secao(
-            ui,
-            "Registro",
-            "",
-            |_| {},
-            |ui| registro(ui, "registro da folha", texto, h),
-        );
+        if a.fim.is_none() && !a.simular {
+            aviso(
+                ui,
+                "Não use o teclado nem o mouse enquanto o robô trabalha. Para interromper, leve o mouse a um canto da \
+                 tela.",
+                Tom::Atencao,
+            );
+            ui.add_space(12.0);
+        }
+        cartao(ui, |ui| {
+            ui.set_width(ui.available_width());
+            let titulo = match (&a.fim, a.atual()) {
+                (Some(_), _) if a.concluido && a.simular => "Simulação concluída".to_string(),
+                (Some(_), _) if a.concluido => "Concluído".to_string(),
+                (Some(_), _) => "Parou antes do fim".to_string(),
+                (None, Some((e, r))) => format!("{} · {r}", nome_curto(e)),
+                (None, None) => "Começando".to_string(),
+            };
+            ui.label(
+                RichText::new(titulo)
+                    .font(fonte("secao"))
+                    .color(tema().tinta),
+            );
+            let detalhe = a.fim.as_deref().unwrap_or(&a.passo);
+            ui.add(
+                egui::Label::new(
+                    RichText::new(if detalhe.is_empty() { " " } else { detalhe })
+                        .font(fonte("corpo"))
+                        .color(tema().apagado),
+                )
+                .truncate(),
+            );
+            ui.add_space(10.0);
+            let (feitos, total) = (a.terminados(), a.total());
+            barra(ui, feitos as f32 / total.max(1) as f32);
+            ui.add_space(6.0);
+            nota(
+                ui,
+                &format!(
+                    "{feitos} de {total} relatórios{}",
+                    if a.simular {
+                        ". Simulação: nada foi enviado ao Domínio."
+                    } else {
+                        ""
+                    }
+                ),
+            );
+        });
+        ui.add_space(14.0);
+        cartao(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.spacing_mut().item_spacing.y = 8.0;
+            ScrollArea::vertical()
+                .id_salt("andamento da folha")
+                .max_height((ui.available_height() - 30.0).max(160.0))
+                .auto_shrink([false, true])
+                .show(ui, |ui| {
+                    ui.set_max_width(ui.available_width() - 12.0);
+                    let lista = a.lista();
+                    for (i, e) in a.emps.iter().enumerate() {
+                        let (sit, n) = a.empresa(i);
+                        let (t, tom) = match sit {
+                            Situacao::Fila => ("Na fila", Tom::Neutro),
+                            Situacao::Rodando => ("Rodando", Tom::Info),
+                            Situacao::Pronta => ("Pronta", Tom::Ok),
+                            Situacao::ComErro => ("Com erro", Tom::Erro),
+                        };
+                        linha_ui(
+                            ui,
+                            |ui| {
+                                selo_tom(ui, t, tom);
+                                nota(ui, &format!("{n} de {}", a.rels.len()));
+                            },
+                            nome_curto(e),
+                            "corpo_m",
+                            tema().tinta,
+                        );
+                        let por = a.rels.len();
+                        for (_, r, f) in lista.iter().skip(i * por).take(por) {
+                            let (t, cor) = match f {
+                                Fim::Salvo(arq) if a.simular => {
+                                    (format!("{r}: seria {arq}"), tema().apagado)
+                                }
+                                Fim::Salvo(arq) => (format!("{r}: {arq}"), tema().apagado),
+                                Fim::SemDados => {
+                                    (format!("{r}: sem dados no período"), tema().ambar_tinta)
+                                }
+                                Fim::Erro(m) => (format!("{r}: {m}"), Tom::Erro.cores().1),
+                            };
+                            ui.indent(("relatório", i, *r), |ui| {
+                                ui.add(
+                                    egui::Label::new(
+                                        RichText::new(t).font(fonte("legenda")).color(cor),
+                                    )
+                                    .wrap(),
+                                );
+                            });
+                        }
+                    }
+                });
+        });
     }
 
     fn janelas(&mut self, ctx: &egui::Context) {
@@ -575,6 +743,31 @@ impl Folha {
             }
         }
     }
+}
+
+/// Texto à esquerda, cortado se não couber, e `direita` no fim da linha.
+fn linha_ui(ui: &mut Ui, direita: impl FnOnce(&mut Ui), texto: &str, f: &str, cor: egui::Color32) {
+    ui.allocate_ui_with_layout(
+        egui::vec2(ui.available_width(), 24.0),
+        Layout::right_to_left(Align::Center),
+        |ui| {
+            ui.spacing_mut().item_spacing.x = 10.0;
+            direita(ui);
+            ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                ui.add(egui::Label::new(RichText::new(texto).font(fonte(f)).color(cor)).truncate());
+            });
+        },
+    );
+}
+
+/// Barra de progresso (`parte` de 0 a 1).
+fn barra(ui: &mut Ui, parte: f32) {
+    let (r, _) =
+        ui.allocate_exact_size(egui::vec2(ui.available_width(), 8.0), egui::Sense::hover());
+    ui.painter().rect_filled(r, 4.0, tema().painel);
+    let mut feito = r;
+    feito.set_width(r.width() * parte.clamp(0.0, 1.0));
+    ui.painter().rect_filled(feito, 4.0, tema().positivo);
 }
 
 impl Automacao for Folha {

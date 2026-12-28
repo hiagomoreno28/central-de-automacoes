@@ -4,6 +4,7 @@
 //! que recebe quem faz cada passo: o robô (`robo`) ou ninguém (Simular). Testada contra o `.py` pelo
 //! `tests/paridade_folha.rs`.
 
+pub mod andamento;
 pub mod robo;
 pub mod teclas;
 pub mod tela;
