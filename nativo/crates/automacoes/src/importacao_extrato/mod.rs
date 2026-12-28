@@ -281,6 +281,8 @@ pub struct Banco {
     pub nome_txt: String,
     /// data de compensação (Santander) em vez da data de lançamento (Itaú)
     pub compensacao: bool,
+    /// a data do CSV do Sisplan é a da coluna DtLanc (`"data_sisplan": "DtLanc"`), não a da DtCont
+    pub dt_lanc: bool,
     /// código da filial no Domínio para a última coluna do TXT (`"estabelecimento"` no `bancos.json`); vazio = o
     /// `codigo_dominio` da empresa
     pub filial: String,
@@ -434,6 +436,7 @@ pub fn config(cad: &Cadastro, emp: &Empresa) -> Result<Config, Erro> {
             sistema: texto_de(b, "sistema"),
             nome_txt: texto_de(b, "nome_txt"),
             compensacao: norm(&texto_de(b, "data")) == "COMPENSACAO",
+            dt_lanc: norm(&texto_de(b, "data_sisplan")) == "DTLANC",
             filial: filial_do_estabelecimento(&emp.dados, &texto_de(b, "estabelecimento")),
             stone: norm(&texto_de(b, "extrato")) == "STONE",
             sem_extrato: desconto || norm(&texto_de(b, "extrato")) == "NENHUM",
@@ -1493,7 +1496,7 @@ fn achar_sisplan(banco: &Banco, pasta: &str, comp: &str, r: &mut Achados) {
     for ext in ["csv", "pdf"] {
         let mut de_outro_mes = Vec::new();
         for (p, rel) in arquivos.iter().filter(|(_, rel)| extensao(rel) == ext) {
-            match sisplan::ler_arquivo(p) {
+            match sisplan::ler_arquivo(p, banco.dt_lanc) {
                 Some(Ok(i)) if do_banco(&i) => {
                     if !sisplan::do_mes(&i, comp) {
                         de_outro_mes.push(rel);

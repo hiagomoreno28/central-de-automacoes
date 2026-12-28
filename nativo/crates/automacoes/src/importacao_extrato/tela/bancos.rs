@@ -451,6 +451,8 @@ fn detalhe(b: &Banco) -> String {
         "desconto de duplicatas"
     } else if b.compensacao {
         "data de compensação"
+    } else if b.dt_lanc {
+        "data da coluna DtLanc"
     } else {
         "data de lançamento"
     };
@@ -539,6 +541,7 @@ mod testes {
             sistema: String::new(),
             nome_txt: nome.into(),
             compensacao: false,
+            dt_lanc: false,
             filial: String::new(),
             stone: false,
             sem_extrato: false,
