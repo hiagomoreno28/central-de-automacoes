@@ -410,6 +410,23 @@ impl Central {
     }
 }
 
+/// A página da automação com a altura que sobra na janela, que ela divide entre as listas. O que não couber (janela
+/// pequena) se alcança rolando.
+fn na_janela(ui: &mut egui::Ui, chave: &(String, String), pagina: impl FnOnce(&mut egui::Ui)) {
+    let livre = ui.available_rect_before_wrap();
+    // a barra de rolagem fica na margem, sem cobrir os botões da direita
+    let com_barra = livre.with_max_x(livre.right() + 14.0);
+    ui.scope_builder(egui::UiBuilder::new().max_rect(com_barra), |ui| {
+        egui::ScrollArea::vertical()
+            .id_salt(("página", chave))
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                let area = egui::Rect::from_min_size(ui.cursor().min, livre.size());
+                ui.scope_builder(egui::UiBuilder::new().max_rect(area), pagina);
+            });
+    });
+}
+
 /// Ctrl e um número levam às telas do menu, na ordem dele.
 const TELAS_DO_MENU: [(Key, Tela); 5] = [
     (Key::Num1, Tela::Mes),
@@ -585,7 +602,7 @@ impl eframe::App for Central {
                             .clone()
                             .and_then(|c| self.abertas.iter_mut().find(|a| a.chave == c));
                         if let Some(a) = pagina {
-                            a.pagina.ui(ui);
+                            na_janela(ui, &a.chave, |ui| a.pagina.ui(ui));
                             // o "Abrir" de uma linha do Fechar o mês em lote
                             if let Some((empresa, aut)) = a.pagina.pedido_abrir() {
                                 match self.empresas.iter().position(|e| e.nome == empresa) {

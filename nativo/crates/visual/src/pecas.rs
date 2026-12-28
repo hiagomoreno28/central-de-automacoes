@@ -229,9 +229,17 @@ pub fn selo(ui: &mut Ui, texto: &str, fundo: Color32, cor: Color32) -> Response 
 }
 
 /// Título da página (`titulo`) com o subtítulo em legenda embaixo; as ações (da direita para a esquerda)
-/// ficam à direita, alinhadas à base. O mesmo cabeçalho das telas principais e das automações.
+/// ficam à direita, alinhadas à base, ou na linha de baixo se não couberem ao lado do título. O mesmo
+/// cabeçalho das telas principais e das automações.
 pub fn cabecalho(ui: &mut Ui, titulo: &str, subtitulo: &str, acoes: impl FnOnce(&mut Ui)) {
-    ui.horizontal(|ui| {
+    let livre = ui.available_width();
+    let texto = medir(ui, titulo, fonte("titulo"), f32::INFINITY)
+        .x
+        .max(medir(ui, subtitulo, fonte("legenda"), f32::INFINITY).x);
+    // a largura das ações só se sabe depois de desenhar: vale a do quadro anterior
+    let id = ui.scope_id().with(("ações do cabeçalho", titulo));
+    let antes: f32 = ui.data(|d| d.get_temp(id)).unwrap_or(0.0);
+    let titulos = |ui: &mut Ui| {
         ui.vertical(|ui| {
             ui.spacing_mut().item_spacing.y = 4.0;
             ui.label(
@@ -247,11 +255,32 @@ pub fn cabecalho(ui: &mut Ui, titulo: &str, subtitulo: &str, acoes: impl FnOnce(
                 );
             }
         });
-        ui.with_layout(Layout::right_to_left(Align::Max), |ui| {
-            ui.spacing_mut().item_spacing.x = 8.0;
-            acoes(ui);
-        });
-    });
+    };
+    let botoes = |ui: &mut Ui| {
+        ui.spacing_mut().item_spacing.x = 8.0;
+        acoes(ui);
+        ui.min_rect().width()
+    };
+    let agora = if texto + 16.0 + antes > livre {
+        titulos(ui);
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            ui.with_layout(Layout::right_to_left(Align::Center), botoes)
+                .inner
+        })
+        .inner
+    } else {
+        ui.horizontal(|ui| {
+            titulos(ui);
+            ui.with_layout(Layout::right_to_left(Align::Max), botoes)
+                .inner
+        })
+        .inner
+    };
+    if (agora - antes).abs() > 0.5 {
+        ui.data_mut(|d| d.insert_temp(id, agora));
+        ui.ctx().request_repaint();
+    }
 }
 
 /// Dica do mouse com o atalho de teclado, se houver, apagado ao lado do texto.
