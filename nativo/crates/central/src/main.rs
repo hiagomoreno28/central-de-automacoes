@@ -11,11 +11,12 @@ mod brinde;
 mod lateral;
 mod telas;
 
-use eframe::egui::{self, Frame, Margin};
+use eframe::egui::{self, Frame, Key, Margin, Modifiers};
 use nucleo::central::{self, Empresa};
 use serde_json::{Map, Value};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
+use telas::analise::Qual;
 use visual::tema;
 
 const VERSAO: &str = env!("CARGO_PKG_VERSION");
@@ -409,7 +410,27 @@ impl Central {
     }
 }
 
+/// Ctrl e um número levam às telas do menu, na ordem dele.
+const TELAS_DO_MENU: [(Key, Tela); 5] = [
+    (Key::Num1, Tela::Mes),
+    (Key::Num2, Tela::Empresas),
+    (Key::Num3, Tela::Analise(Qual::Gargalos)),
+    (Key::Num4, Tela::Analise(Qual::Prazos)),
+    (Key::Num5, Tela::Analise(Qual::Comparar)),
+];
+
 impl Central {
+    fn atalhos(&mut self, ctx: &egui::Context) {
+        for (tecla, tela) in TELAS_DO_MENU {
+            if ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, tecla)) {
+                self.ir(tela);
+            }
+        }
+        if ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, Key::Comma)) {
+            self.abrir_cfg();
+        }
+    }
+
     /// Largura do painel lateral agora (no deslize, ease-out entre a de antes e a de destino).
     fn largura_lateral(&mut self, ctx: &egui::Context) -> f32 {
         let (fim, duracao) = if self.lateral_aberta {
@@ -443,6 +464,14 @@ impl Central {
 impl eframe::App for Central {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         visual::acompanhar(ui.ctx());
+        let sem_janela = self.ficha.is_none()
+            && self.validacao.is_none()
+            && self.avisos.is_empty()
+            && self.paleta.is_none();
+        visual::comecar_teclas(ui.ctx(), sem_janela);
+        if sem_janela {
+            self.atalhos(ui.ctx());
+        }
         let (nome, linha2) = self.usuario();
         if self
             .aba
@@ -514,7 +543,7 @@ impl eframe::App for Central {
                             ui.ctx().set_theme(lateral::proximo_tema(atual));
                         }
                         Some(lateral::Ir::Buscar) => {
-                            self.paleta = Some(telas::busca::Paleta::default())
+                            self.paleta = Some(telas::busca::Paleta::nova(ui.ctx()))
                         }
                         Some(lateral::Ir::Alternar) => self.alternar_lateral(largura),
                         Some(lateral::Ir::Aberta(i)) => self.mostrar_aberta(i),
@@ -587,6 +616,7 @@ impl eframe::App for Central {
         if livre && self.avisos.is_empty() {
             self.busca_global(ui.ctx());
         }
+        visual::terminar_teclas(ui.ctx());
     }
 }
 

@@ -71,6 +71,19 @@ pub struct Andamento<'a> {
 
 /// Item do menu: ícone, rótulo e contagem (ou "em breve" quando ainda não existe).
 fn item(ui: &mut Ui, ic: &str, texto: &str, ativo: bool, atual: bool, canto: Option<&str>) -> bool {
+    item_com_tecla(ui, ic, texto, ativo, atual, canto, None)
+}
+
+/// `item` com o atalho na dica do mouse.
+fn item_com_tecla(
+    ui: &mut Ui,
+    ic: &str,
+    texto: &str,
+    ativo: bool,
+    atual: bool,
+    canto: Option<&str>,
+    tecla: Option<&str>,
+) -> bool {
     let (ret, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 36.0), Sense::click());
     let p = ui.painter();
     let compacto = ret.width() < ESTREITO;
@@ -99,10 +112,10 @@ fn item(ui: &mut Ui, ic: &str, texto: &str, ativo: bool, atual: bool, canto: Opt
     let ix = if compacto { ICONE_X } else { 20.0 };
     let cor_ic = if atual { tema().acento } else { cor };
     icone(p, ic, pos2(ret.left() + ix, meio - 9.0), 18.0, cor_ic);
-    let resp = if compacto {
-        dica(resp, texto, canto)
-    } else {
-        resp
+    let resp = match (compacto, tecla) {
+        (true, _) => dica(resp, texto, tecla.or(canto)),
+        (false, Some(t)) => dica(resp, texto, Some(t)),
+        (false, None) => resp,
     };
     let clicou = ativo && resp.on_hover_cursor(CursorIcon::PointingHand).clicked();
     if compacto {
@@ -375,29 +388,46 @@ fn conteudo(
     }
 
     secao(ui, "Trabalho");
-    if item(ui, "mes", "Mês", true, atual == Some(Atual::Mes), None) {
+    if item_com_tecla(
+        ui,
+        "mes",
+        "Mês",
+        true,
+        atual == Some(Atual::Mes),
+        None,
+        Some("Ctrl 1"),
+    ) {
         ir = Some(Ir::Mes);
     }
     ui.add_space(2.0);
     let n = empresas.to_string();
-    if item(
+    if item_com_tecla(
         ui,
         "empresas",
         "Empresas",
         true,
         atual == Some(Atual::Empresas),
         Some(&n),
+        Some("Ctrl 2"),
     ) {
         ir = Some(Ir::Empresas);
     }
 
     secao(ui, "Análise");
-    for (ic, texto, q) in [
-        ("grafico", "Gargalos", Qual::Gargalos),
-        ("relogio", "Prazos", Qual::Prazos),
-        ("barras", "Comparar", Qual::Comparar),
+    for (ic, texto, q, tecla) in [
+        ("grafico", "Gargalos", Qual::Gargalos, "Ctrl 3"),
+        ("relogio", "Prazos", Qual::Prazos, "Ctrl 4"),
+        ("barras", "Comparar", Qual::Comparar, "Ctrl 5"),
     ] {
-        if item(ui, ic, texto, true, atual == Some(Atual::Analise(q)), None) {
+        if item_com_tecla(
+            ui,
+            ic,
+            texto,
+            true,
+            atual == Some(Atual::Analise(q)),
+            None,
+            Some(tecla),
+        ) {
             ir = Some(Ir::Analise(q));
         }
         ui.add_space(2.0);
@@ -460,7 +490,15 @@ fn conteudo(
     ) {
         ir = Some(Ir::Tema);
     }
-    if item(ui, "config", "Configurações", true, false, None) {
+    if item_com_tecla(
+        ui,
+        "config",
+        "Configurações",
+        true,
+        false,
+        None,
+        Some("Ctrl ,"),
+    ) {
         ir = Some(Ir::Configuracoes);
     }
     ui.add_space(8.0);
