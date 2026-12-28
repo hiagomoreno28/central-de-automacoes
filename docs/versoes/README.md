@@ -4,7 +4,8 @@ Cada pasta `vX.Y/` tem um `NOTAS.md` com o que mudou naquela versão, os PRs que
 
 | Versão | Data | PRs | Resumo |
 |---|---|---|---|
-| [v5.26](v5.26/NOTAS.md) | 23/12/2026 | este | Design novo, etapa 6: Gargalos com o dia em que cada empresa fechou, mês a mês |
+| [v5.27](v5.27/NOTAS.md) | 28/12/2026 | este | Design novo, etapa 6: linha do tempo por departamento em Prazos |
+| [v5.26](v5.26/NOTAS.md) | 23/12/2026 | [8](https://github.com/hiagomoreno28/central-de-automacoes/pull/8) | Design novo, etapa 6: Gargalos com o dia em que cada empresa fechou, mês a mês |
 | [v5.25](v5.25/NOTAS.md) | 23/12/2026 | [7](https://github.com/hiagomoreno28/central-de-automacoes/pull/7) | Design novo, etapa 5: Empresas só com a lista, e o checklist ao clicar |
 | [v5.24](v5.24/NOTAS.md) | 23/12/2026 | [6](https://github.com/hiagomoreno28/central-de-automacoes/pull/6) | Design novo, etapa 4: tela do Mês com indicadores, checklists no quadro e a grade de empresas por tarefas |
 | [v5.23](v5.23/NOTAS.md) | 23/12/2026 | [5](https://github.com/hiagomoreno28/central-de-automacoes/pull/5) | Design novo, etapa 3: duplo clique no dia abre a conciliação dele, com tirar do TXT, mudar a conta e observação |

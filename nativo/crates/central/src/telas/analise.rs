@@ -3,7 +3,7 @@
 //! lado). Tudo sai das marcações do `fechamento/MM-AAAA.json` (`eventos`); sem marcações, as telas dizem que
 //! ainda não há histórico em vez de inventar números.
 
-use super::mes::{cartao, cores_situacao, ddmm, nome_mes, selo, texto};
+use super::mes::{atrasada, cartao, cores_situacao, ddmm, nome_mes, selo, texto};
 use crate::{Central, Tela};
 use chrono::{Datelike, Duration as Dias, Local, NaiveDate, NaiveDateTime};
 use eframe::egui::{
@@ -444,7 +444,7 @@ fn prazos(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
     let w = ui.available_width();
     queima_ui(ui, w, tarefas, comp, hoje, ritmo, &prev);
     ui.add_space(18.0);
-    deptos_ui(ui, w, &prev, comp);
+    linha_do_tempo(ui, w, &prev, tarefas, comp, hoje);
     ui.add_space(18.0);
     // o que está segurando: abertas dos departamentos em risco (ou de todos, sem risco)
     let foco: Vec<Depto> = prev
@@ -539,7 +539,12 @@ fn queima_ui(
                 tema().painel,
             );
         }
-        let mostra = dias <= 31.0 || dd.day() % 2 == 1;
+        // a data do mês seguinte ("05/01") é mais larga que o dia
+        let mostra = if dd.month() == mes {
+            dias <= 31.0 || dd.day() % 2 == 1
+        } else {
+            dd.day().is_multiple_of(5)
+        };
         if mostra {
             p.text(
                 pos2(cx, area.bottom() + 12.0),
@@ -576,7 +581,7 @@ fn queima_ui(
         );
     }
     // limites dos departamentos
-    for pv in prev {
+    for (i, pv) in prev.iter().enumerate() {
         if let Some(l) = pv.prazo.limite.filter(|l| *l <= ate) {
             let (forte, _, _) = cor_depto(pv.depto.nome());
             let xx = x(l);
@@ -588,7 +593,7 @@ fn queima_ui(
             p.text(
                 pos2(
                     if perto_do_fim { xx - 4.0 } else { xx + 4.0 },
-                    area.top() + 2.0,
+                    area.top() + 2.0 + i as f32 * 14.0, // um embaixo do outro: os limites ficam perto
                 ),
                 if perto_do_fim {
                     Align2::RIGHT_TOP
@@ -658,152 +663,336 @@ fn queima_ui(
     }
 }
 
-fn deptos_ui(ui: &mut Ui, w: f32, prev: &[Previsao], comp: &str) {
-    let alto = 18.0 + 30.0 + prev.len() as f32 * 46.0 + 12.0;
-    let d = cartao_titulo(
-        ui,
-        w,
-        alto,
-        "Cada departamento: previsão contra meta e limite",
-        "losango = meta · traço = limite · círculo = previsão",
-    );
-    let p = ui.painter().clone();
+/// O que uma faixa da linha do tempo mostra.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Faixa {
+    /// alguma tarefa em andamento ou feita no dia
+    Trabalho,
+    /// alguma tarefa aguardando alguém ou com erro
+    Parada,
+}
+
+/// Os dias do mês do fechamento em que o departamento teve tarefa em `faixa`, até `hoje`, juntando os seguidos:
+/// (primeiro dia, último dia, tarefas).
+fn dias_da_faixa<'a>(
+    tarefas: &[&'a Tarefa],
+    inicio: NaiveDate,
+    hoje: NaiveDate,
+    faixa: Faixa,
+) -> Vec<(u32, u32, Vec<&'a Tarefa>)> {
+    let vale = |s: Situacao| match faixa {
+        Faixa::Trabalho => matches!(s, Situacao::Andamento | Situacao::Feita),
+        Faixa::Parada => matches!(s, Situacao::Aguardando | Situacao::Erro),
+    };
+    let no_dia = |t: &Tarefa, dia: NaiveDate| {
+        if t.eventos.is_empty() {
+            // feita pelos arquivos: só se sabe o dia
+            return faixa == Faixa::Trabalho && fechamento::feita_em(t) == Some(dia);
+        }
+        t.eventos.iter().enumerate().any(|(i, (q, s))| {
+            let de = q.date();
+            // a feita conta só no dia em que ficou feita; a situação atual vai até hoje
+            let ate = match t.eventos.get(i + 1) {
+                _ if *s == Situacao::Feita => de,
+                Some((fim, _)) => fim.date(),
+                None => hoje,
+            };
+            vale(*s) && de <= dia && dia <= ate
+        })
+    };
+    let mut v: Vec<(u32, u32, Vec<&Tarefa>)> = Vec::new();
+    let mut dia = inicio;
+    while dia <= hoje && (dia.year(), dia.month()) == (inicio.year(), inicio.month()) {
+        let doas: Vec<&Tarefa> = tarefas.iter().copied().filter(|t| no_dia(t, dia)).collect();
+        if !doas.is_empty() {
+            match v.last_mut() {
+                Some((_, ate, lista)) if *ate + 1 == dia.day() => {
+                    *ate = dia.day();
+                    for t in doas {
+                        if !lista.iter().any(|x| x.chave == t.chave) {
+                            lista.push(t);
+                        }
+                    }
+                }
+                _ => v.push((dia.day(), dia.day(), doas)),
+            }
+        }
+        dia += Dias::days(1);
+    }
+    v
+}
+
+/// "3 a 9/12, parada: Estoque (Gabardine), ... e mais 4", na dica da faixa.
+fn dica_da_faixa(faixa: Faixa, de: u32, ate: u32, mes: u32, tarefas: &[&Tarefa]) -> String {
+    let dias = if de == ate {
+        format!("{de:02}/{mes:02}")
+    } else {
+        format!("{de:02} a {ate:02}/{mes:02}")
+    };
+    let nome = match faixa {
+        Faixa::Trabalho => "trabalho",
+        Faixa::Parada => "espera ou erro",
+    };
+    let mut txt = format!("{dias}, {nome}");
+    for t in tarefas.iter().take(6) {
+        txt.push_str(&format!("\n{}, {}", t.nome, t.empresa));
+    }
+    if tarefas.len() > 6 {
+        txt.push_str(&format!("\ne mais {}", tarefas.len() - 6));
+    }
+    txt
+}
+
+/// Faixa de trabalho (cheia) ou de espera (riscada, para se distinguir sem a cor).
+fn desenhar_faixa(p: &egui::Painter, r: Rect, faixa: Faixa) {
+    match faixa {
+        Faixa::Trabalho => {
+            p.rect_filled(r, 4.0, tema().verde);
+        }
+        Faixa::Parada => {
+            let cor = tema().ambar;
+            p.rect_filled(r, 4.0, tema().ambar_fundo);
+            let dentro = p.with_clip_rect(r.shrink(1.0).intersect(p.clip_rect()));
+            let mut x = r.left() - r.height();
+            while x < r.right() {
+                dentro.line_segment(
+                    [pos2(x, r.bottom()), pos2(x + r.height(), r.top())],
+                    Stroke::new(1.5, cor),
+                );
+                x += 6.0;
+            }
+            p.rect_stroke(r, 4.0, Stroke::new(1.0, cor), StrokeKind::Inside);
+        }
+    }
+}
+
+fn losango(p: &egui::Painter, c: egui::Pos2) {
+    p.add(Shape::convex_polygon(
+        vec![
+            c + vec2(0.0, -6.0),
+            c + vec2(6.0, 0.0),
+            c + vec2(0.0, 6.0),
+            c + vec2(-6.0, 0.0),
+        ],
+        tema().elevado,
+        Stroke::new(1.5, tema().tinta),
+    ));
+}
+
+fn marca_previsao(p: &egui::Painter, c: egui::Pos2) {
+    p.circle_filled(c, 7.0, tema().elevado);
+    p.circle_filled(c, 5.0, tema().tinta);
+}
+
+/// A linha do tempo: em cada departamento, os dias de trabalho e os de espera, a meta, o limite e a previsão.
+fn linha_do_tempo(
+    ui: &mut Ui,
+    w: f32,
+    prev: &[Previsao],
+    tarefas: &[Tarefa],
+    comp: &str,
+    hoje: NaiveDate,
+) {
+    // na janela estreita, o prazo e a previsão vão para baixo das faixas
+    let estreita = w < 796.0;
+    const FAIXAS: f32 = 58.0;
+    let linha = FAIXAS + if estreita { 26.0 } else { 0.0 };
     let Some((ano, mes)) = fechamento::mes_do_fechamento(comp) else {
         return;
     };
+    let alto = 18.0 + 30.0 + 24.0 + prev.len() as f32 * linha + 30.0 + 12.0;
+    let d = cartao_titulo(ui, w, alto, "Linha do tempo por departamento", "");
+    let p = ui.painter().clone();
     let inicio = NaiveDate::from_ymd_opt(ano, mes, 1).expect("1º do mês");
-    let col_nome = 150.0;
-    let col_tag = (d.width() * 0.3).clamp(200.0, 280.0);
-    let barra_x0 = d.left() + col_nome;
-    let barra_w = d.width() - col_nome - col_tag - 16.0;
-    let escala = 31.0f32;
+    let w_nome = if estreita { 110.0 } else { 150.0 };
+    let w_tag = if estreita { 0.0 } else { 250.0 };
+    let x0 = d.left() + w_nome;
+    let w_dias = d.width() - w_nome - w_tag - if estreita { 0.0 } else { 16.0 };
+    let ultimo = (inicio + Dias::days(31)).with_day(1).expect("dia 1") - Dias::days(1);
+    let n = ultimo.day() as f32;
+    let lw = w_dias / n;
+    // o meio do dia; depois do fim do mês, fica na borda
     let xd = |dia: NaiveDate| {
-        barra_x0 + (((dia - inicio).num_days() as f32 + 1.0) / escala).min(1.0) * barra_w
+        x0 + (((dia - inicio).num_days() as f32 + 0.5) * lw).clamp(0.0, w_dias - 2.0)
     };
-    let mut yy = d.top() + 4.0;
-    for pv in prev {
-        let (_, fundo, tinta) = cor_depto(pv.depto.nome());
+    let topo = d.top() + 24.0;
+    let base = topo + prev.len() as f32 * linha;
+    for k in 0..ultimo.day() {
+        let dia = inicio + Dias::days(k.into());
+        let cx = x0 + (k as f32 + 0.5) * lw;
+        if !fechamento::dia_util(dia) {
+            p.rect_filled(
+                Rect::from_min_max(pos2(cx - lw / 2.0, topo), pos2(cx + lw / 2.0, base)),
+                0.0,
+                tema().painel,
+            );
+        }
+        if lw > 17.0 || dia.day() % 2 == 1 {
+            p.text(
+                pos2(cx, topo - 12.0),
+                Align2::CENTER_CENTER,
+                dia.day().to_string(),
+                fonte(if dia == hoje { "legenda_m" } else { "contagem" }),
+                if dia == hoje {
+                    tema().tinta
+                } else {
+                    tema().sutil
+                },
+            );
+        }
+    }
+    let mes_aberto = (hoje.year(), hoje.month()) == (ano, mes);
+    for (i, pv) in prev.iter().enumerate() {
+        let y = topo + i as f32 * linha;
+        let meio = y + FAIXAS / 2.0;
+        p.hline(d.x_range(), y, Stroke::new(1.0, tema().linha));
+        let doas: Vec<&Tarefa> = tarefas.iter().filter(|t| t.depto == pv.depto).collect();
+        let atrasadas = doas.iter().filter(|t| atrasada(t, comp, hoje)).count();
         p.text(
-            pos2(d.left(), yy + 8.0),
+            pos2(d.left(), meio - 10.0),
             Align2::LEFT_CENTER,
             pv.depto.nome(),
             fonte("corpo_m"),
             tema().tinta,
         );
-        p.text(
-            pos2(d.left(), yy + 26.0),
+        let feitas = p.text(
+            pos2(d.left(), meio + 9.0),
             Align2::LEFT_CENTER,
             format!("{} de {}", pv.feitas, pv.total),
             fonte("legenda"),
-            tema().sutil,
+            tema().apagado,
         );
-        let trilho = Rect::from_min_size(pos2(barra_x0, yy + 4.0), vec2(barra_w, 26.0));
-        p.rect_filled(trilho, 8.0, tema().painel);
-        if let Some(dt) = pv.data {
-            p.rect_filled(
-                Rect::from_min_max(trilho.min, pos2(xd(dt), trilho.bottom())),
-                8.0,
-                fundo,
+        if atrasadas > 0 && !estreita {
+            p.text(
+                pos2(feitas.right() + 8.0, meio + 9.0),
+                Align2::LEFT_CENTER,
+                super::plural(atrasadas, "atrasada", "atrasadas"),
+                fonte("legenda"),
+                tema().vermelho_tinta,
             );
         }
-        if let (Some(m), Some(l)) = (pv.prazo.meta, pv.prazo.limite) {
-            if m != l {
-                let c = pos2(xd(m) - 4.0, trilho.center().y);
-                let s = 7.0;
-                p.add(Shape::convex_polygon(
-                    vec![
-                        c + vec2(0.0, -s),
-                        c + vec2(s, 0.0),
-                        c + vec2(0.0, s),
-                        c + vec2(-s, 0.0),
-                    ],
-                    tema().verde,
-                    Stroke::new(1.5, tema().elevado),
-                ));
+        for (faixa, yf) in [(Faixa::Trabalho, meio - 15.0), (Faixa::Parada, meio + 2.0)] {
+            for (de, ate, lista) in dias_da_faixa(&doas, inicio, hoje, faixa) {
+                let r = Rect::from_min_max(
+                    pos2(x0 + (de - 1) as f32 * lw + 1.0, yf),
+                    pos2(x0 + ate as f32 * lw - 1.0, yf + 13.0),
+                );
+                desenhar_faixa(&p, r, faixa);
+                let id =
+                    ui.scope_id()
+                        .with(("faixa", pv.depto.nome(), faixa == Faixa::Trabalho, de));
+                ui.interact(r, id, Sense::hover())
+                    .on_hover_text(dica_da_faixa(faixa, de, ate, mes, &lista));
             }
         }
         if let Some(l) = pv.prazo.limite {
-            let xx = xd(l) - 4.0;
-            p.rect_filled(
-                Rect::from_min_max(
-                    pos2(xx - 2.0, trilho.top() - 3.0),
-                    pos2(xx + 2.0, trilho.bottom() + 3.0),
-                ),
-                2.0,
-                tema().vermelho,
-            );
+            let x = xd(l) + lw / 2.0;
+            let cor = if l < hoje && pv.feitas < pv.total {
+                tema().vermelho
+            } else {
+                tema().tinta
+            };
+            p.vline(x, (y + 8.0)..=(y + FAIXAS - 8.0), Stroke::new(2.0, cor));
         }
-        if let Some(dt) = pv.data {
-            let c = pos2(xd(dt) - 4.0, trilho.center().y);
-            p.circle_filled(c, 9.0, tema().elevado);
-            p.circle_filled(
-                c,
-                7.0,
-                if pv.rumo == Rumo::Feito {
-                    tema().verde
-                } else {
-                    tema().tinta
-                },
-            );
+        if let Some(m) = pv.prazo.meta.filter(|m| Some(*m) != pv.prazo.limite) {
+            losango(&p, pos2(xd(m), meio));
         }
-        let (tag, f, t) = match pv.rumo {
-            Rumo::Feito => (
-                format!(
-                    "Feito{}",
-                    pv.data
-                        .map(|d| format!(" em {}", ddmm(d)))
-                        .unwrap_or_default()
-                ),
-                tema().positivo_fundo,
-                tema().positivo,
-            ),
-            Rumo::NaMeta => (
-                format!(
-                    "Previsão {}, na meta",
-                    pv.data.map(ddmm).unwrap_or_default()
-                ),
-                tema().positivo_fundo,
-                tema().positivo,
-            ),
-            Rumo::DepoisDaMeta => (
-                format!(
-                    "Previsão {}, depois da meta",
-                    pv.data.map(ddmm).unwrap_or_default()
-                ),
-                tema().ambar_fundo,
-                tema().ambar_tinta,
-            ),
-            Rumo::Atrasa(n) => (
-                format!(
-                    "Previsão {}, {} atrasado",
-                    pv.data.map(ddmm).unwrap_or_default(),
-                    if n == 1 {
-                        "1 dia útil".to_string()
-                    } else {
-                        format!("{n} dias úteis")
-                    }
-                ),
-                tema().vermelho_fundo,
-                tema().vermelho_tinta,
-            ),
-            Rumo::SemRitmo => ("Sem ritmo ainda".into(), tema().painel, tema().apagado),
-            Rumo::SemData => ("Depende da apuração".into(), tema().painel, tema().apagado),
+        if let Some(q) = pv.data.filter(|_| pv.rumo != Rumo::Feito) {
+            marca_previsao(&p, pos2(xd(q), meio));
+        }
+        let (tag, fundo, cor) = situacao_do_prazo(pv);
+        let prazo = match (pv.prazo.meta, pv.prazo.limite) {
+            (Some(m), Some(l)) if m != l => format!("meta {}, limite {}", ddmm(m), ddmm(l)),
+            (_, Some(l)) => format!("limite {}", ddmm(l)),
+            _ => "sem data fixa".into(),
         };
-        let _ = tinta;
-        let tw = medir(ui, &tag, fonte("legenda_m"), f32::INFINITY).x + 20.0;
-        let tr = Rect::from_min_size(
-            pos2(d.right() - col_tag, yy + 4.0),
-            vec2(tw.min(col_tag), 26.0),
+        let (px, py, sx, sy) = if estreita {
+            let wp = medir(ui, &prazo, fonte("legenda"), f32::INFINITY).x;
+            let y = y + FAIXAS - 4.0;
+            (x0, y, x0 + wp + 10.0, y)
+        } else {
+            let x = d.right() - w_tag;
+            (x, meio - 19.0, x, meio + 1.0)
+        };
+        let cinza = tema().apagado;
+        texto(
+            ui,
+            pos2(px, py),
+            &prazo,
+            fonte("legenda"),
+            cinza,
+            w_dias.max(w_tag),
+            1,
         );
-        p.rect_filled(tr, 13.0, f);
-        p.text(
-            tr.center(),
-            Align2::CENTER_CENTER,
-            tag,
-            fonte("legenda_m"),
-            t,
-        );
-        yy += 46.0;
+        selo(ui, pos2(sx, sy), &tag, fundo, cor);
+    }
+    if mes_aberto {
+        p.vline(xd(hoje), topo..=base, Stroke::new(1.0, tema().tinta));
+    }
+    // legenda
+    let y = base + 20.0;
+    let mut x = d.left();
+    for (i, t) in ["trabalho", "espera ou erro", "meta", "limite", "previsão"]
+        .into_iter()
+        .enumerate()
+    {
+        let r = Rect::from_min_size(pos2(x, y - 5.0), vec2(20.0, 10.0));
+        match i {
+            0 => desenhar_faixa(&p, r, Faixa::Trabalho),
+            1 => desenhar_faixa(&p, r, Faixa::Parada),
+            2 => losango(&p, r.center()),
+            3 => {
+                p.vline(
+                    r.center().x,
+                    (y - 7.0)..=(y + 7.0),
+                    Stroke::new(2.0, tema().tinta),
+                );
+            }
+            _ => marca_previsao(&p, r.center()),
+        }
+        x = p
+            .text(
+                pos2(x + 26.0, y),
+                Align2::LEFT_CENTER,
+                t,
+                fonte("legenda"),
+                tema().apagado,
+            )
+            .right()
+            + 18.0;
+    }
+}
+
+/// Como o departamento fica pela previsão: texto, fundo e tinta do selo.
+fn situacao_do_prazo(pv: &Previsao) -> (String, Color32, Color32) {
+    let dia = pv.data.map(ddmm).unwrap_or_default();
+    match pv.rumo {
+        Rumo::Feito if dia.is_empty() => ("Feito".into(), tema().positivo_fundo, tema().positivo),
+        Rumo::Feito => (
+            format!("Feito em {dia}"),
+            tema().positivo_fundo,
+            tema().positivo,
+        ),
+        Rumo::NaMeta => (
+            format!("Previsão {dia}, na meta"),
+            tema().positivo_fundo,
+            tema().positivo,
+        ),
+        Rumo::DepoisDaMeta => (
+            format!("Previsão {dia}, depois da meta"),
+            tema().ambar_fundo,
+            tema().ambar_tinta,
+        ),
+        Rumo::Atrasa(n) => (
+            format!(
+                "Previsão {dia}, {} de atraso",
+                super::plural(n as usize, "dia útil", "dias úteis")
+            ),
+            tema().vermelho_fundo,
+            tema().vermelho_tinta,
+        ),
+        Rumo::SemRitmo => ("Sem ritmo ainda".into(), tema().painel, tema().apagado),
+        Rumo::SemData => ("Depende da apuração".into(), tema().painel, tema().apagado),
     }
 }
 
@@ -1438,4 +1627,38 @@ fn comparar(ui: &mut Ui, m: &Meses, agora: NaiveDateTime, ir: &mut Option<Ir>) {
         }
     }
     let _ = StrokeKind::Inside;
+}
+
+#[cfg(test)]
+mod testes {
+    use super::super::mes::testes::tarefa;
+    use super::*;
+
+    #[test]
+    fn dias_de_trabalho_e_de_espera() {
+        let em = |dia| {
+            NaiveDate::from_ymd_opt(2026, 12, dia)
+                .unwrap()
+                .and_hms_opt(9, 0, 0)
+                .unwrap()
+        };
+        let com = |id: &str, ev: &[(u32, Situacao)]| {
+            let mut t = tarefa("Tecmobil", id, Depto::Fiscal, ev.last().unwrap().1);
+            t.eventos = ev.iter().map(|(d, s)| (em(*d), *s)).collect();
+            t
+        };
+        use Situacao::*;
+        let a = com("a", &[(2, Andamento), (4, Aguardando), (8, Feita)]);
+        let b = com("b", &[(10, Andamento)]);
+        let dias = |faixa| {
+            let (inicio, hoje) = (em(1).date(), em(12).date());
+            dias_da_faixa(&[&a, &b], inicio, hoje, faixa)
+                .into_iter()
+                .map(|(de, ate, t)| (de, ate, t.len()))
+                .collect::<Vec<_>>()
+        };
+        // a feita conta só no dia 8; a que segue em andamento vai até hoje
+        assert_eq!(dias(Faixa::Trabalho), [(2, 4, 1), (8, 8, 1), (10, 12, 1)]);
+        assert_eq!(dias(Faixa::Parada), [(4, 8, 1)]);
+    }
 }
