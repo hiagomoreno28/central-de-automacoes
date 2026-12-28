@@ -99,6 +99,7 @@ fn cfg() -> Config {
             .collect(),
         ),
         arquivo_empresa: PathBuf::new(),
+        fornecedores: HashSet::new(),
         contas_desconto: Vec::new(),
         arquivo_desconto: PathBuf::new(),
     }
@@ -118,6 +119,7 @@ fn banco(compensacao: bool) -> Banco {
         stone: false,
         sem_extrato: false,
         contas: Vec::new(),
+        proprio: None,
         desconto: false,
     }
 }
@@ -2375,4 +2377,187 @@ fn observacoes_no_historico() {
     assert_eq!(decisoes(&h, "Gabardine", "09/2026", "itau"), ids);
     assert!(observacoes(&h, "Gabardine", "10/2026", "itau").is_empty());
     assert!(h.get("Gabardine").is_none());
+}
+
+/// Empresa de mentira com dois bancos e `"contas_por_banco"` só quando `separadas`.
+fn cadastro_de_dois_bancos(nome: &str, separadas: bool) -> (std::path::PathBuf, Cadastro) {
+    let raiz = std::env::temp_dir().join(format!("impext_{nome}_{}", std::process::id()));
+    std::fs::remove_dir_all(&raiz).ok();
+    let emp = raiz.join("cadastro/empresas/modelo");
+    std::fs::create_dir_all(&emp).unwrap();
+    std::fs::create_dir_all(raiz.join("cadastro/geral")).unwrap();
+    let gravar = |p: std::path::PathBuf, v: Value| nucleo::json::gravar(&p, &v).unwrap();
+    gravar(
+        raiz.join("cadastro/geral/importacao_extrato.json"),
+        json!({"ofx": {"regras": [
+            {"id": "rendimento", "texto": ["REND PAGO"], "chave": "RENDIMENTO"}
+        ]}}),
+    );
+    gravar(
+        emp.join("empresa.json"),
+        json!({"nome": "Modelo", "pasta": "", "automacoes": ["importacao_extrato"]}),
+    );
+    gravar(
+        emp.join("bancos.json"),
+        json!([
+            {"id": "um", "banco": "BANCO UM", "contabil": "11"},
+            {"id": "dois", "banco": "BANCO DOIS", "contabil": "12",
+             "contas": [{"historico": "APLICACAO", "nome": "", "conta": "68"}]}
+        ]),
+    );
+    let mut regras = json!({
+        "contas": [
+            {"historico": "APLICACAO", "nome": "", "conta": "67"},
+            {"historico": "RENDIMENTO", "nome": "", "conta": "500"},
+            {"historico": "TARIFA", "nome": "*", "conta": "389", "prefixo": "TAR"}
+        ],
+        "ofx": {"regras": [
+            {"id": "tela_saida_tarifa", "texto": ["TARIFA"], "tipo": "saida", "chave": "TARIFA"}
+        ]}
+    });
+    if separadas {
+        regras["contas_por_banco"] = json!(true);
+    }
+    gravar(emp.join("importacao_extrato.json"), regras);
+    let cad = Cadastro::da_raiz(&raiz);
+    (raiz, cad)
+}
+
+fn ler_modelo(cad: &Cadastro) -> Config {
+    let (todas, erros) = cad.empresas();
+    assert!(erros.is_empty());
+    config(cad, &todas[0]).unwrap()
+}
+
+fn conta_do_extrato(c: &Config, banco: usize, valor: f64, memo: &str) -> String {
+    let dia = NaiveDate::from_ymd_opt(2026, 7, 1).unwrap();
+    sugerir_do_extrato(c, &c.bancos[banco], dia, valor, memo).conta
+}
+
+#[test]
+fn contas_separadas_mudam_so_no_banco_escolhido() {
+    let (raiz, cad) = cadastro_de_dois_bancos("separadas", true);
+    let empresa = raiz.join("cadastro/empresas/modelo/importacao_extrato.json");
+    let antes = std::fs::read(&empresa).unwrap();
+    let c = ler_modelo(&cad);
+    // os dois começam com as contas da empresa, e a que o banco já tinha no bancos.json vale por cima
+    for b in [0, 1] {
+        assert_eq!(conta_do_extrato(&c, b, -30.0, "TARIFA PACOTE"), "389");
+        assert_eq!(conta_do_extrato(&c, b, 5.0, "REND PAGO"), "500");
+        assert_eq!(c.contas_cadastradas(&c.bancos[b]).unwrap().len(), 3);
+        assert!(!c.arquivo_de(&c.bancos[b]).exists());
+    }
+    let aplicacao = |c: &Config, b: usize| {
+        let v = c.contas_cadastradas(&c.bancos[b]).unwrap();
+        v.iter()
+            .find(|r| r.historico == "APLICACAO")
+            .map(|r| r.conta.clone())
+    };
+    assert_eq!(aplicacao(&c, 0).as_deref(), Some("67"));
+    assert_eq!(aplicacao(&c, 1).as_deref(), Some("68"));
+
+    // no segundo: muda uma conta, apaga outra e cria uma regra do extrato
+    let arq = c.arquivo_para_gravar(&c.bancos[1]).unwrap();
+    gravar_conta(arq, "TARIFA", "*", IGNORAR).unwrap();
+    gravar_conta(arq, "APLICACAO", "", "").unwrap();
+    gravar_regra_ofx(arq, "SEGURO", false, "", "700").unwrap();
+    let c = ler_modelo(&cad);
+    assert_eq!(conta_do_extrato(&c, 1, -30.0, "TARIFA PACOTE"), IGNORAR);
+    assert_eq!(conta_do_extrato(&c, 1, -9.0, "SEGURO"), "700");
+    assert_eq!(conta_do_extrato(&c, 1, 5.0, "REND PAGO"), "500");
+    // a apagada não volta pela lista da empresa nem pelo bancos.json
+    assert_eq!(aplicacao(&c, 1), None);
+    // o primeiro e o arquivo da empresa ficam como estavam
+    assert_eq!(conta_do_extrato(&c, 0, -30.0, "TARIFA PACOTE"), "389");
+    assert_eq!(conta_do_extrato(&c, 0, -9.0, "SEGURO"), "");
+    assert_eq!(aplicacao(&c, 0).as_deref(), Some("67"));
+    assert_eq!(std::fs::read(&empresa).unwrap(), antes);
+    // gravar de novo não recomeça o arquivo do banco
+    c.arquivo_para_gravar(&c.bancos[1]).unwrap();
+    assert_eq!(
+        conta_do_extrato(&ler_modelo(&cad), 1, -9.0, "SEGURO"),
+        "700"
+    );
+    std::fs::remove_dir_all(raiz).ok();
+}
+
+#[test]
+fn sem_a_opcao_os_bancos_continuam_com_as_contas_da_empresa() {
+    let (raiz, cad) = cadastro_de_dois_bancos("juntas", false);
+    let c = ler_modelo(&cad);
+    assert!(c.bancos.iter().all(|b| b.proprio.is_none()));
+    let arq = c.arquivo_para_gravar(&c.bancos[1]).unwrap();
+    assert_eq!(arq, c.arquivo_empresa);
+    gravar_conta(arq, "TARIFA", "*", "390").unwrap();
+    let c = ler_modelo(&cad);
+    assert_eq!(conta_do_extrato(&c, 0, -30.0, "TARIFA"), "390");
+    std::fs::remove_dir_all(raiz).ok();
+}
+
+#[test]
+fn conta_de_fornecedor_vale_para_todos_os_bancos() {
+    let (raiz, cad) = cadastro_de_dois_bancos("fornecedores", true);
+    let empresa = raiz.join("cadastro/empresas/modelo/importacao_extrato.json");
+    let mut d: Value = nucleo::json::ler(&empresa).unwrap();
+    d["contas_fornecedores"] = json!(["9001", "9002"]);
+    d["contas"].as_array_mut().unwrap().extend([
+        json!({"historico": "*", "nome": "FORNECEDOR MODELO LTDA", "conta": "9001"}),
+        // regra da classe inteira, mesmo com conta de fornecedor: é de cada banco
+        json!({"historico": "VIAGEM", "nome": "*", "conta": "9002"}),
+    ]);
+    nucleo::json::gravar(&empresa, &d).unwrap();
+    let ver = |c: &Config, b: usize, h: &str, n: &str| {
+        Regras::do_banco(c, &c.bancos[b])
+            .achar(h, n)
+            .map(|(_, r)| r.conta.clone())
+            .unwrap_or_default()
+    };
+    let gravar = |b: usize, h: &str, n: &str, conta: &str, marcado: Option<bool>| {
+        let c = ler_modelo(&cad);
+        c.gravar(&c.bancos[b], h, n, conta, marcado).unwrap()
+    };
+    const F: &str = "FORNECEDOR MODELO LTDA";
+    // o nome do fornecedor continua valendo antes da classe, mesmo com a classe no arquivo do banco
+    assert!(!gravar(0, "VIAGEM", "*", "9001", None));
+    let c = ler_modelo(&cad);
+    assert_eq!(ver(&c, 0, "VIAGEM", F), "9001");
+    assert_eq!(ver(&c, 0, "VIAGEM", "OUTRO"), "9001");
+    assert_eq!(ver(&c, 1, "VIAGEM", "OUTRO"), "9002");
+
+    // conta da lista: todos os bancos, também o que já tinha arquivo
+    assert!(gravar(1, "*", F, "9002", None));
+    let c = ler_modelo(&cad);
+    assert_eq!(
+        (ver(&c, 0, "X", F), ver(&c, 1, "X", F)),
+        ("9002".into(), "9002".into())
+    );
+    assert!(Config::e_comum(&c.bancos[0], &regra("*", F, "9002")));
+    // fora da lista e sem marcar: só no banco; IGNORAR nunca é de todos, nem marcado
+    assert!(!gravar(1, "SITE", "NOVO LTDA", "9003", None));
+    assert!(!gravar(1, "*", F, IGNORAR, Some(true)));
+    let c = ler_modelo(&cad);
+    assert_eq!(ver(&c, 0, "SITE", "NOVO LTDA"), "");
+    assert_eq!(
+        (ver(&c, 0, "X", F), ver(&c, 1, "X", F)),
+        ("9002".into(), IGNORAR.into())
+    );
+    // marcada como fornecedor: entra na lista, vale para todos e a do banco sai da frente
+    assert!(gravar(1, "SITE", "NOVO LTDA", "9004", Some(true)));
+    let c = ler_modelo(&cad);
+    assert!(c.fornecedores.contains("9004"));
+    assert_eq!(ver(&c, 0, "SITE", "NOVO LTDA"), "9004");
+    assert_eq!(ver(&c, 1, "SITE", "NOVO LTDA"), "9004");
+    // desmarcada: só no banco
+    assert!(!gravar(0, "SITE", "NOVO LTDA", "9001", Some(false)));
+    assert_eq!(ver(&ler_modelo(&cad), 1, "SITE", "NOVO LTDA"), "9004");
+    // apagar a do banco volta para a de todos; apagar a de todos tira dos dois
+    assert!(!gravar(1, "*", F, "", None));
+    assert_eq!(ver(&ler_modelo(&cad), 1, "X", F), "9002");
+    assert!(gravar(1, "*", F, "", None));
+    let c = ler_modelo(&cad);
+    assert_eq!(
+        (ver(&c, 0, "X", F), ver(&c, 1, "X", F)),
+        (String::new(), String::new())
+    );
+    std::fs::remove_dir_all(raiz).ok();
 }

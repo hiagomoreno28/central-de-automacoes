@@ -4,7 +4,8 @@ Cada pasta `vX.Y/` tem um `NOTAS.md` com o que mudou naquela versão, os PRs que
 
 | Versão | Data | PRs | Resumo |
 |---|---|---|---|
-| [v5.35](v5.35/NOTAS.md) | 28/12/2026 | este | Importação de Extrato: data da coluna DtLanc do CSV do Sisplan, por banco |
+| [v5.36](v5.36/NOTAS.md) | 28/12/2026 | este | Importação de Extrato: cada banco com o seu cadastro de contas, com os fornecedores em comum |
+| [v5.35](v5.35/NOTAS.md) | 28/12/2026 | [17](https://github.com/hiagomoreno28/central-de-automacoes/pull/17) | Importação de Extrato: data da coluna DtLanc do CSV do Sisplan, por banco |
 | [v5.34](v5.34/NOTAS.md) | 28/12/2026 | [16](https://github.com/hiagomoreno28/central-de-automacoes/pull/16) | Cópia de segurança dos dados: automática, segunda pasta e restaurar |
 | [v5.33](v5.33/NOTAS.md) | 28/12/2026 | [15](https://github.com/hiagomoreno28/central-de-automacoes/pull/15) | Design novo, etapa 12: tela de Configurações e cadastro com a origem de cada regra |
 | [v5.32](v5.32/NOTAS.md) | 28/12/2026 | [14](https://github.com/hiagomoreno28/central-de-automacoes/pull/14) | Design novo, etapa 11: andamento do robô da Folha, por empresa |

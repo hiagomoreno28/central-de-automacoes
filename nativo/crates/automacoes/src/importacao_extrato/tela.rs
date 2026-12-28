@@ -87,9 +87,21 @@ fn chave_grupo(x: &Grupo) -> String {
     )
 }
 
+const DICA_FORNECEDOR: &str =
+    "Conta de fornecedor: vale para todos os bancos. Desmarcada, vale só para este banco.";
+
 /// Chave da linha na tela "Contas cadastradas".
 fn chave_regra(r: &Regra) -> String {
     format!("{}|{}", r.historico, r.nome)
+}
+
+/// Complemento do registro quando os bancos têm cadastro à parte: onde a conta ficou valendo.
+fn onde_gravou(banco: &Banco, comum: bool) -> String {
+    match (&banco.proprio, comum) {
+        (None, _) => String::new(),
+        (Some(_), true) => " (fornecedor: todos os bancos)".into(),
+        (Some(_), false) => format!(" (só no {})", banco.banco),
+    }
 }
 
 fn sem_regra(cfg: Option<&Config>, l: &Lanc) -> bool {
@@ -148,6 +160,8 @@ pub struct ImportacaoExtrato {
     marcada: Option<usize>,
     editando: Option<Editando>,
     digitada: String,
+    /// "Fornecedor" ao lado da conta digitada
+    digitada_fornecedor: Option<bool>,
     /// contrapartida pelo texto do extrato: o texto (contém) e o histórico com que entra
     digitado_texto: String,
     digitado_hist: String,
@@ -157,6 +171,8 @@ pub struct ImportacaoExtrato {
     para: HashMap<String, String>,
     textos: HashMap<String, String>,
     ignorar: HashSet<String>,
+    /// "Fornecedor" marcado ou desmarcado no De-Para; sem escolha, vale a lista da empresa
+    fornecedor: HashMap<String, bool>,
     /// tela "Contas cadastradas": as regras do arquivo da empresa, a busca, a conta nova e o Apagar de cada uma,
     /// e o passo para onde o Voltar leva
     cad: Vec<Regra>,
@@ -206,6 +222,7 @@ impl ImportacaoExtrato {
             marcada: None,
             editando: None,
             digitada: String::new(),
+            digitada_fornecedor: None,
             digitado_texto: String::new(),
             digitado_hist: String::new(),
             lado_credito: true,
@@ -213,6 +230,7 @@ impl ImportacaoExtrato {
             para: HashMap::new(),
             textos: HashMap::new(),
             ignorar: HashSet::new(),
+            fornecedor: HashMap::new(),
             cad: Vec::new(),
             cad_busca: String::new(),
             cad_para: HashMap::new(),
@@ -260,6 +278,7 @@ impl ImportacaoExtrato {
         self.para.clear();
         self.textos.clear();
         self.ignorar.clear();
+        self.fornecedor.clear();
         self.busca.clear();
         self.confirmar = None;
         self.ordem_dias = None;
@@ -450,13 +469,16 @@ impl ImportacaoExtrato {
             return;
         };
         if let Some(entrada) = ed.ofx {
-            match gravar_regra_ofx(
-                &cfg.arquivo_empresa,
-                &self.digitado_texto,
-                entrada,
-                &self.digitado_hist,
-                &self.digitada,
-            ) {
+            let gravada = cfg.arquivo_para_gravar(&banco).and_then(|arq| {
+                gravar_regra_ofx(
+                    arq,
+                    &self.digitado_texto,
+                    entrada,
+                    &self.digitado_hist,
+                    &self.digitada,
+                )
+            });
+            match gravada {
                 Ok(h) => {
                     self.escrever(&format!(
                         "Contrapartida {} gravada no cadastro: {} com \"{}\" no extrato entra como {h}.",
@@ -474,20 +496,22 @@ impl ImportacaoExtrato {
             return;
         }
         let conta = norm(&self.digitada);
-        match gravar_conta(cfg.arquivo_de(&banco), &ed.historico, &ed.nome, &conta) {
-            Ok(()) => {
+        let marcado = self.digitada_fornecedor;
+        match cfg.gravar(&banco, &ed.historico, &ed.nome, &conta, marcado) {
+            Ok(comum) => {
                 let quem = if ed.nome.is_empty() {
                     ed.historico.clone()
                 } else {
                     format!("{} | {}", ed.historico, ed.nome)
                 };
                 self.escrever(&format!(
-                    "Conta {} gravada no cadastro para {quem}.",
+                    "Conta {} gravada no cadastro para {quem}{}.",
                     if conta.is_empty() {
                         "(apagada)"
                     } else {
                         &conta
-                    }
+                    },
+                    onde_gravou(&banco, comum)
                 ));
                 self.ler_cadastro();
                 self.processar();
@@ -955,7 +979,8 @@ impl ImportacaoExtrato {
             });
         });
         ui.add_space(6.0);
-        nota(ui, "Digite a conta do Domínio em \"Para\" e clique em Gravar: fica no cadastro da empresa e vale para todos os bancos e os próximos meses. No que só o extrato tem dá para encurtar o texto para a parte que se repete (ex.: TARIFA). \"No ajuste\" já tem conta e pode ficar assim.");
+        let vale = self.onde_vale();
+        nota(ui, &format!("Digite a conta do Domínio em \"Para\" e clique em Gravar: fica no cadastro. {vale} No que só o extrato tem dá para encurtar o texto para a parte que se repete (ex.: TARIFA). \"No ajuste\" já tem conta e pode ficar assim."));
         ui.add_space(8.0);
         let busca = norm(&self.busca);
         let linhas: Vec<&Grupo> = todos
@@ -969,6 +994,9 @@ impl ImportacaoExtrato {
             .collect();
         const ALTO: f32 = 46.0;
         let (w_qtd, w_valor, w_sit, w_para, w_ign) = (50.0, 110.0, 190.0, 150.0, 70.0);
+        // só quando cada banco tem o seu cadastro: a conta de fornecedor é a que vale para todos
+        let separado = self.banco_atual().filter(|b| b.proprio.is_some());
+        let w_forn = if separado.is_some() { 80.0 } else { 0.0 };
         Frame::NONE
             .fill(tema().elevado)
             .corner_radius(14)
@@ -978,10 +1006,10 @@ impl ImportacaoExtrato {
                 ui.set_min_width(ui.available_width());
                 ui.spacing_mut().item_spacing.x = 12.0;
                 let w_de = (ui.available_width()
-                    - (w_qtd + w_valor + w_sit + w_para + w_ign)
-                    - 5.0 * 12.0)
+                    - (w_qtd + w_valor + w_sit + w_para + w_ign + w_forn)
+                    - if separado.is_some() { 6.0 } else { 5.0 } * 12.0)
                     .max(260.0);
-                let colunas = [
+                let mut colunas = vec![
                     ("De", w_de, false),
                     ("Qtd", w_qtd, true),
                     ("Valor", w_valor, true),
@@ -989,6 +1017,9 @@ impl ImportacaoExtrato {
                     ("Para (conta)", w_para, false),
                     ("Ignorar", w_ign, false),
                 ];
+                if separado.is_some() {
+                    colunas.push(("Fornecedor", w_forn, false));
+                }
                 let faixa = egui::Rect::from_min_size(
                     ui.cursor().min - vec2(6.0, 2.0),
                     vec2(ui.available_width() + 12.0, 28.0),
@@ -1120,6 +1151,21 @@ impl ImportacaoExtrato {
                                         }
                                     }
                                 });
+                                let (Some(cfg), Some(b)) = (&self.cfg, &separado) else {
+                                    return;
+                                };
+                                let conta = self.para.get(&k).map_or("", |c| c.as_str());
+                                let marcado = self.fornecedor.get(&k).copied();
+                                if let (None, Some(mut f)) =
+                                    (x.ed.ofx, cfg.de_fornecedor(b, &x.ed.nome, conta, marcado))
+                                {
+                                    ui.allocate_ui_with_layout(vec2(w_forn, ALTO), esq, |ui| {
+                                        ui.set_min_width(w_forn);
+                                        if ui.checkbox(&mut f, "").on_hover_text(DICA_FORNECEDOR).changed() {
+                                            self.fornecedor.insert(k.clone(), f);
+                                        }
+                                    });
+                                }
                             });
                             let y = ui.cursor().min.y.max(topo + ALTO);
                             let r = ui.max_rect();
@@ -1165,8 +1211,9 @@ impl ImportacaoExtrato {
                             if entrada { "entrada" } else { "saída" },
                             norm(&t)
                         ),
-                        gravar_regra_ofx(&cfg.arquivo_empresa, &t, entrada, &x.ed.texto, &conta)
-                            .map(|_| ()),
+                        cfg.arquivo_para_gravar(&banco)
+                            .and_then(|a| gravar_regra_ofx(a, &t, entrada, &x.ed.texto, &conta))
+                            .map(|_| onde_gravou(&banco, banco.proprio.is_none())),
                     )
                 }
                 None => (
@@ -1175,15 +1222,23 @@ impl ImportacaoExtrato {
                     } else {
                         format!("{} | {}", x.ed.historico, x.ed.nome)
                     },
-                    gravar_conta(cfg.arquivo_de(&banco), &x.ed.historico, &x.ed.nome, &conta),
+                    cfg.gravar(
+                        &banco,
+                        &x.ed.historico,
+                        &x.ed.nome,
+                        &conta,
+                        self.fornecedor.get(&k).copied(),
+                    )
+                    .map(|comum| onde_gravou(&banco, comum)),
                 ),
             };
             match r {
-                Ok(()) => {
-                    feitas.push(format!("  {quem} -> {conta}"));
+                Ok(onde) => {
+                    feitas.push(format!("  {quem} -> {conta}{onde}"));
                     self.para.remove(&k);
                     self.textos.remove(&k);
                     self.ignorar.remove(&k);
+                    self.fornecedor.remove(&k);
                 }
                 Err(e) => erros.push(format!("{quem}: {e}")),
             }
@@ -1215,12 +1270,29 @@ impl ImportacaoExtrato {
             self.cad.clear();
             return;
         };
-        match contas_da_empresa(cfg.arquivo_de(&banco)) {
+        match cfg.contas_cadastradas(&banco) {
             Ok(v) => self.cad = v,
             Err(e) => {
                 self.cad.clear();
                 self.aviso = Some(format!("Não consegui ler o cadastro:\n{e}"));
             }
+        }
+    }
+
+    /// Para quem vale a conta gravada com o banco escolhido, para dizer na tela.
+    fn onde_vale(&self) -> String {
+        match self.banco_atual() {
+            Some(b) if b.desconto => {
+                "Contas do desconto de duplicatas: valem só para os fundos, não para os bancos."
+                    .into()
+            }
+            Some(b) if b.proprio.is_some() => {
+                format!(
+                    "Vale só para o {} e os próximos meses dele; conta de fornecedor vale para todos os bancos.",
+                    b.banco
+                )
+            }
+            _ => "Vale para todos os bancos e os próximos meses.".into(),
         }
     }
 
@@ -1239,12 +1311,13 @@ impl ImportacaoExtrato {
             .count()
     }
 
-    /// Os textos do extrato que entram com esse histórico (regras do OFX da empresa), para mostrar na linha.
+    /// Os textos do extrato que entram com esse histórico (regras do OFX do banco), para mostrar na linha.
     fn textos_do_extrato(&self, historico: &str) -> String {
         self.cfg
             .as_ref()
-            .map(|c| {
-                c.ofx
+            .zip(self.banco_atual())
+            .map(|(c, b)| {
+                c.regras_ofx(&b)
                     .iter()
                     .filter(|o| o.chave == historico)
                     .flat_map(|o| o.textos.iter().cloned())
@@ -1264,7 +1337,7 @@ impl ImportacaoExtrato {
         if self.cad.is_empty() {
             aviso(
                 ui,
-                "Nenhuma contrapartida cadastrada ainda nesta empresa. Elas entram pelo passo 2 (Contrapartidas).",
+                "Nenhuma contrapartida cadastrada ainda. Elas entram pelo passo 2 (Contrapartidas).",
                 Tom::Info,
             );
             return;
@@ -1277,11 +1350,7 @@ impl ImportacaoExtrato {
             nota(ui, &format!("{} conta(s) no cadastro", self.cad.len()));
         });
         ui.add_space(6.0);
-        let vale = if self.banco_atual().is_some_and(|b| b.desconto) {
-            "Contas do desconto de duplicatas: valem só para os fundos, não para os bancos."
-        } else {
-            "Vale para todos os bancos e os próximos meses."
-        };
+        let vale = self.onde_vale();
         nota(ui, &format!("Digite a conta certa em \"Nova conta\" (ou marque Apagar) e clique em Gravar. {vale} IGNORAR tira do TXT; apagar faz o lançamento voltar para o passo 2 sem conta."));
         ui.add_space(8.0);
         let busca = norm(&self.cad_busca);
@@ -1304,6 +1373,7 @@ impl ImportacaoExtrato {
         const ALTO: f32 = 40.0;
         let (w_atual, w_nova, w_sit, w_apagar) = (110.0, 150.0, 190.0, 70.0);
         let plano = self.cfg.as_ref().and_then(|c| c.plano.clone());
+        let banco = self.banco_atual();
         Frame::NONE
             .fill(tema().elevado)
             .corner_radius(14)
@@ -1394,9 +1464,13 @@ impl ImportacaoExtrato {
                                     ui.set_min_width(w_sit);
                                     let nova = norm(self.cad_para.get(&k).map_or("", |c| c.as_str()));
                                     let (t, cor) = if apagar {
-                                        ("vai apagar".to_string(), tema().ambar_tinta)
+                                        let comum = banco.as_ref().is_some_and(|b| Config::e_comum(b, r));
+                                        let t = if comum { "vai apagar em todos os bancos" } else { "vai apagar" };
+                                        (t.to_string(), tema().ambar_tinta)
                                     } else if nova.is_empty() || nova == r.conta {
-                                        (String::new(), tema().apagado)
+                                        let comum = banco.as_ref().is_some_and(|b| Config::e_comum(b, r));
+                                        let t = if comum { "todos os bancos" } else { "" };
+                                        (t.to_string(), tema().apagado)
                                     } else if let Some(m) = conta_recusada(&nova, plano.as_ref()) {
                                         (m, tema().vermelho_tinta)
                                     } else {
@@ -1466,9 +1540,14 @@ impl ImportacaoExtrato {
                 }
                 c
             };
-            match gravar_conta(cfg.arquivo_de(&banco), &r.historico, &r.nome, &conta) {
-                Ok(()) if conta.is_empty() => feitas.push(format!("  {quem}: {} apagada", r.conta)),
-                Ok(()) => feitas.push(format!("  {quem}: {} -> {conta}", r.conta)),
+            let onde = |comum| onde_gravou(&banco, comum);
+            match cfg.gravar(&banco, &r.historico, &r.nome, &conta, None) {
+                Ok(comum) if conta.is_empty() => {
+                    feitas.push(format!("  {quem}: {} apagada{}", r.conta, onde(comum)))
+                }
+                Ok(comum) => {
+                    feitas.push(format!("  {quem}: {} -> {conta}{}", r.conta, onde(comum)))
+                }
                 Err(e) => {
                     erros.push(format!("{quem}: {e}"));
                     falhas.insert(k);
@@ -1506,6 +1585,7 @@ impl ImportacaoExtrato {
         self.marcada = Some(k);
         if self.editando.as_ref() != Some(&ed) {
             self.digitada = ed.conta.clone();
+            self.digitada_fornecedor = None;
             self.digitado_texto = ed.texto.clone();
             self.digitado_hist = ed.texto.clone();
             self.editando = Some(ed);
@@ -1809,7 +1889,8 @@ impl ImportacaoExtrato {
                     });
                 });
                 ui.add_space(4.0);
-                nota(ui, "Fica no cadastro da empresa: nos próximos meses, todo lançamento do extrato com esse texto (só entradas ou só saídas) entra com esse histórico e essa conta. Encurte o texto para a parte que se repete (ex.: TARIFA).");
+                let vale = self.onde_vale();
+                nota(ui, &format!("Fica no cadastro. {vale} Todo lançamento do extrato com esse texto (só entradas ou só saídas) entra com esse histórico e essa conta. Encurte o texto para a parte que se repete (ex.: TARIFA)."));
             });
         } else {
             cartao(ui, |ui| {
@@ -1850,9 +1931,31 @@ impl ImportacaoExtrato {
                             salvar = true;
                         }
                     }
+                    let fornecedor =
+                        self.cfg
+                            .as_ref()
+                            .zip(self.banco_atual())
+                            .and_then(|(c, b)| {
+                                c.de_fornecedor(
+                                    &b,
+                                    &ed.nome,
+                                    &self.digitada,
+                                    self.digitada_fornecedor,
+                                )
+                            });
+                    if let Some(mut f) = fornecedor {
+                        if ui
+                            .checkbox(&mut f, "Fornecedor")
+                            .on_hover_text(DICA_FORNECEDOR)
+                            .changed()
+                        {
+                            self.digitada_fornecedor = Some(f);
+                        }
+                    }
                 });
                 ui.add_space(4.0);
-                nota(ui, "IGNORAR tira do TXT e da conferência; JA LANCADO fica fora do TXT mas conta na conferência (ex.: transferência que já saiu pelo outro banco).");
+                let vale = self.onde_vale();
+                nota(ui, &format!("{vale} IGNORAR tira do TXT e da conferência; JA LANCADO fica fora do TXT mas conta na conferência (ex.: transferência que já saiu pelo outro banco). Para tirar um lançamento só, use \"Tirar do TXT\" no dia."));
             });
         }
         if salvar {

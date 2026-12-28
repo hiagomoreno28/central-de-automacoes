@@ -25,6 +25,8 @@ pub const AUTOMACAO: &str = "importacao_extrato";
 /// Cadastro do desconto de duplicatas da empresa, à parte dos bancos: os `fundos` (com a conta de cada um) e as
 /// `contas` dos clientes.
 const DESCONTO: &str = "desconto_duplicatas.json";
+/// Pasta, no cadastro da empresa, com as contas de cada banco (`"contas_por_banco": true`)
+const POR_BANCO: &str = "contas_extrato";
 pub const HISTORICO: &str = "importacao_extrato_historico.json";
 /// Chave do histórico com as decisões da tela ("não lançar"), fora das empresas (a Home só olha as empresas).
 pub const DECISOES: &str = "_decisoes";
@@ -293,9 +295,25 @@ pub struct Banco {
     /// contas só deste banco (`"contas"` no `bancos.json`), antes das da empresa: o mesmo histórico e nome com
     /// contrapartida diferente em cada banco
     pub contas: Vec<Regra>,
+    /// o cadastro de contas à parte deste banco (`"contas_por_banco": true` na empresa); `None` = usa o da empresa
+    pub proprio: Option<Proprio>,
     /// é um fundo de desconto de duplicatas (`desconto_duplicatas.json`): usa só as contas desse arquivo, nunca as dos
     /// bancos, e os bancos nunca usam as dele
     pub desconto: bool,
+}
+
+/// O cadastro de contas de um banco só (`contas_extrato/{id}.json`): o que muda em um banco não chega nos outros, menos
+/// as contas de fornecedor, que ficam no arquivo da empresa e valem para todos (pedido do escritório, 28/12/2026).
+/// `Banco::contas` tem as duas juntas; na mesma chave, vale a do banco.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Proprio {
+    pub arquivo: PathBuf,
+    /// regras do OFX: as gerais e as deste banco
+    pub ofx: Vec<RegraOfx>,
+    /// as chaves de `Banco::contas` que vêm do arquivo da empresa (fornecedores)
+    comuns: HashSet<(String, String)>,
+    /// o que o arquivo leva quando é criado: as contas (menos as de fornecedor) e as regras do OFX que a empresa tinha
+    inicial: Value,
 }
 
 /// histórico + nome -> conta (aba Contas da planilha).
@@ -325,6 +343,8 @@ pub struct Config {
     pub pasta: String,
     pub bancos: Vec<Banco>,
     pub contas: Vec<Regra>,
+    /// códigos das contas de fornecedor (`"contas_fornecedores"`), que os bancos com cadastro à parte compartilham
+    pub fornecedores: HashSet<String>,
     pub ofx: Vec<RegraOfx>,
     pub ofx_entrada: String,
     pub ofx_saida: String,
@@ -357,12 +377,118 @@ pub struct Config {
 
 impl Config {
     /// O arquivo do cadastro onde ficam as contas do banco ou do fundo escolhido.
-    pub fn arquivo_de(&self, banco: &Banco) -> &Path {
+    pub fn arquivo_de<'a>(&'a self, banco: &'a Banco) -> &'a Path {
         if banco.desconto {
             &self.arquivo_desconto
+        } else if let Some(p) = &banco.proprio {
+            &p.arquivo
         } else {
             &self.arquivo_empresa
         }
+    }
+
+    /// [`Config::arquivo_de`] pronto para gravar: o banco com cadastro à parte que ainda não tem arquivo ganha o dele,
+    /// com as contas que valiam até ali.
+    pub fn arquivo_para_gravar<'a>(&'a self, banco: &'a Banco) -> Result<&'a Path, Erro> {
+        let arq = self.arquivo_de(banco);
+        if let Some(p) = banco.proprio.as_ref().filter(|_| !arq.exists()) {
+            let falha = |e: String| Erro(format!("{}: {e}", arq.display()));
+            if let Some(pasta) = arq.parent() {
+                std::fs::create_dir_all(pasta).map_err(|e| falha(e.to_string()))?;
+            }
+            nucleo::json::gravar(arq, &p.inicial).map_err(|e| falha(e.to_string()))?;
+        }
+        Ok(arq)
+    }
+
+    /// As contas que a tela "Contas cadastradas" mostra para o banco, em ordem.
+    pub fn contas_cadastradas(&self, banco: &Banco) -> Result<Vec<Regra>, Erro> {
+        if banco.proprio.is_some() {
+            return Ok(em_ordem(banco.contas.clone()));
+        }
+        contas_da_empresa(self.arquivo_de(banco))
+    }
+
+    /// A conta gravada para esse nome é de fornecedor, e vale para todos os bancos? `marcado` é o que a pessoa escolheu
+    /// na tela; sem escolha, vale a lista de contas de fornecedor da empresa. `None` = não se aplica: os bancos não têm
+    /// cadastro à parte, a regra não é de um nome só ("*" ou vazio) ou a conta não é um código (IGNORAR).
+    pub fn de_fornecedor(
+        &self,
+        banco: &Banco,
+        nome: &str,
+        conta: &str,
+        marcado: Option<bool>,
+    ) -> Option<bool> {
+        let (nome, conta) = (norm(nome), norm(conta));
+        if banco.proprio.is_none() || nome.is_empty() || nome == "*" || !so_digitos(&conta) {
+            return None;
+        }
+        Some(marcado.unwrap_or_else(|| self.fornecedores.contains(conta.trim_start_matches('0'))))
+    }
+
+    /// Grava (ou apaga, com conta vazia) a conta de histórico + nome no lugar certo: a de fornecedor, no arquivo da
+    /// empresa; as outras, no do banco. Devolve se ela vale para todos os bancos.
+    pub fn gravar(
+        &self,
+        banco: &Banco,
+        historico: &str,
+        nome: &str,
+        conta: &str,
+        marcado: Option<bool>,
+    ) -> Result<bool, Erro> {
+        let arq = self.arquivo_para_gravar(banco)?;
+        let Some(p) = &banco.proprio else {
+            gravar_conta(arq, historico, nome, conta)?;
+            return Ok(!banco.desconto);
+        };
+        let comum = if norm(conta).is_empty() {
+            p.comuns.contains(&(norm(historico), norm(nome)))
+        } else {
+            self.de_fornecedor(banco, nome, conta, marcado) == Some(true)
+        };
+        if !comum {
+            gravar_conta(arq, historico, nome, conta)?;
+            return Ok(false);
+        }
+        self.guardar_fornecedor(conta)?;
+        gravar_conta(&self.arquivo_empresa, historico, nome, conta)?;
+        // a do banco valeria antes da de todos
+        gravar_conta(arq, historico, nome, "")?;
+        Ok(true)
+    }
+
+    /// A conta marcada como de fornecedor na tela entra na lista da empresa, para não precisar marcar de novo.
+    fn guardar_fornecedor(&self, conta: &str) -> Result<(), Erro> {
+        let c = norm(conta).trim_start_matches('0').to_string();
+        if c.is_empty() || self.fornecedores.contains(&c) {
+            return Ok(());
+        }
+        let arq = &self.arquivo_empresa;
+        let mut d = cadastro::ler(arq, json!({})).map_err(|e| Erro(e.to_string()))?;
+        let Some(o) = d.as_object_mut() else {
+            return erro(format!("{}: deve ser um objeto {{ ... }}", arq.display()));
+        };
+        let lista = o.entry("contas_fornecedores").or_insert_with(|| json!([]));
+        if let Some(a) = lista.as_array_mut() {
+            if !a.iter().any(|x| x.as_str() == Some(&c)) {
+                a.push(json!(c));
+            }
+        }
+        nucleo::json::gravar(arq, &d).map_err(|e| Erro(format!("{}: {e}", arq.display())))
+    }
+
+    /// A regra vem do arquivo da empresa e vale para todos os bancos, num banco com cadastro à parte?
+    pub fn e_comum(banco: &Banco, r: &Regra) -> bool {
+        let chave = (r.historico.clone(), r.nome.clone());
+        banco
+            .proprio
+            .as_ref()
+            .is_some_and(|p| p.comuns.contains(&chave))
+    }
+
+    /// As regras do OFX que valem para o banco.
+    pub fn regras_ofx<'a>(&'a self, banco: &'a Banco) -> &'a [RegraOfx] {
+        banco.proprio.as_ref().map_or(&self.ofx, |p| &p.ofx)
     }
 }
 
@@ -415,6 +541,114 @@ fn ler_contas(v: &Value) -> Vec<Regra> {
         .collect()
 }
 
+/// As regras do OFX (`regras`) de um objeto `ofx` do cadastro.
+fn ler_regras_ofx(o: &Value) -> Vec<RegraOfx> {
+    o.get("regras")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .map(|x| RegraOfx {
+            textos: lista_textos(x.get("texto")),
+            chave: norm(&texto_de(x, "chave")),
+            com_memo: x.get("com_memo") != Some(&Value::Bool(false)),
+            entrada: match norm(&texto_de(x, "tipo")).as_str() {
+                "ENTRADA" | "CREDITO" => Some(true),
+                "SAIDA" | "DEBITO" => Some(false),
+                _ => None,
+            },
+        })
+        .filter(|x| !x.chave.is_empty() && !x.textos.is_empty())
+        .collect()
+}
+
+/// Dá a cada banco o cadastro de contas dele (`contas_extrato/{id}.json`), junto com as de fornecedor da empresa.
+/// Enquanto o arquivo não existe, valem todas as da empresa, com as que o banco já tinha no `bancos.json` por cima. Os fundos de desconto ficam como estão.
+fn separar_por_banco(
+    cad: &Cadastro,
+    emp: &Empresa,
+    contas: &[Regra],
+    fornecedores: &HashSet<String>,
+    bancos: &mut [Banco],
+) -> Result<(), Erro> {
+    let ler = |arq: &Path| cadastro::ler(arq, json!({})).map_err(|e| Erro(e.to_string()));
+    let pasta = emp.pasta_cadastro.join(POR_BANCO);
+    // as regras sem as da empresa: a pasta dos bancos não tem o arquivo da automação
+    let sem_empresa = Empresa {
+        pasta_cadastro: pasta.clone(),
+        ..emp.clone()
+    };
+    let geral = cad
+        .regras(&sem_empresa, AUTOMACAO)
+        .map_err(|e| Erro(e.to_string()))?;
+    let da_empresa = ler(&emp.pasta_cadastro.join(format!("{AUTOMACAO}.json")))?;
+    let ofx_de = |v: &Value| v.get("ofx").cloned().unwrap_or(json!({}));
+    let chave = |r: &Regra| (r.historico.clone(), r.nome.clone());
+    let (de_todos, do_banco): (Vec<&Regra>, Vec<&Regra>) = contas.iter().partition(|r| {
+        !r.nome.is_empty()
+            && r.nome != "*"
+            && fornecedores.contains(r.conta.trim_start_matches('0'))
+    });
+    let mut usados = HashSet::new();
+    for b in bancos.iter_mut().filter(|b| !b.desconto) {
+        let nome: String =
+            b.id.chars()
+                .map(|c| {
+                    if c.is_ascii_alphanumeric() || c == '-' {
+                        c.to_ascii_lowercase()
+                    } else {
+                        '_'
+                    }
+                })
+                .collect();
+        if nome.is_empty() || !usados.insert(nome.clone()) {
+            return erro(format!(
+                "bancos.json: com as contas separadas por banco, cada banco precisa de um \"id\" só dele ({}).",
+                b.banco
+            ));
+        }
+        let proprias = Regras::new(&b.contas);
+        let iniciais: Vec<Value> = b
+            .contas
+            .iter()
+            .chain(
+                do_banco
+                    .iter()
+                    .copied()
+                    .filter(|r| proprias.achar(&r.historico, &r.nome).is_none()),
+            )
+            .map(|r| {
+                let mut v = json!({"historico": r.historico, "nome": r.nome, "conta": r.conta});
+                if !r.prefixo.is_empty() {
+                    v["prefixo"] = json!(r.prefixo);
+                }
+                v
+            })
+            .collect();
+        let inicial = json!({"contas": iniciais, "ofx": ofx_de(&da_empresa)});
+        let arquivo = pasta.join(format!("{nome}.json"));
+        let atual = if arquivo.exists() {
+            ler(&arquivo)?
+        } else {
+            inicial.clone()
+        };
+        b.contas = ler_contas(&atual);
+        let so_dele: HashSet<_> = b.contas.iter().map(chave).collect();
+        let comuns: Vec<Regra> = de_todos
+            .iter()
+            .filter(|r| !so_dele.contains(&chave(r)))
+            .map(|r| (*r).clone())
+            .collect();
+        b.proprio = Some(Proprio {
+            arquivo,
+            ofx: ler_regras_ofx(&cadastro::juntar(&ofx_de(&geral), &ofx_de(&atual))),
+            comuns: comuns.iter().map(chave).collect(),
+            inicial,
+        });
+        b.contas.extend(comuns);
+    }
+    Ok(())
+}
+
 /// As regras da automação para a empresa (geral -> perfil -> empresa), os bancos e o plano.
 pub fn config(cad: &Cadastro, emp: &Empresa) -> Result<Config, Erro> {
     let r = cad
@@ -423,7 +657,7 @@ pub fn config(cad: &Cadastro, emp: &Empresa) -> Result<Config, Erro> {
     let arquivo_desconto = emp.pasta_cadastro.join(DESCONTO);
     let desconto = cadastro::ler(&arquivo_desconto, json!({})).map_err(|e| Erro(e.to_string()))?;
     let fundos = desconto.get("fundos").and_then(Value::as_array);
-    let bancos = cadastro::bancos(emp)
+    let mut bancos: Vec<Banco> = cadastro::bancos(emp)
         .map_err(|e| Erro(e.to_string()))?
         .iter()
         .map(|b| (b, false))
@@ -441,28 +675,20 @@ pub fn config(cad: &Cadastro, emp: &Empresa) -> Result<Config, Erro> {
             stone: norm(&texto_de(b, "extrato")) == "STONE",
             sem_extrato: desconto || norm(&texto_de(b, "extrato")) == "NENHUM",
             contas: ler_contas(b),
+            proprio: None,
             desconto,
         })
         .collect();
     let contas = ler_contas(&r);
-    let o = r.get("ofx").cloned().unwrap_or(json!({}));
-    let ofx = o
-        .get("regras")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .map(|x| RegraOfx {
-            textos: lista_textos(x.get("texto")),
-            chave: norm(&texto_de(x, "chave")),
-            com_memo: x.get("com_memo") != Some(&Value::Bool(false)),
-            entrada: match norm(&texto_de(x, "tipo")).as_str() {
-                "ENTRADA" | "CREDITO" => Some(true),
-                "SAIDA" | "DEBITO" => Some(false),
-                _ => None,
-            },
-        })
-        .filter(|x| !x.chave.is_empty() && !x.textos.is_empty())
+    let fornecedores: HashSet<String> = lista_textos(r.get("contas_fornecedores"))
+        .iter()
+        .map(|c| c.trim_start_matches('0').to_string())
         .collect();
+    if r.get("contas_por_banco") == Some(&Value::Bool(true)) {
+        separar_por_banco(cad, emp, &contas, &fornecedores, &mut bancos)?;
+    }
+    let o = r.get("ofx").cloned().unwrap_or(json!({}));
+    let ofx = ler_regras_ofx(&o);
     let colunas = r
         .get("colunas")
         .and_then(Value::as_object)
@@ -502,6 +728,7 @@ pub fn config(cad: &Cadastro, emp: &Empresa) -> Result<Config, Erro> {
         pasta: emp.pasta.clone(),
         bancos,
         contas,
+        fornecedores,
         ofx,
         ofx_entrada: norm(&texto_de(&o, "entrada")),
         ofx_saida: norm(&texto_de(&o, "saida")),
@@ -545,7 +772,8 @@ pub fn empresa_do_cadastro(base: &Path, pedida: &str) -> Result<Config, String> 
     config(&cad, emp).map_err(|e| e.0)
 }
 
-/// Grava (ou apaga, com conta vazia) a conta de histórico + nome no arquivo da empresa no cadastro.
+/// Grava (ou apaga, com conta vazia) a conta de histórico + nome no arquivo do cadastro (o da empresa, o do banco ou o
+/// do desconto: [`Config::gravar`] escolhe).
 pub fn gravar_conta(arq: &Path, historico: &str, nome: &str, conta: &str) -> Result<(), Erro> {
     let mut d = cadastro::ler(arq, json!({})).map_err(|e| Erro(e.to_string()))?;
     if !d.is_object() {
@@ -577,9 +805,12 @@ pub fn gravar_conta(arq: &Path, historico: &str, nome: &str, conta: &str) -> Res
 /// grava pela tela.
 pub fn contas_da_empresa(arq: &Path) -> Result<Vec<Regra>, Erro> {
     let d = cadastro::ler(arq, json!({})).map_err(|e| Erro(e.to_string()))?;
-    let mut v = ler_contas(&d);
+    Ok(em_ordem(ler_contas(&d)))
+}
+
+fn em_ordem(mut v: Vec<Regra>) -> Vec<Regra> {
     v.sort_by(|a, b| (&a.historico, &a.nome).cmp(&(&b.historico, &b.nome)));
-    Ok(v)
+    v
 }
 
 /// A conta digitada na tela "Contas cadastradas" pode ir para o cadastro? `None` = pode; senão o motivo.
@@ -588,9 +819,9 @@ pub fn conta_recusada(conta: &str, plano: Option<&HashMap<String, String>>) -> O
     (sit != OK && sit != IGNORAR && sit != JA_LANCADO).then_some(sit)
 }
 
-/// Contrapartida de um lançamento que só o extrato tem, gravada no arquivo da empresa: a regra do OFX (o texto do
+/// Contrapartida de um lançamento que só o extrato tem, gravada no arquivo do cadastro: a regra do OFX (o texto do
 /// extrato, só para entradas ou só para saídas, vira o histórico `historico`) e a conta desse histórico. Vale para
-/// os próximos meses e para todos os bancos. Devolve o histórico gravado.
+/// os próximos meses e para os bancos que usam esse arquivo. Devolve o histórico gravado.
 pub fn gravar_regra_ofx(
     arq: &Path,
     texto: &str,
@@ -1797,6 +2028,9 @@ struct Regras<'a> {
 
 impl<'a> Regras<'a> {
     fn do_banco(cfg: &'a Config, banco: &'a Banco) -> Self {
+        if banco.proprio.is_some() {
+            return Self::new(&banco.contas);
+        }
         Self {
             do_banco: (!banco.contas.is_empty()).then(|| Box::new(Self::new(&banco.contas))),
             ..Self::new(if banco.desconto {
@@ -1905,9 +2139,9 @@ fn contabilizar(
     l.situacao = sit;
 }
 
-fn regra_ofx(cfg: &Config, memo: &str, valor: f64) -> (String, bool) {
+fn regra_ofx(cfg: &Config, banco: &Banco, memo: &str, valor: f64) -> (String, bool) {
     let memo = norm(memo);
-    for r in &cfg.ofx {
+    for r in cfg.regras_ofx(banco) {
         if r.entrada.is_some_and(|e| e != (valor > 0.0)) {
             continue;
         }
@@ -1929,7 +2163,7 @@ fn lanc_do_ofx(
     memo: &str,
     id: String,
 ) -> Lanc {
-    let (mut chave, com_memo) = regra_ofx(cfg, memo, valor);
+    let (mut chave, com_memo) = regra_ofx(cfg, banco, memo, valor);
     if chave.is_empty() {
         chave = if valor > 0.0 {
             cfg.ofx_entrada.clone()
