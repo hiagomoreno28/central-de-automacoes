@@ -7,11 +7,12 @@ use super::{
     apurar, empresas_do_cadastro, empresas_pedidas, gravar, ler_recibo, linhas_historico,
     mes_anterior, pergunta_gerar, texto_simulacao, Apuracao, Erro, HISTORICO,
 };
-use crate::comum::carregar_historico;
+use crate::caminho;
+use crate::comum::simulacao::{Historico, Resultado, Simulacao};
 use crate::comum::tela::{
-    campo, campo_rotulado, entrada, escolha_empresa, historico, modal, registro_e_historico,
-    sub_empresas, topo_gerar, SegundoPlano,
+    campo, campo_rotulado, entrada, escolha_empresa, modal, sub_empresas, SegundoPlano,
 };
+use crate::comum::{carregar_historico, moeda};
 use crate::Automacao;
 use eframe::egui::{self, Key, Ui};
 use serde_json::{json, Value};
@@ -24,6 +25,7 @@ pub struct EfdContribuicoes {
     comp: String,
     hist: Value,
     registro: String,
+    sim: Simulacao,
     historico: Vec<[String; 5]>,
     /// empresa da tabela do histórico (trocar no combo monta de novo)
     do_historico: Option<usize>,
@@ -43,6 +45,39 @@ struct Confirmar {
     pergunta: String,
     emp: Value,
     comp: String,
+}
+
+/// De que dados é a simulação: mudar um deles pede outra.
+fn dados(emp: &Value, comp: &str) -> String {
+    format!("{} {comp}", nucleo::py::texto_ou_vazio(emp.get("nome")))
+}
+
+/// O que a tela mostra da simulação.
+fn resultado(r: &Apuracao) -> Resultado {
+    let arquivos = vec![(
+        "Recibo da EFD".to_string(),
+        caminho::nome(&r.arquivo).to_string(),
+    )];
+    let resumo = vec![
+        (
+            "PIS a recolher".to_string(),
+            moeda(r.recibo.valor("pis_recolher")),
+        ),
+        (
+            "COFINS a recolher".to_string(),
+            moeda(r.recibo.valor("cofins_recolher")),
+        ),
+    ];
+    Resultado {
+        avisos: r.avisos.clone(),
+        arquivos,
+        resumo,
+        ..Resultado::novo(
+            r.linhas
+                .iter()
+                .map(|l| l.iter().map(String::as_str).collect()),
+        )
+    }
 }
 
 impl EfdContribuicoes {
@@ -81,6 +116,7 @@ impl EfdContribuicoes {
             comp,
             hist,
             registro: String::new(),
+            sim: Simulacao::default(),
             historico: Vec::new(),
             do_historico: None,
             aviso,
@@ -96,6 +132,12 @@ impl EfdContribuicoes {
     fn escrever(&mut self, texto: &str) {
         self.registro.push_str(texto);
         self.registro.push('\n');
+    }
+
+    /// O erro no registro e na situação da tela.
+    fn falhou(&mut self, erro: &str) {
+        self.escrever(&format!("ERRO: {erro}"));
+        self.sim.falhou(erro);
     }
 
     fn mostrar_historico(&mut self) {
@@ -115,7 +157,7 @@ impl EfdContribuicoes {
         }
         self.registro.clear();
         let Some(emp) = self.empresa().cloned() else {
-            self.escrever("ERRO: nenhuma empresa com a EFD Contribuições ligada no cadastro.");
+            self.falhou("nenhuma empresa com a EFD Contribuições ligada no cadastro.");
             return;
         };
         let comp = self.comp.trim().to_string();
@@ -142,6 +184,7 @@ impl EfdContribuicoes {
         match fim {
             Ok((emp, comp, Ok((r, t)))) => {
                 self.escrever(&t);
+                self.sim.pronta(resultado(&r), dados(&emp, &comp));
                 if gerar {
                     match pergunta_gerar(&emp, &comp, &r) {
                         Ok(pergunta) => {
@@ -156,8 +199,8 @@ impl EfdContribuicoes {
                     }
                 }
             }
-            Ok((_, _, Err(e))) => self.escrever(&format!("ERRO: {e}")),
-            Err(e) => self.escrever(&format!("ERRO: {e}")),
+            Ok((_, _, Err(e))) => self.falhou(&e.0),
+            Err(e) => self.falhou(&e),
         }
     }
 
@@ -174,6 +217,7 @@ impl EfdContribuicoes {
             Ok(saida) => {
                 self.mostrar_historico();
                 self.escrever(&format!("\nTXT GERADO: {saida}"));
+                self.sim.gerou(&saida);
             }
             Err(e) => self.aviso = Some(e.0),
         }
@@ -187,7 +231,7 @@ impl EfdContribuicoes {
             .collect();
         let ctx = ui.ctx().clone();
         let lendo = self.lendo.as_ref().map(|(t, _)| t.o_que.clone());
-        let (gerar, simular) = topo_gerar(
+        let (gerar, simular) = self.sim.topo(
             ui,
             "EFD Contribuições",
             &sub_empresas(&nomes, "a EFD Contribuições"),
@@ -217,6 +261,13 @@ impl EfdContribuicoes {
                 });
             })
         });
+        if self.lendo.is_none() {
+            let agora = self
+                .empresa()
+                .map(|e| dados(e, self.comp.trim()))
+                .unwrap_or_default();
+            self.sim.conferir_dados(&agora);
+        }
         if self.do_historico != Some(self.escolhida) {
             self.mostrar_historico();
         }
@@ -257,27 +308,21 @@ impl Automacao for EfdContribuicoes {
         self.receber();
         self.topo(ui);
         ui.add_space(16.0);
-        let hist = &self.historico;
-        registro_e_historico(
+        self.sim.corpo(
             ui,
-            "registro da efd contribuições",
+            "da efd contribuições",
             &self.registro,
-            |ui, altura| {
-                historico(
-                    ui,
-                    "histórico da efd contribuições",
-                    "TXT já gerados para a empresa",
-                    &[
-                        "Mês",
-                        "PIS a recolher",
-                        "COFINS a recolher",
-                        "Recibo",
-                        "Gerado em",
-                    ],
-                    |i| (1..=2).contains(&i),
-                    hist,
-                    altura,
-                )
+            &Historico {
+                nota: "TXT já gerados para a empresa",
+                colunas: &[
+                    "Mês",
+                    "PIS a recolher",
+                    "COFINS a recolher",
+                    "Recibo",
+                    "Gerado em",
+                ],
+                direita: |i| (1..=2).contains(&i),
+                linhas: &self.historico,
             },
         );
         self.janelas(ui.ctx());

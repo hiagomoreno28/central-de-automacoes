@@ -260,14 +260,9 @@ impl Servicos {
         let Some(it) = self.item_escolhido() else {
             return;
         };
-        let p = it.arquivo.clone();
-        let r = if cfg!(windows) {
-            std::process::Command::new("explorer").arg(&p).spawn()
-        } else {
-            std::process::Command::new("xdg-open").arg(&p).spawn()
-        };
+        let r = crate::comum::abrir_no_sistema(&it.arquivo);
         if let Err(e) = r {
-            self.avisar("Erro", e.to_string());
+            self.avisar("Erro", e);
         }
     }
 

@@ -7,9 +7,11 @@ use super::{
     linhas_historico, mes_anterior, pergunta_gerar, texto_simulacao, valor_digitado, Apuracao,
     Digitado, Erro, HISTORICO,
 };
+use crate::comum::moeda;
+use crate::comum::simulacao::{Historico, Resultado, Simulacao};
 use crate::comum::tela::{
-    aviso, campo, campo_rotulado, divisor, entrada, escolha_empresa, historico, modal, nota,
-    registro_e_historico, rotulo, sub_empresas, topo_gerar, Tom,
+    aviso, campo, campo_rotulado, divisor, entrada, escolha_empresa, modal, nota, rotulo,
+    sub_empresas, Tom,
 };
 use crate::Automacao;
 use eframe::egui::{self, vec2, Key, RichText, Ui};
@@ -37,10 +39,40 @@ pub struct Estoque {
     campos: Vec<Campo>,
     hist: Value,
     registro: String,
+    sim: Simulacao,
     historico: Vec<[String; 5]>,
     aviso: Option<String>,
     /// "Gerar TXT" esperando o Sim: o resultado e a pergunta
     confirmar: Option<(Apuracao, String)>,
+}
+
+/// O que a tela mostra da simulação.
+fn resultado(r: &Apuracao) -> Resultado {
+    let arquivos = Vec::new();
+    let resumo = r
+        .inventarios
+        .iter()
+        .map(|(inv, ini, fim)| {
+            (
+                nucleo::py::texto_ou_vazio(inv.get("nome")),
+                format!(
+                    "inicial {}, final {}",
+                    ini.map_or_else(|| "-".into(), moeda),
+                    moeda(*fim)
+                ),
+            )
+        })
+        .collect();
+    Resultado {
+        avisos: r.avisos.clone(),
+        arquivos,
+        resumo,
+        ..Resultado::novo(
+            r.linhas
+                .iter()
+                .map(|l| l.iter().map(String::as_str).collect()),
+        )
+    }
 }
 
 impl Estoque {
@@ -81,6 +113,7 @@ impl Estoque {
             campos: Vec::new(),
             hist,
             registro: String::new(),
+            sim: Simulacao::default(),
             historico: Vec::new(),
             aviso,
             confirmar: None,
@@ -96,6 +129,21 @@ impl Estoque {
     fn escrever(&mut self, texto: &str) {
         self.registro.push_str(texto);
         self.registro.push('\n');
+    }
+
+    /// O erro no registro e na situação da tela.
+    fn falhou(&mut self, erro: &str) {
+        self.escrever(&format!("ERRO: {erro}"));
+        self.sim.falhou(erro);
+    }
+
+    /// De que dados é a simulação: mudar um deles pede outra.
+    fn dados(&self) -> String {
+        let mut t = format!("{} {}", self.escolhida, self.comp.trim());
+        for c in &self.campos {
+            t += &format!("|{}|{}", c.inicial.trim(), c.final_.trim());
+        }
+        t
     }
 
     /// Uma linha por inventário com os campos de estoque inicial e final (só se a empresa ou a competência mudou).
@@ -155,7 +203,7 @@ impl Estoque {
     fn simular(&mut self) -> Option<Apuracao> {
         self.registro.clear();
         let Some(emp) = self.empresa().cloned() else {
-            self.escrever("ERRO: nenhuma empresa com o Estoque ligado no cadastro.");
+            self.falhou("nenhuma empresa com o Estoque ligado no cadastro.");
             return None;
         };
         self.montar_valores();
@@ -167,10 +215,11 @@ impl Estoque {
             Ok(r) => {
                 let t = texto_simulacao(&emp, &comp, &r);
                 self.escrever(&t);
+                self.sim.pronta(resultado(&r), self.dados());
                 Some(r)
             }
             Err(e) => {
-                self.escrever(&format!("ERRO: {e}"));
+                self.falhou(&e.0);
                 None
             }
         }
@@ -196,6 +245,7 @@ impl Estoque {
                 self.escrever(&format!(
                     "\nTXT GERADO: {saida}\nEstoque de {comp} gravado no histórico."
                 ));
+                self.sim.gerou(&saida);
             }
             Err(e) => self.aviso = Some(format!("Não consegui gravar:\n{e}")),
         }
@@ -207,7 +257,9 @@ impl Estoque {
             .iter()
             .map(|e| nucleo::py::texto_ou_vazio(e.get("nome")))
             .collect();
-        let (gerar, simular) = topo_gerar(ui, "Estoque", &sub_empresas(&nomes, "o Estoque"), None);
+        let (gerar, simular) =
+            self.sim
+                .topo(ui, "Estoque", &sub_empresas(&nomes, "o Estoque"), None);
         if gerar {
             self.gerar();
         }
@@ -232,6 +284,8 @@ impl Estoque {
         });
         // trocar de empresa no combo também monta os campos
         self.montar_valores_se_trocou_empresa();
+        let agora = self.dados();
+        self.sim.conferir_dados(&agora);
     }
 
     fn montar_valores_se_trocou_empresa(&mut self) {
@@ -310,18 +364,17 @@ impl Automacao for Estoque {
     fn ui(&mut self, ui: &mut Ui) {
         self.topo(ui);
         ui.add_space(16.0);
-        let hist = &self.historico;
-        registro_e_historico(ui, "registro do estoque", &self.registro, |ui, altura| {
-            historico(
-                ui,
-                "histórico do estoque",
-                "o final de um mês é o inicial do seguinte",
-                &["Mês", "Inventário", "Inicial", "Final", "Gerado em"],
-                |i| i == 2 || i == 3,
-                hist,
-                altura,
-            )
-        });
+        self.sim.corpo(
+            ui,
+            "do estoque",
+            &self.registro,
+            &Historico {
+                nota: "o final de um mês é o inicial do seguinte",
+                colunas: &["Mês", "Inventário", "Inicial", "Final", "Gerado em"],
+                direita: |i| i == 2 || i == 3,
+                linhas: &self.historico,
+            },
+        );
         self.janelas(ui.ctx());
     }
 }

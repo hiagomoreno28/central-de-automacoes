@@ -6,11 +6,9 @@ use super::{
     apurar, empresas_do_cadastro, empresas_pedidas, gravar, linhas_historico, mes_anterior,
     pergunta_gerar, texto_simulacao, Apuracao, HISTORICO,
 };
-use crate::comum::carregar_historico;
-use crate::comum::tela::{
-    campo, campo_rotulado, entrada, escolha_empresa, historico, modal, registro_e_historico,
-    sub_empresas, topo_gerar,
-};
+use crate::comum::simulacao::{colunas_do_txt, Historico, Resultado, Simulacao};
+use crate::comum::tela::{campo, campo_rotulado, entrada, escolha_empresa, modal, sub_empresas};
+use crate::comum::{carregar_historico, moeda};
 use crate::{caminho, Automacao};
 use eframe::egui::{self, Key, Ui};
 use serde_json::{json, Value};
@@ -25,12 +23,46 @@ pub struct Rj {
     comp: String,
     hist: Value,
     registro: String,
+    sim: Simulacao,
     historico: Vec<[String; 6]>,
     /// empresa da tabela do histórico (trocar no combo monta de novo)
     do_historico: Option<usize>,
     aviso: Option<String>,
     /// "Gerar TXT" esperando o Sim: o resultado e a pergunta
     confirmar: Option<(Apuracao, String)>,
+}
+
+/// De que dados é a simulação: mudar um deles pede outra.
+fn dados(emp: &Value, comp: &str) -> String {
+    format!("{} {comp}", nucleo::py::texto_ou_vazio(emp.get("nome")))
+}
+
+/// O que a tela mostra da simulação.
+fn resultado(r: &Apuracao) -> Resultado {
+    let arquivos = vec![(
+        "Planilha PRJ".to_string(),
+        caminho::nome(&r.arquivo).to_string(),
+    )];
+    let resumo = [
+        ("Pagamentos", r.tot_pgto),
+        ("Juros", r.tot_juros),
+        ("Deságio", r.tot_desagio),
+    ]
+    .into_iter()
+    .map(|(n, v)| (n.to_string(), moeda(v)))
+    .collect();
+    Resultado {
+        avisos: r.avisos.clone(),
+        arquivos,
+        resumo,
+        ..Resultado::novo(
+            r.pgtos
+                .iter()
+                .chain(&r.juros)
+                .chain(&r.desagio)
+                .map(|l| colunas_do_txt(l)),
+        )
+    }
 }
 
 impl Rj {
@@ -71,6 +103,7 @@ impl Rj {
             comp,
             hist,
             registro: String::new(),
+            sim: Simulacao::default(),
             historico: Vec::new(),
             do_historico: None,
             aviso,
@@ -87,6 +120,12 @@ impl Rj {
         self.registro.push('\n');
     }
 
+    /// O erro no registro e na situação da tela.
+    fn falhou(&mut self, erro: &str) {
+        self.escrever(&format!("ERRO: {erro}"));
+        self.sim.falhou(erro);
+    }
+
     fn mostrar_historico(&mut self) {
         self.historico = self
             .empresa()
@@ -98,7 +137,7 @@ impl Rj {
     fn simular(&mut self) -> Option<Apuracao> {
         self.registro.clear();
         let Some(emp) = self.empresa().cloned() else {
-            self.escrever("ERRO: nenhuma empresa com a RJ ligada no cadastro.");
+            self.falhou("nenhuma empresa com a RJ ligada no cadastro.");
             return None;
         };
         let comp = self.comp.trim().to_string();
@@ -106,10 +145,11 @@ impl Rj {
             Ok(r) => {
                 let t = texto_simulacao(&emp, &comp, &r);
                 self.escrever(&t);
+                self.sim.pronta(resultado(&r), dados(&emp, &comp));
                 Some(r)
             }
             Err(e) => {
-                self.escrever(&format!("ERRO: {e}"));
+                self.falhou(&e.0);
                 None
             }
         }
@@ -143,6 +183,7 @@ impl Rj {
                 self.escrever(&format!(
                     "\nTXT GERADO: {saida}\nParcelas de {comp} gravadas no cadastro."
                 ));
+                self.sim.gerou(&saida);
             }
             Err(e) => self.aviso = Some(e.0),
         }
@@ -154,7 +195,7 @@ impl Rj {
             .iter()
             .map(|e| nucleo::py::texto_ou_vazio(e.get("nome")))
             .collect();
-        let (gerar, simular) = topo_gerar(
+        let (gerar, simular) = self.sim.topo(
             ui,
             "Recuperação Judicial",
             &sub_empresas(&nomes, "a RJ"),
@@ -179,6 +220,11 @@ impl Rj {
                 });
             });
         });
+        let agora = self
+            .empresa()
+            .map(|e| dados(e, self.comp.trim()))
+            .unwrap_or_default();
+        self.sim.conferir_dados(&agora);
         if self.do_historico != Some(self.escolhida) {
             self.mostrar_historico();
         }
@@ -204,13 +250,13 @@ impl Automacao for Rj {
     fn ui(&mut self, ui: &mut Ui) {
         self.topo(ui);
         ui.add_space(16.0);
-        let hist = &self.historico;
-        registro_e_historico(ui, "registro da rj", &self.registro, |ui, altura| {
-            historico(
-                ui,
-                "histórico da rj",
-                "a parcela sobe +1 a cada mês gerado",
-                &[
+        self.sim.corpo(
+            ui,
+            "da rj",
+            &self.registro,
+            &Historico {
+                nota: "a parcela sobe +1 a cada mês gerado",
+                colunas: &[
                     "Mês",
                     "Pagamentos",
                     "Juros",
@@ -218,11 +264,10 @@ impl Automacao for Rj {
                     "Planilha",
                     "Gerado em",
                 ],
-                |i| (1..=3).contains(&i),
-                hist,
-                altura,
-            )
-        });
+                direita: |i| (1..=3).contains(&i),
+                linhas: &self.historico,
+            },
+        );
         self.janelas(ui.ctx());
     }
 }
