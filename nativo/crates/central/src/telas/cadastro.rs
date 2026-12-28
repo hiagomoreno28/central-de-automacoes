@@ -1,6 +1,7 @@
 //! Cadastro da empresa (`FichaEmpresa` da Central Python, v3.2): dados, automações ligadas e, nas EFDs e no
 //! Estoque, conta débito, conta crédito e histórico de cada lançamento. Grava pelo `nucleo::ficha::salvar_ficha`
-//! (só o que difere do geral), igual ao `cadastro.salvar_ficha`.
+//! (só o que difere do geral), igual ao `cadastro.salvar_ficha`. Cada lançamento diz se segue a regra geral ou se é
+//! desta empresa, e a janela conta o que mudou e ainda não foi salvo: fechar com mudança pergunta antes.
 
 use crate::{Central, Tela};
 use eframe::egui::{
@@ -11,7 +12,7 @@ use nucleo::cadastro::{self, Cadastro};
 use nucleo::ficha::{self, VARIAVEIS_HISTORICO};
 use serde_json::Value;
 use std::path::PathBuf;
-use visual::{fonte, tema, Botao, Estilo};
+use visual::{fonte, medir, tema, Botao, Estilo};
 
 /// Os campos de cima: (chave na ficha, rótulo, largura em caracteres).
 const CAMPOS: [(&str, &str, f32); 5] = [
@@ -46,6 +47,10 @@ pub(crate) struct Ficha {
     historico_ativo: Option<Id>,
     /// "Adicionar inventário" aberto, com o nome digitado
     inventario: Option<String>,
+    /// a ficha como foi aberta, para contar o que mudou
+    original: Value,
+    /// tentou fechar com alterações não salvas
+    fechando: bool,
     focar_nome: bool,
     focar_inventario: bool,
 }
@@ -82,10 +87,14 @@ impl Ficha {
             aba: None,
             historico_ativo: None,
             inventario: None,
+            original: Value::Null,
+            fechando: false,
             focar_nome: true,
             focar_inventario: false,
         };
         t.espelhar();
+        t.recolher();
+        t.original = t.f.clone();
         t
     }
 
@@ -156,8 +165,52 @@ impl Ficha {
         }
     }
 
+    /// Quantas coisas mudaram desde que a janela abriu.
+    fn mudancas(&mut self) -> usize {
+        self.recolher();
+        diferencas(&self.original, &self.f)
+    }
+
     fn ligada(&self, aut: &str) -> bool {
         self.ligadas.iter().any(|(k, l)| k == aut && *l)
+    }
+}
+
+/// Quantos valores são diferentes nas duas fichas. Nas listas de nomes (automações), conta os que entraram e saíram.
+fn diferencas(a: &Value, b: &Value) -> usize {
+    match (a, b) {
+        (Value::Object(x), Value::Object(y)) => {
+            let dos_dois: usize = x
+                .iter()
+                .map(|(k, v)| y.get(k).map_or(1, |w| diferencas(v, w)))
+                .sum();
+            dos_dois + y.keys().filter(|k| !x.contains_key(*k)).count()
+        }
+        (Value::Array(x), Value::Array(y)) if x.iter().chain(y).all(Value::is_string) => {
+            x.iter().filter(|v| !y.contains(v)).count()
+                + y.iter().filter(|v| !x.contains(v)).count()
+        }
+        (Value::Array(x), Value::Array(y)) => {
+            let iguais: usize = x.iter().zip(y).map(|(v, w)| diferencas(v, w)).sum();
+            iguais + x.len().abs_diff(y.len())
+        }
+        _ => usize::from(a != b),
+    }
+}
+
+/// O histórico digitado é só desta empresa (em branco ou igual ao geral, vale a regra geral).
+fn historico_proprio(digitado: &str, geral: &str) -> bool {
+    let t = digitado.trim();
+    !t.is_empty() && t != geral
+}
+
+/// O que falta no CNPJ digitado. Vazio ou completo: nada.
+fn falta_no_cnpj(texto: &str) -> Option<String> {
+    let n = texto.chars().filter(char::is_ascii_alphanumeric).count();
+    match n {
+        0 | 14 => None,
+        1..=13 => Some(format!("CNPJ incompleto: tem {n} de 14 dígitos.")),
+        _ => Some(format!("CNPJ com dígitos a mais: tem {n}, e são 14.")),
     }
 }
 
@@ -232,9 +285,27 @@ impl Ficha {
                     }
                 }
             });
+        if let Some(t) = falta_no_cnpj(&self.campos[2]) {
+            ui.add_space(4.0);
+            ui.label(
+                RichText::new(t)
+                    .font(fonte("legenda"))
+                    .color(tema().vermelho_tinta),
+            );
+        }
         ui.add_space(4.0);
         ui.horizontal(|ui| {
-            rotulo(ui, CAMPOS[4].1);
+            // alinhado com os campos de cima
+            ui.spacing_mut().item_spacing.x = 12.0;
+            let largura = medir(ui, CAMPOS[0].1, fonte("corpo"), f32::INFINITY).x;
+            ui.allocate_ui_with_layout(
+                vec2(largura, 28.0),
+                Layout::left_to_right(Align::Center),
+                |ui| {
+                    ui.set_min_width(largura);
+                    rotulo(ui, CAMPOS[4].1);
+                },
+            );
             campo(ui, &mut self.campos[4], CAMPOS[4].2 * LARGURA_CARACTERE);
             if cfg!(windows) && ui.add(Botao::new("Procurar")).clicked() {
                 if let Some(p) = procurar_pasta(&self.campos[4]) {
@@ -340,24 +411,37 @@ impl Ficha {
         });
 
         // rodapé
+        let mudou = self.mudancas();
         ui.add_space(12.0);
         ui.horizontal(|ui| {
+            ui.set_min_height(36.0);
             ui.label(
-                RichText::new(
-                    "A mesma conta muda junto em todas as linhas que a usam. Histórico em branco usa o padrão.",
-                )
+                RichText::new(match mudou {
+                    0 => "Só o que muda nesta empresa fica gravado nela.".to_string(),
+                    1 => "1 alteração não salva.".to_string(),
+                    n => format!("{n} alterações não salvas."),
+                })
                 .font(fonte("corpo"))
-                .color(tema().apagado),
+                .color(if mudou > 0 {
+                    tema().ambar_tinta
+                } else {
+                    tema().apagado
+                }),
             );
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.spacing_mut().item_spacing.x = 8.0;
-                if ui.add(Botao::new("Salvar").estilo(Estilo::Primario)).clicked() {
+                let salvar = ui.add(Botao::new("Salvar").estilo(Estilo::Primario));
+                if visual::dica(salvar, "Gravar no cadastro", Some("Ctrl S")).clicked()
+                    || ui.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, Key::S))
+                {
                     pedido = Pedido::Salvar;
                 }
                 if ui.add(Botao::new("Cancelar")).clicked() {
                     pedido = Pedido::Fechar;
                 }
-                if self.pasta_cadastro.is_some() && ui.add(Botao::new("Pasta do cadastro")).clicked() {
+                if self.pasta_cadastro.is_some()
+                    && ui.add(Botao::new("Pasta do cadastro")).clicked()
+                {
                     pedido = Pedido::PastaCadastro;
                 }
             });
@@ -378,17 +462,24 @@ impl Ficha {
             );
         };
         // embaixo: as variáveis e, no Estoque, o "Adicionar inventário"
-        let embaixo = if aut == "estoque" { 100.0 } else { 52.0 };
+        let embaixo = if aut == "estoque" { 122.0 } else { 74.0 };
         let alto = (ui.available_height() - embaixo).max(80.0);
         egui::ScrollArea::vertical()
             .max_height(alto)
             .auto_shrink([false, true])
             .show(ui, |ui| {
                 egui::Grid::new(("linhas", aut))
-                    .num_columns(5)
+                    .num_columns(6)
                     .spacing(vec2(10.0, 6.0))
                     .show(ui, |ui| {
-                        for t in ["Ligado", "Lançamento", "Débito", "Crédito", "Histórico"] {
+                        for t in [
+                            "Ligado",
+                            "Lançamento",
+                            "Débito",
+                            "Crédito",
+                            "Regra",
+                            "Histórico",
+                        ] {
                             cab(ui, t);
                         }
                         ui.end_row();
@@ -422,10 +513,13 @@ impl Ficha {
                                     }
                                 }
                             }
+                            let geral = nucleo::py::texto_ou_vazio(l.get("historico_geral"));
+                            regra_ui(ui, t, &geral);
                             let id = Id::unique(("historico", aut, i));
                             let r = ui.add(
                                 TextEdit::singleline(&mut t.historico)
                                     .id(id)
+                                    .hint_text(geral)
                                     .font(fonte("corpo"))
                                     .desired_width((ui.available_width() - 8.0).max(260.0))
                                     .margin(Margin::symmetric(8, 5)),
@@ -439,7 +533,15 @@ impl Ficha {
             });
 
         // variáveis do histórico e, no Estoque, inventário novo
-        ui.add_space(14.0);
+        ui.add_space(8.0);
+        ui.label(
+            RichText::new(
+                "A mesma conta muda junto em todas as linhas que a usam. Histórico em branco usa a regra geral.",
+            )
+            .font(fonte("legenda"))
+            .color(tema().apagado),
+        );
+        ui.add_space(8.0);
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing.x = 4.0;
             ui.label(
@@ -526,6 +628,36 @@ impl Ficha {
     }
 }
 
+/// "Regra geral" ou "Desta empresa", com o histórico do geral de volta num clique.
+fn regra_ui(ui: &mut Ui, linha: &mut Linha, geral: &str) {
+    ui.horizontal(|ui| {
+        ui.set_min_width(178.0);
+        ui.spacing_mut().item_spacing.x = 8.0;
+        let proprio = historico_proprio(&linha.historico, geral);
+        let (t, f, cor) = if proprio {
+            ("Desta empresa", "corpo_m", tema().tinta)
+        } else {
+            ("Regra geral", "corpo", tema().apagado)
+        };
+        ui.label(RichText::new(t).font(fonte(f)).color(cor));
+        if proprio {
+            let link = egui::Label::new(
+                RichText::new("Voltar à geral")
+                    .font(fonte("legenda_m"))
+                    .color(tema().acento),
+            )
+            .sense(Sense::click());
+            let resp = ui
+                .add(link)
+                .on_hover_cursor(egui::CursorIcon::PointingHand)
+                .on_hover_text(format!("Histórico da regra geral: {geral}"));
+            if resp.clicked() {
+                linha.historico = geral.to_string();
+            }
+        }
+    });
+}
+
 /// A janela de escolher pasta do Windows, começando na pasta atual.
 #[cfg(windows)]
 fn procurar_pasta(atual: &str) -> Option<String> {
@@ -593,7 +725,7 @@ impl Central {
         let tela = ctx.content_rect();
         let tamanho = vec2(
             1100.0_f32.min(tela.width() - 24.0),
-            720.0_f32.min(tela.height() - 24.0),
+            900.0_f32.min(tela.height() - 24.0),
         );
         egui::Window::new(RichText::new(t.titulo.clone()).font(fonte("nav")))
             .id(Id::unique("ficha"))
@@ -610,19 +742,47 @@ impl Central {
             .show(ctx, |ui| {
                 pedido = t.mostrar(ui, &self.cat);
             });
+        let perguntando = t.fechando;
+        if perguntando {
+            pedido = Pedido::Nada;
+            aberta = true;
+            let mudou = t.mudancas();
+            match automacoes::comum::tela::modal(
+                ctx,
+                "fechar o cadastro",
+                "Salvar antes de fechar?",
+                &format!(
+                    "Você tem {}. Se descartar, o cadastro continua como estava.",
+                    super::plural(mudou, "alteração não salva", "alterações não salvas")
+                ),
+                &["Salvar", "Descartar", "Continuar editando"],
+            ) {
+                Some(0) => {
+                    t.fechando = false;
+                    pedido = Pedido::Salvar;
+                }
+                Some(1) => return,
+                Some(_) => t.fechando = false,
+                None => {}
+            }
+        }
         // Esc fecha (se não houver aviso por cima)
-        if self.avisos.is_empty()
+        if !perguntando
+            && self.avisos.is_empty()
             && t.inventario.is_none()
             && ctx.input(|i| i.key_pressed(Key::Escape))
         {
             aberta = false;
         }
-        if !aberta {
+        if !aberta || matches!(pedido, Pedido::Fechar) {
+            if t.mudancas() > 0 {
+                t.fechando = true;
+                self.ficha = Some(t);
+            }
             return;
         }
         match pedido {
-            Pedido::Nada => {}
-            Pedido::Fechar => return,
+            Pedido::Nada | Pedido::Fechar => {}
             Pedido::PastaCadastro => {
                 if let Some(p) = &t.pasta_cadastro {
                     self.abrir_pasta(&p.display().to_string());
@@ -670,5 +830,60 @@ impl Central {
         if let Some(i) = i {
             self.validar(Some(i));
         }
+    }
+}
+
+#[cfg(test)]
+mod testes {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn conta_o_que_mudou() {
+        let a = json!({"nome": "Tecmobil", "automacoes": ["rj", "estoque"],
+            "contas": {"pis": "10"}, "lancamentos": {"efd": [{"id": 1, "ligado": true}]}});
+        assert_eq!(diferencas(&a, &a), 0);
+        let mut b = a.clone();
+        b["nome"] = json!("Tecmobil 2");
+        b["automacoes"] = json!(["estoque", "folha"]);
+        b["lancamentos"]["efd"][0]["ligado"] = json!(false);
+        // o nome, a que saiu, a que entrou e a linha desligada
+        assert_eq!(diferencas(&a, &b), 4);
+        // só a ordem não é mudança
+        b = a.clone();
+        b["automacoes"] = json!(["estoque", "rj"]);
+        assert_eq!(diferencas(&a, &b), 0);
+    }
+
+    #[test]
+    fn abrir_a_ficha_nao_e_mudanca() {
+        let f = json!({"id": null, "nome": "Tecmobil", "automacoes": ["fora", "rj"], "contas": {"pis": null},
+            "lancamentos": {"efd_icms": [{"id": 1, "ligado": true, "historico": "ICMS"}]}});
+        let cat = json!({"rj": {"nome": "RJ"}, "estoque": {"nome": "Estoque"}});
+        let mut t = Ficha::new(f, cat.as_object().unwrap(), None);
+        assert_eq!(t.mudancas(), 0);
+        t.linhas[0].1[0].historico = "ICMS a recolher".into();
+        assert_eq!(t.mudancas(), 1);
+        t.linhas[0].1[0].historico = "ICMS".into();
+        assert_eq!(t.mudancas(), 0);
+    }
+
+    #[test]
+    fn regra_geral_ou_desta_empresa() {
+        assert!(!historico_proprio("  ", "ICMS"));
+        assert!(!historico_proprio("ICMS ", "ICMS"));
+        assert!(historico_proprio("ICMS da filial", "ICMS"));
+    }
+
+    #[test]
+    fn cnpj() {
+        assert_eq!(falta_no_cnpj(""), None);
+        assert_eq!(falta_no_cnpj("00.000.000/0001-00"), None);
+        assert!(falta_no_cnpj("00.000.000/0001")
+            .unwrap()
+            .contains("12 de 14"));
+        assert!(falta_no_cnpj("00.000.000/0001-000")
+            .unwrap()
+            .contains("a mais"));
     }
 }

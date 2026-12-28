@@ -35,6 +35,7 @@ enum Tela {
     Empresa(usize),
     /// Gargalos, Prazos ou Comparar
     Analise(telas::analise::Qual),
+    Config,
 }
 
 /// O que fazer se a pessoa disser "Sim" num aviso.
@@ -227,7 +228,7 @@ impl Central {
         }
         let nome_atual = match self.tela {
             Tela::Empresa(i) => self.empresas.get(i).map(|e| e.nome.clone()),
-            Tela::Empresas | Tela::Mes | Tela::Analise(_) => None,
+            Tela::Empresas | Tela::Mes | Tela::Analise(_) | Tela::Config => None,
         };
         self.mes = None;
         self.empresas =
@@ -463,7 +464,7 @@ impl Central {
             }
         }
         if ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, Key::Comma)) {
-            self.abrir_cfg();
+            self.ir(Tela::Config);
         }
     }
 
@@ -548,6 +549,7 @@ impl eframe::App for Central {
                         Tela::Mes => Some(lateral::Atual::Mes),
                         Tela::Empresas | Tela::Empresa(_) => Some(lateral::Atual::Empresas),
                         Tela::Analise(q) => Some(lateral::Atual::Analise(q)),
+                        Tela::Config => Some(lateral::Atual::Config),
                     });
                     let abertas: Vec<lateral::Aberta> = itens
                         .iter()
@@ -571,7 +573,7 @@ impl eframe::App for Central {
                         Some(lateral::Ir::Mes) => self.ir(Tela::Mes),
                         Some(lateral::Ir::Empresas) => self.ir(Tela::Empresas),
                         Some(lateral::Ir::Analise(q)) => self.ir(Tela::Analise(q)),
-                        Some(lateral::Ir::Configuracoes) => self.abrir_cfg(),
+                        Some(lateral::Ir::Configuracoes) => self.ir(Tela::Config),
                         Some(lateral::Ir::EmitirBalancete) => self.emitir_balancete(),
                         Some(lateral::Ir::FecharMes) => self.fechar_mes(),
                         Some(lateral::Ir::Apontamentos) => self.apontamentos(),
@@ -643,6 +645,7 @@ impl eframe::App for Central {
                             Tela::Empresas => self.tela_empresas(ui, None),
                             Tela::Empresa(i) => self.tela_empresas(ui, Some(i)),
                             Tela::Analise(q) => self.tela_analise(ui, q),
+                            Tela::Config => self.tela_config(ui),
                         }
                     });
             });

@@ -471,7 +471,7 @@ impl Central {
         self.aba = None;
         match d {
             Destino::Tela(t) => self.ir(t),
-            Destino::Config => self.abrir_cfg(),
+            Destino::Config => self.ir(Tela::Config),
             Destino::Balancete => self.emitir_balancete(),
             Destino::Lote => self.fechar_mes(),
             Destino::Apontamentos => self.apontamentos(),
@@ -644,7 +644,12 @@ impl Central {
                 "arquivo",
                 Destino::Balancete,
             ),
-            ("Configurações", "central.json", "config", Destino::Config),
+            (
+                "Configurações",
+                "tema, cadastro e atalhos",
+                "config",
+                Destino::Config,
+            ),
             ("Fechamento", "o Mês", "mes", Destino::Tela(Tela::Mes)),
         ];
         let mut ja: Vec<Destino> = Vec::new();
