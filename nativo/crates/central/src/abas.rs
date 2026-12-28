@@ -22,6 +22,9 @@ impl Central {
             Some(aut) => aut["nome"].as_str().unwrap_or(&chave.0).to_string(),
             None if chave.0 == crate::ID_BALANCETE => automacoes::emitir_balancete::NOME.into(),
             None if chave.0 == crate::ID_LOTE => automacoes::fechar_mes::tela::NOME.into(),
+            None if chave.0 == crate::ID_APONTAMENTOS => {
+                automacoes::apontamentos::tela::NOME.into()
+            }
             None => chave.0.clone(),
         };
         let empresa = if chave.1.is_empty() {
@@ -108,7 +111,11 @@ impl Central {
             *x += 16.0;
         };
         if chave.1.is_empty() {
-            let t = "Ferramentas";
+            let t = if chave.0 == crate::ID_APONTAMENTOS {
+                "Análise"
+            } else {
+                "Ferramentas"
+            };
             ui.painter().text(
                 pos2(x, y),
                 Align2::LEFT_CENTER,

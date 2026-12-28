@@ -5,35 +5,17 @@
 //! "Abrir" abre a automação da empresa.
 //! "Copiar relatório" põe na área de transferência o texto por empresa.
 
+use super::rodada::Rodada;
 use super::*;
-use crate::comum::tela::{
-    cabecalho, campo, campo_rotulado, cartao, entrada, nota, selo_lendo, selo_tom, Tom,
-};
+use crate::comum::tela::{cabecalho, cartao, nota, selo_tom, Tom};
 use crate::Automacao;
-use eframe::egui::{self, pos2, vec2, Align, Key, Layout, RichText, ScrollArea, Ui};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{channel, Receiver};
-use std::sync::Arc;
+use eframe::egui::{self, pos2, vec2, Align, Layout, RichText, ScrollArea, Ui};
 use visual::{fonte, tema, Botao, Estilo};
 
 pub const NOME: &str = "Fechar o mês em lote";
 
-enum Recado {
-    Comecou(usize),
-    Um(Box<Resultado>),
-    Fim,
-}
-
 pub struct FecharMes {
-    alvos: Vec<Alvo>,
-    comp: String,
-    resultados: Vec<Resultado>,
-    /// competência do resultado na tela
-    comp_feita: String,
-    rodando: Option<Receiver<Recado>>,
-    parar: Arc<AtomicBool>,
-    /// alvo rodando agora
-    atual: Option<usize>,
+    rodada: Rodada,
     filtro: Filtro,
     abertos: Vec<usize>,
     pedido: Option<(String, String)>,
@@ -77,32 +59,9 @@ pub fn tom(n: Nivel) -> Tom {
 }
 
 impl FecharMes {
-    /// `alvos` = empresas × automações ligadas (a Central monta, na ordem das empresas).
-    pub fn new(mut alvos: Vec<Alvo>) -> Self {
-        // estável: as empresas na ordem da Central, as automações na ordem do fechamento
-        let ordem_emp: Vec<String> = {
-            let mut v: Vec<String> = Vec::new();
-            for a in &alvos {
-                if !v.contains(&a.empresa) {
-                    v.push(a.empresa.clone());
-                }
-            }
-            v
-        };
-        alvos.sort_by_key(|a| {
-            (
-                ordem_emp.iter().position(|e| *e == a.empresa),
-                posicao(&a.automacao),
-            )
-        });
+    pub fn new(alvos: Vec<Alvo>) -> Self {
         Self {
-            alvos,
-            comp: crate::conciliacao::competencia_padrao(chrono::Local::now().date_naive()),
-            resultados: Vec::new(),
-            comp_feita: String::new(),
-            rodando: None,
-            parar: Arc::new(AtomicBool::new(false)),
-            atual: None,
+            rodada: Rodada::new(alvos),
             filtro: Filtro::Atencao,
             abertos: Vec::new(),
             pedido: None,
@@ -110,63 +69,16 @@ impl FecharMes {
         }
     }
 
-    fn simular_tudo(&mut self, ctx: &egui::Context) {
-        if self.rodando.is_some() || !crate::comum::comp_valida(self.comp.trim()) {
-            return;
-        }
-        self.resultados.clear();
-        self.abertos.clear();
-        self.copiado = false;
-        self.comp_feita = self.comp.trim().to_string();
-        self.parar.store(false, Ordering::SeqCst);
-        let (tx, rx) = channel();
-        let (alvos, comp, parar, ctx) = (
-            self.alvos.clone(),
-            self.comp_feita.clone(),
-            self.parar.clone(),
-            ctx.clone(),
-        );
-        std::thread::spawn(move || {
-            for (i, a) in alvos.iter().enumerate() {
-                if parar.load(Ordering::SeqCst) {
-                    break;
-                }
-                let _ = tx.send(Recado::Comecou(i));
-                ctx.request_repaint();
-                let r = simular(a, &comp);
-                let _ = tx.send(Recado::Um(Box::new(r)));
-                ctx.request_repaint();
-            }
-            let _ = tx.send(Recado::Fim);
-            ctx.request_repaint();
-        });
-        self.rodando = Some(rx);
-    }
-
-    fn receber(&mut self) {
-        let Some(rx) = &self.rodando else { return };
-        let mut fim = false;
-        while let Ok(r) = rx.try_recv() {
-            match r {
-                Recado::Comecou(i) => self.atual = Some(i),
-                Recado::Um(r) => self.resultados.push(*r),
-                Recado::Fim => {
-                    fim = true;
-                    break;
-                }
-            }
-        }
-        if fim {
-            self.rodando = None;
-            self.atual = None;
-        }
-    }
-
     fn topo(&mut self, ui: &mut Ui) {
-        let rodando = self.rodando.is_some();
+        let rodando = self.rodada.rodando();
         let mut simular = false;
         let n_emp = {
-            let mut v: Vec<&str> = self.alvos.iter().map(|a| a.empresa.as_str()).collect();
+            let mut v: Vec<&str> = self
+                .rodada
+                .alvos
+                .iter()
+                .map(|a| a.empresa.as_str())
+                .collect();
             v.dedup();
             v.len()
         };
@@ -175,12 +87,12 @@ impl FecharMes {
             NOME,
             &format!(
                 "{} automações de {n_emp} empresa(s), em Simular: nada é gravado",
-                self.alvos.len()
+                self.rodada.alvos.len()
             ),
             |ui| {
                 if rodando {
                     if ui.add(Botao::new("Parar")).clicked() {
-                        self.parar.store(true, Ordering::SeqCst);
+                        self.rodada.parar();
                     }
                 } else if ui
                     .add(Botao::new("Simular tudo").estilo(Estilo::Primario))
@@ -188,7 +100,7 @@ impl FecharMes {
                 {
                     simular = true;
                 }
-                if !self.resultados.is_empty() && !rodando {
+                if !self.rodada.resultados.is_empty() && !rodando {
                     let rotulo = if self.copiado {
                         "Copiado"
                     } else {
@@ -196,8 +108,8 @@ impl FecharMes {
                     };
                     if ui.add(Botao::new(rotulo)).clicked() {
                         ui.ctx().copy_text(texto_relatorio(
-                            &self.comp_feita,
-                            &self.resultados,
+                            &self.rodada.comp_feita,
+                            &self.rodada.resultados,
                             self.filtro.so_atencao(),
                         ));
                         self.copiado = true;
@@ -206,54 +118,16 @@ impl FecharMes {
             },
         );
         ui.add_space(14.0);
-        entrada(ui, |ui| {
-            ui.horizontal_wrapped(|ui| {
-                ui.spacing_mut().item_spacing.x = 18.0;
-                campo_rotulado(ui, "Competência (MM/AAAA)", |ui| {
-                    ui.horizontal(|ui| {
-                        ui.add_enabled_ui(!rodando, |ui| {
-                            if ui.add(Botao::new("‹")).clicked() {
-                                self.comp =
-                                    nucleo::central::mudar_competencia(self.comp.trim(), -1);
-                            }
-                            let r = campo(ui, &mut self.comp, 80.0, false);
-                            if r.has_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
-                                simular = true;
-                            }
-                            if ui.add(Botao::new("›")).clicked() {
-                                self.comp = nucleo::central::mudar_competencia(self.comp.trim(), 1);
-                            }
-                        });
-                    });
-                });
-                if rodando {
-                    campo_rotulado(ui, "Andamento", |ui| {
-                        let t = match self.atual.and_then(|i| self.alvos.get(i)) {
-                            Some(a) => format!(
-                                "{} de {} · {} · {}",
-                                self.resultados.len() + 1,
-                                self.alvos.len(),
-                                nucleo::central::nome_curto(&a.empresa),
-                                a.nome
-                            ),
-                            None => "Começando...".into(),
-                        };
-                        ui.horizontal(|ui| selo_lendo(ui, &t));
-                    });
-                }
-            });
-        });
-        if !crate::comum::comp_valida(self.comp.trim()) {
-            ui.add_space(6.0);
-            nota(ui, "Competência inválida: use MM/AAAA (ex.: 11/2026).");
-        } else if simular {
-            self.simular_tudo(ui.ctx());
+        simular |= self.rodada.entrada_ui(ui);
+        if simular && self.rodada.iniciar(ui.ctx()) {
+            self.abertos.clear();
+            self.copiado = false;
         }
     }
 
     /// Os totais por situação; clicar num deles filtra a lista.
     fn totais_ui(&mut self, ui: &mut Ui) {
-        let c = contagem(&self.resultados);
+        let c = contagem(&self.rodada.resultados);
         let mut itens = vec![
             (
                 Filtro::Atencao,
@@ -289,7 +163,12 @@ impl FecharMes {
                 tema().apagado,
             ));
         }
-        itens.push((Filtro::Todas, "Todas", self.resultados.len(), tema().tinta));
+        itens.push((
+            Filtro::Todas,
+            "Todas",
+            self.rodada.resultados.len(),
+            tema().tinta,
+        ));
         // quantos cabem por linha, com a mesma largura
         let vao = 10.0;
         let cabem = ((ui.available_width() + vao) / (128.0 + vao))
@@ -310,8 +189,8 @@ impl FecharMes {
     }
 
     fn resultados_ui(&mut self, ui: &mut Ui) {
-        if self.resultados.is_empty() {
-            if self.rodando.is_none() {
+        if self.rodada.resultados.is_empty() {
+            if !self.rodada.rodando() {
                 nota(
                     ui,
                     "\"Simular tudo\" roda o Simular de cada automação ligada de cada empresa, com os arquivos da \
@@ -323,21 +202,21 @@ impl FecharMes {
         }
         ui.scope(|ui| self.totais_ui(ui));
         ui.add_space(14.0);
-        let mostrar: Vec<usize> = (0..self.resultados.len())
-            .filter(|&i| self.filtro.mostra(self.resultados[i].nivel))
+        let mostrar: Vec<usize> = (0..self.rodada.resultados.len())
+            .filter(|&i| self.filtro.mostra(self.rodada.resultados[i].nivel))
             .collect();
         let (mut abrir, mut alternar) = (None, None);
         cartao(ui, |ui| {
             ui.set_min_width(ui.available_width());
             ui.label(
-                RichText::new(format!("Competência {}", self.comp_feita))
+                RichText::new(format!("Competência {}", self.rodada.comp_feita))
                     .font(fonte("nav"))
                     .color(tema().tinta),
             );
             ui.add_space(10.0);
             if mostrar.is_empty() {
                 let (t, tom) = match self.filtro {
-                    _ if self.rodando.is_some() => ("Nada até agora.", Tom::Neutro),
+                    _ if self.rodada.rodando() => ("Nada até agora.", Tom::Neutro),
                     Filtro::Atencao => ("Nada precisa de atenção.", Tom::Ok),
                     _ => ("Nenhuma automação nessa situação.", Tom::Neutro),
                 };
@@ -363,7 +242,7 @@ impl FecharMes {
                         }
                         match self.linha_ui(ui, i) {
                             Some(Clique::Abrir) => {
-                                let a = &self.resultados[i].alvo;
+                                let a = &self.rodada.resultados[i].alvo;
                                 abrir = Some((a.empresa.clone(), a.automacao.clone()));
                             }
                             Some(Clique::Achados) => alternar = Some(i),
@@ -386,7 +265,7 @@ impl FecharMes {
     }
 
     fn linha_ui(&self, ui: &mut Ui, i: usize) -> Option<Clique> {
-        let r = &self.resultados[i];
+        let r = &self.rodada.resultados[i];
         let mut clique = None;
         let largura = ui.available_width();
         // na janela pequena o achado vai para a linha de baixo
@@ -400,6 +279,7 @@ impl FecharMes {
             ui.set_min_height(34.0);
             ui.spacing_mut().item_spacing.x = 10.0;
             let da: Vec<&Resultado> = self
+                .rodada
                 .resultados
                 .iter()
                 .filter(|x| x.alvo.empresa == r.alvo.empresa)
@@ -523,7 +403,7 @@ fn total_ui(ui: &mut Ui, w: f32, nome: &str, n: usize, cor: egui::Color32, atual
 
 impl Automacao for FecharMes {
     fn ui(&mut self, ui: &mut Ui) {
-        self.receber();
+        self.rodada.receber();
         self.topo(ui);
         ui.add_space(14.0);
         self.resultados_ui(ui);

@@ -24,6 +24,7 @@ const VERSAO: &str = env!("CARGO_PKG_VERSION");
 const ID_BALANCETE: &str = "emitir_balancete";
 /// Chave da aba do "Fechar o mês em lote" (fora do catálogo: é de todas as empresas).
 const ID_LOTE: &str = "fechar_mes";
+const ID_APONTAMENTOS: &str = "apontamentos";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Tela {
@@ -385,6 +386,24 @@ impl Central {
         self.aba = Some(chave);
     }
 
+    /// "Apontamentos" do painel: uma aba só, com os erros e avisos de todas as empresas.
+    fn apontamentos(&mut self) {
+        let chave = (ID_APONTAMENTOS.to_string(), String::new());
+        if !self.abertas.iter().any(|a| a.chave == chave) {
+            let Some(base) = self.base.clone() else {
+                return;
+            };
+            let alvos = automacoes::fechar_mes::alvos(&base, &self.empresas, &self.cat);
+            self.abertas.push(Aberta {
+                chave: chave.clone(),
+                pagina: Box::new(automacoes::apontamentos::tela::Apontamentos::new(
+                    base, alvos,
+                )),
+            });
+        }
+        self.aba = Some(chave);
+    }
+
     fn usuario(&self) -> (String, String) {
         let u = self.cfg.get("usuario").filter(|u| u.is_object());
         let campo = |k: &str| {
@@ -555,6 +574,7 @@ impl eframe::App for Central {
                         Some(lateral::Ir::Configuracoes) => self.abrir_cfg(),
                         Some(lateral::Ir::EmitirBalancete) => self.emitir_balancete(),
                         Some(lateral::Ir::FecharMes) => self.fechar_mes(),
+                        Some(lateral::Ir::Apontamentos) => self.apontamentos(),
                         Some(lateral::Ir::Tema) => {
                             let atual = ui.ctx().options(|o| o.theme_preference);
                             ui.ctx().set_theme(lateral::proximo_tema(atual));
