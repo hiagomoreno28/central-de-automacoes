@@ -118,6 +118,10 @@ fn banco(compensacao: bool) -> Banco {
         filial: String::new(),
         stone: false,
         sem_extrato: false,
+        vendas: None,
+        vendas_taxa: false,
+        vendas_codigo: String::new(),
+        vendas_banco: String::new(),
         contas: Vec::new(),
         proprio: None,
         desconto: false,
@@ -2560,4 +2564,223 @@ fn conta_de_fornecedor_vale_para_todos_os_bancos() {
         (String::new(), String::new())
     );
     std::fs::remove_dir_all(raiz).ok();
+}
+
+fn linhas_de(texto: &[&[&str]]) -> Vec<Vec<Celula>> {
+    let celula = |t: &&str| match t.strip_prefix('=') {
+        Some(n) => Celula::Num(n.parse().unwrap()),
+        None if t.is_empty() => Celula::Vazia,
+        None => Celula::Texto(t.to_string()),
+    };
+    texto
+        .iter()
+        .map(|l| l.iter().map(celula).collect())
+        .collect()
+}
+
+fn vendas_da_cielo(total: &str) -> Vec<Vec<Celula>> {
+    linhas_de(&[
+        &["Detalhado de vendas Cielo"],
+        &[
+            "Quantidade de vendas",
+            "Valor bruto",
+            "Taxa/tarifa",
+            "Valor líquido",
+        ],
+        &["=4", total, "=-17", "R$\u{a0}483,00"],
+        &[
+            "Data da venda",
+            "Hora da venda",
+            "Estabelecimento",
+            "CPF/CNPJ do estabelecimento",
+            "Forma de pagamento",
+            "Quantidade total de parcelas",
+            "Bandeira",
+            "Valor bruto",
+            "Taxa/tarifa",
+            "Valor líquido",
+            "Status da venda",
+        ],
+        &[
+            "01/07/2026",
+            "12:00",
+            "111",
+            "",
+            "Crédito parcelado loja",
+            "05",
+            "Visa",
+            "=200",
+            "=-10",
+            "=190",
+            "Aprovada",
+        ],
+        &[
+            "01/07/2026",
+            "12:00",
+            "111",
+            "",
+            "Débito à vista",
+            "",
+            "Elo",
+            "=100",
+            "=-2",
+            "=98",
+            "Aprovada",
+        ],
+        &[
+            "01/07/2026",
+            "12:00",
+            "111",
+            "",
+            "Débito à vista",
+            "",
+            "Elo",
+            "=100",
+            "=-2",
+            "=98",
+            "Contestada total",
+        ],
+        &[
+            "02/07/2026",
+            "13:00",
+            "222",
+            "",
+            "Débito à vista",
+            "",
+            "Elo",
+            "=100",
+            "=-3",
+            "=97",
+            "Não aprovada",
+        ],
+    ])
+}
+
+#[test]
+fn vendas_da_operadora_no_lugar_do_relatorio_do_sistema() {
+    use super::vendas::{importar, Operadora};
+    let mut c = cfg_sisplan();
+    c.contas = vec![
+        regra("VENDA NACIONAL", "*", "142"),
+        regra("COMISSAO DE CARTAO", "*", "345"),
+    ];
+    let mut b = banco(false);
+    b.vendas = Some(Operadora::Cielo);
+    b.sem_extrato = true;
+    let i = importar("c.xlsx", &vendas_da_cielo("R$\u{a0}500,00"), &b).unwrap();
+    // a cancelada fica de fora, a contestada entra, e as duas iguais têm ids diferentes
+    assert_eq!((i.linhas.len(), i.creditos, i.debitos), (3, 400.0, 0.0));
+    assert_eq!(i.avisos.len(), 3);
+    assert_ne!(i.linhas[1].interno, i.linhas[2].interno);
+    let r = processar(&c, &b, &i, None, &HashSet::new(), "07/2026");
+    assert_eq!(r.contagem().2, 0);
+    assert_eq!(r.lancs[0].conta, "142");
+    assert_eq!(
+        r.lancs[0].texto,
+        "RCTO CARTAO CIELO CREDITO PARCELADO LOJA 5X VISA VENDA NACIONAL"
+    );
+    // com a taxa: uma linha por dia, a débito da despesa
+    b.vendas_taxa = true;
+    let i = importar("c.xlsx", &vendas_da_cielo("R$\u{a0}500,00"), &b).unwrap();
+    assert_eq!((i.linhas.len(), i.debitos), (4, 14.0));
+    let r = processar(&c, &b, &i, None, &HashSet::new(), "07/2026");
+    assert_eq!(
+        (r.lancs[3].conta.as_str(), r.lancs[3].debito),
+        ("345", 14.0)
+    );
+    // só o estabelecimento do banco; o total que não fecha é recusado
+    b.vendas_codigo = "333".into();
+    assert!(importar("c.xlsx", &vendas_da_cielo("R$\u{a0}500,00"), &b).is_err());
+    b.vendas_codigo.clear();
+    assert!(importar("c.xlsx", &vendas_da_cielo("R$\u{a0}501,00"), &b).is_err());
+    b.vendas = Some(Operadora::Stone);
+    assert!(importar("c.xlsx", &vendas_da_cielo("R$\u{a0}500,00"), &b).is_err());
+
+    let stone = linhas_de(&[
+        &[
+            "DOCUMENTO",
+            "STONECODE",
+            "DATA DA VENDA",
+            "BANDEIRA",
+            "PRODUTO",
+            "STONE ID",
+            "N DE PARCELAS",
+            "VALOR BRUTO",
+            "VALOR LIQUIDO",
+            "ULTIMO STATUS",
+        ],
+        &[
+            "",
+            "9",
+            "31/07/2026 12:00",
+            "MasterCard",
+            "Credito",
+            "77",
+            "6",
+            "1.649,500000",
+            "1.564,805206",
+            "Aprovada",
+        ],
+    ]);
+    let i = importar("s.xlsx", &stone, &b).unwrap();
+    assert_eq!((i.creditos, i.debitos), (1649.5, 84.69));
+    assert_eq!(i.linhas[0].obs, "CARTAO STONE CREDITO 6X MASTERCARD");
+}
+
+#[test]
+fn taxa_que_o_banco_ja_lancou_nao_entra_de_novo() {
+    use super::vendas::{importar, marcar_ja_no_banco, Operadora};
+    let mut c = cfg_sisplan();
+    c.contas = vec![
+        regra("VENDA NACIONAL", "*", "142"),
+        regra("COMISSAO DE CARTAO", "*", "345"),
+    ];
+    let mut b = banco(false);
+    b.vendas = Some(Operadora::Stone);
+    b.vendas_taxa = true;
+    let cab: &[&str] = &[
+        "STONECODE",
+        "DATA DA VENDA",
+        "BANDEIRA",
+        "PRODUTO",
+        "STONE ID",
+        "N DE PARCELAS",
+        "VALOR BRUTO",
+        "VALOR LIQUIDO",
+        "ULTIMO STATUS",
+    ];
+    let v = |d: &'static str, id: &'static str, liq: &'static str| {
+        vec![
+            "9", d, "VISA", "Credito", id, "1", "100,00", liq, "Aprovada",
+        ]
+    };
+    let vendas = [
+        v("02/07/2026 10:00", "1", "95,00"),
+        v("10/07/2026 10:00", "2", "94,00"),
+        v("11/07/2026 10:00", "3", "93,00"),
+        v("20/07/2026 10:00", "4", "92,00"),
+    ];
+    let linhas: Vec<&[&str]> = std::iter::once(cab)
+        .chain(vendas.iter().map(|l| l.as_slice()))
+        .collect();
+    let mut i = importar("s.xlsx", &linhas_de(&linhas), &b).unwrap();
+    let dia = |d| NaiveDate::from_ymd_opt(2026, 7, d).unwrap();
+    // 13/07: sexta e sábado juntos; 15/07: taxa que não é de venda nenhuma; 01/07: venda de junho
+    let no_banco = [(dia(1), 7.0), (dia(13), 13.0), (dia(15), 50.0)];
+    marcar_ja_no_banco(&mut i, "BANCO", &no_banco, Some(dia(31)));
+    assert_eq!(i.avisos.len(), 1, "{:?}", i.avisos);
+    let r = processar(&c, &b, &i, None, &HashSet::new(), "07/2026");
+    let taxas: Vec<(f64, &str)> = r
+        .lancs
+        .iter()
+        .filter(|l| l.debito > 0.0)
+        .map(|l| (l.debito, l.situacao.as_str()))
+        .collect();
+    assert_eq!(
+        taxas,
+        [(5.0, OK), (6.0, JA_LANCADO), (7.0, JA_LANCADO), (8.0, OK)]
+    );
+    // sem o mês seguinte, avisa que as últimas vendas podem estar nele
+    marcar_ja_no_banco(&mut i, "BANCO", &[], Some(dia(20)));
+    assert!(i.avisos[1].contains("mês seguinte"));
 }

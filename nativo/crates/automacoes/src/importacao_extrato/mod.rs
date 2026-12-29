@@ -9,6 +9,7 @@
 pub mod sisplan;
 pub mod stone;
 pub mod tela;
+pub mod vendas;
 
 use crate::caminho;
 use crate::conciliacao::{subconjunto, Celula};
@@ -292,6 +293,14 @@ pub struct Banco {
     pub stone: bool,
     /// a conta não tem extrato para conferir (`"extrato": "nenhum"`): cartões, que só existem no sistema
     pub sem_extrato: bool,
+    /// a base é a planilha de vendas da operadora (`"vendas": "cielo"` ou `"stone"`), não o relatório do sistema
+    pub vendas: Option<vendas::Operadora>,
+    /// a taxa da planilha de vendas também entra (`"vendas_taxa": true`)
+    pub vendas_taxa: bool,
+    /// estabelecimento (Cielo) ou Stonecode do banco (`"vendas_codigo"`); vazio = todas as vendas da planilha
+    pub vendas_codigo: String,
+    /// `id` do banco onde o dinheiro das vendas cai (`"vendas_banco"`): a taxa que já está nele não entra de novo
+    pub vendas_banco: String,
     /// contas só deste banco (`"contas"` no `bancos.json`), antes das da empresa: o mesmo histórico e nome com
     /// contrapartida diferente em cada banco
     pub contas: Vec<Regra>,
@@ -674,6 +683,10 @@ pub fn config(cad: &Cadastro, emp: &Empresa) -> Result<Config, Erro> {
             filial: filial_do_estabelecimento(&emp.dados, &texto_de(b, "estabelecimento")),
             stone: norm(&texto_de(b, "extrato")) == "STONE",
             sem_extrato: desconto || norm(&texto_de(b, "extrato")) == "NENHUM",
+            vendas: vendas::Operadora::do_cadastro(&texto_de(b, "vendas")),
+            vendas_taxa: b.get("vendas_taxa") == Some(&Value::Bool(true)),
+            vendas_codigo: texto_de(b, "vendas_codigo"),
+            vendas_banco: texto_de(b, "vendas_banco"),
             contas: ler_contas(b),
             proprio: None,
             desconto,
@@ -916,6 +929,8 @@ pub struct Importado {
     pub avisos: Vec<String>,
     /// veio do relatório de contas pagas (só saídas, sem saldo para conferir)
     pub so_pagamentos: bool,
+    /// veio da planilha de vendas da operadora do cartão (sem saldo para conferir)
+    pub vendas: bool,
 }
 
 /// `ImportarArquivo` da macro, sem gravar nada: confere as colunas, recusa o arquivo agrupado e o que não fecha o
@@ -1092,6 +1107,7 @@ pub fn importar(
         banco: banco_arq,
         avisos: Vec::new(),
         so_pagamentos: false,
+        vendas: false,
     })
 }
 
@@ -1282,6 +1298,7 @@ fn importar_pagar_baixadas(
         bancos,
         avisos,
         so_pagamentos: true,
+        vendas: false,
     })
 }
 
@@ -1467,6 +1484,7 @@ fn importar_pagamentos_scom(
         banco: nome_banco,
         avisos,
         so_pagamentos: true,
+        vendas: false,
     })
 }
 
@@ -1480,6 +1498,11 @@ pub fn importar_arquivo(
         return sisplan::importar(arquivo, banco);
     }
     let celulas = crate::conciliacao::ler_planilha(arquivo).map_err(|e| Erro(e.0))?;
+    if let Some(b) = banco.filter(|b| b.vendas.is_some()) {
+        let mut i = vendas::importar(arquivo, &celulas, b)?;
+        vendas::conferir_com_o_banco(cfg, b, &mut i);
+        return Ok(i);
+    }
     importar(cfg, arquivo, &celulas, banco)
 }
 
@@ -1757,12 +1780,39 @@ fn achar_sisplan(banco: &Banco, pasta: &str, comp: &str, r: &mut Achados) {
     }
 }
 
+/// A planilha de vendas da operadora na pasta de extratos do mês, também nas subpastas: a que tem mais vendas do banco
+/// no mês.
+fn achar_vendas(banco: &Banco, op: vendas::Operadora, pasta: &str, comp: &str, r: &mut Achados) {
+    let (m, a) = (
+        comp[..2].parse::<u32>().unwrap_or(0),
+        comp[3..].parse::<i32>().unwrap_or(0),
+    );
+    let mut melhor: Option<(usize, String)> = None;
+    for (p, rel) in arquivos_e_subpastas(pasta) {
+        if !matches!(extensao(&rel).as_str(), "xls" | "xlsx") {
+            continue;
+        }
+        match vendas::no_mes(&p, banco, m, a) {
+            Ok(n) if n > melhor.as_ref().map_or(0, |x| x.0) => melhor = Some((n, p)),
+            Ok(_) => {}
+            // só a planilha da operadora chega a ter erro de leitura; a de outro assunto que não abre não é aviso
+            Err(e) if norm(&rel).contains(op.nome()) => r.avisos.push(format!("{rel}: {}", e.0)),
+            Err(_) => {}
+        }
+    }
+    r.sistema = melhor.map(|(_, p)| p);
+}
+
 /// Procura o Lançamentos BANCOS do banco (pelo nome do banco dentro do arquivo; `arquivo_sistema` "*" = qualquer
 /// planilha, e na pasta do ano só as com "MM-AAAA" no nome) e o OFX (`.ofx` ou `.ofc`, também nas subpastas; pela
 /// conta, valendo o que tem mais lançamentos no mês; sem conta no cadastro, pelo nome do arquivo).
 pub fn achar_arquivos(cfg: &Config, banco: &Banco, comp: &str) -> Achados {
     let pasta = pasta_extratos(cfg, comp);
     let mut r = Achados::default();
+    if let Some(op) = banco.vendas {
+        achar_vendas(banco, op, &pasta, comp, &mut r);
+        return r;
+    }
     let psis = pasta_sistema(cfg, comp);
     if !so_extrato(banco) && !Path::new(&psis).is_dir() {
         r.avisos.push(format!("Pasta não encontrada: {psis}"));
@@ -2260,8 +2310,11 @@ pub fn processar(
                 conc: Conc::SemOfx,
             };
             contabilizar(&mut l, &regras, banco, plano);
-            if s.tipo == sisplan::TIPO {
+            if s.tipo == sisplan::TIPO || s.tipo == vendas::TIPO {
                 sisplan::ajustar(&mut l, banco);
+            }
+            if s.tipo == vendas::TIPO && s.contra == JA_LANCADO {
+                l.situacao = JA_LANCADO.into();
             }
             l
         })
