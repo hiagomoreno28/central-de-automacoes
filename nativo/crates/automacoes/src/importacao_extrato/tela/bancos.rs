@@ -544,6 +544,7 @@ mod testes {
             nome_txt: nome.into(),
             compensacao: false,
             dt_lanc: false,
+            ofx_nome: false,
             filial: String::new(),
             stone: false,
             sem_extrato: false,

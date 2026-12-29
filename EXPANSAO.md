@@ -238,6 +238,14 @@ Nasce em Rust, em `nativo/crates/automacoes/src/<id>/`. Copiar a estrutura de um
 - **Crédito de PIS/COFINS em matéria-prima e revenda** (v5.20): o recibo e a consolidação só têm o total; a base por tipo está no Demonstrativo dos Créditos. Lançamentos com `valor` `*_credito_materia_prima` e `*_credito_revenda` (esta soma a devolução de vendas).
 - **Cartão como conta do sistema:** a transferência do cartão para o banco está nos dois relatórios. Só um dos TXT pode levar; conferir somando a conta de transferências, que tem de dar zero.
 
+### O que a transportadora ensinou (29/12/2026)
+- **Relatório impresso em Excel** (Extrato de Caixas / Bancos): cabeçalho e rodapé repetidos em cada página, tudo como texto e nome cortado com "…". Achar as colunas pelo cabeçalho de cada página, conferir o saldo de cada linha e completar o nome pelas contas do cadastro (`nome_inteiro`), que ficam com a razão social inteira.
+- **A mesma razão social para tudo** (a própria empresa em transferência, salário e tarifa; o governo em cada guia): a conta sai do histórico digitado, com `regras_sistema`. O que nenhuma regra pega fica pendente pelo histórico, nunca pelo nome (`nomes_por_historico`).
+- **Conta de passagem nos TXT antigos:** se o escritório jogava tudo numa conta para reclassificar depois, a ECD do ano mostra a conta final. Casar o TXT com a ECD por data, valor e lado; a ECD traz a classificação, e o código reduzido sai de um balancete.
+- **Pasta por assunto e depois por mês** (`EXTRATOS\AAAA\MM-AAAA`): `extratos` e `pasta_txt` com `{aaaa}` e `{mm}`.
+- **OFX com a pessoa no NAME** (Sicoob): `"ofx_nome": true` no banco; sem isso o lançamento gerado só diz "PIX EMITIDO".
+- **Transferência entre dois bancos da empresa:** a conta fica em `contas` de um banco e `JA LANCADO` no outro.
+
 ### O que a Stone ensinou (14/12/2026)
 - **Banco sem relatório do sistema, com extrato que não é OFX:** um leitor que devolve o mesmo `Ofx` (`importacao_extrato::stone`) e `ler_extrato_arquivo` escolhe pela extensão; o resto (passo 2, conciliação, TXT, Fechar o mês) não muda. Banco marcado no `bancos.json` (`"extrato": "stone"`, sem `sistema`) não procura o relatório do sistema: com `arquivo_sistema` `"*"` ele pegaria a planilha de outro banco.
 - **Extrato de instituição de pagamento com tarifa por transação:** lançar o crédito cheio e a tarifa à parte, somada por dia, para a receita bater com a venda; conferir o saldo linha a linha pelo "Saldo antes/depois" do próprio arquivo.

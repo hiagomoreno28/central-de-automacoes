@@ -6,6 +6,7 @@
 //! Só existe em Rust (nasceu depois da etapa 4): não tem `.py` nem teste de paridade. As regras ficam no
 //! cadastro (`cadastro/geral/importacao_extrato.json` e o arquivo da empresa); os bancos no `bancos.json`.
 
+pub mod caixas_bancos;
 pub mod sisplan;
 pub mod stone;
 pub mod tela;
@@ -286,6 +287,9 @@ pub struct Banco {
     pub compensacao: bool,
     /// a data do CSV do Sisplan é a da coluna DtLanc (`"data_sisplan": "DtLanc"`), não a da DtCont
     pub dt_lanc: bool,
+    /// o OFX do banco traz quem pagou ou recebeu no NAME, e só o tipo no MEMO (`"ofx_nome": true`, Sicoob): o texto do
+    /// lançamento gerado e as regras usam os dois
+    pub ofx_nome: bool,
     /// código da filial no Domínio para a última coluna do TXT (`"estabelecimento"` no `bancos.json`); vazio = o
     /// `codigo_dominio` da empresa
     pub filial: String,
@@ -372,6 +376,10 @@ pub struct Config {
     pub sisplan: bool,
     pub pasta_txt: String,
     pub colunas: BTreeMap<String, String>,
+    /// Extrato de Caixas / Bancos: a chave da conta pelo texto do histórico (`regras_sistema`)
+    pub regras_sistema: Vec<caixas_bancos::RegraTexto>,
+    /// Extrato de Caixas / Bancos: razões sociais que nunca dão a conta sozinhas (`nomes_por_historico`)
+    pub nomes_por_historico: Vec<String>,
     pub agrupado: String,
     pub rodape: String,
     /// código -> tipo ("A" analítica, "S" sintética, "" sem tipo); `None` sem plano_contas.csv
@@ -550,6 +558,15 @@ fn ler_contas(v: &Value) -> Vec<Regra> {
         .collect()
 }
 
+/// O `"tipo"` da regra: só entradas (`Some(true)`), só saídas (`Some(false)`) ou as duas (`None`).
+fn entrada_ou_saida(regra: &Value) -> Option<bool> {
+    match norm(&texto_de(regra, "tipo")).as_str() {
+        "ENTRADA" | "CREDITO" => Some(true),
+        "SAIDA" | "DEBITO" => Some(false),
+        _ => None,
+    }
+}
+
 /// As regras do OFX (`regras`) de um objeto `ofx` do cadastro.
 fn ler_regras_ofx(o: &Value) -> Vec<RegraOfx> {
     o.get("regras")
@@ -560,11 +577,7 @@ fn ler_regras_ofx(o: &Value) -> Vec<RegraOfx> {
             textos: lista_textos(x.get("texto")),
             chave: norm(&texto_de(x, "chave")),
             com_memo: x.get("com_memo") != Some(&Value::Bool(false)),
-            entrada: match norm(&texto_de(x, "tipo")).as_str() {
-                "ENTRADA" | "CREDITO" => Some(true),
-                "SAIDA" | "DEBITO" => Some(false),
-                _ => None,
-            },
+            entrada: entrada_ou_saida(x),
         })
         .filter(|x| !x.chave.is_empty() && !x.textos.is_empty())
         .collect()
@@ -680,6 +693,7 @@ pub fn config(cad: &Cadastro, emp: &Empresa) -> Result<Config, Erro> {
             nome_txt: texto_de(b, "nome_txt"),
             compensacao: norm(&texto_de(b, "data")) == "COMPENSACAO",
             dt_lanc: norm(&texto_de(b, "data_sisplan")) == "DTLANC",
+            ofx_nome: b.get("ofx_nome") == Some(&Value::Bool(true)),
             filial: filial_do_estabelecimento(&emp.dados, &texto_de(b, "estabelecimento")),
             stone: norm(&texto_de(b, "extrato")) == "STONE",
             sem_extrato: desconto || norm(&texto_de(b, "extrato")) == "NENHUM",
@@ -754,6 +768,8 @@ pub fn config(cad: &Cadastro, emp: &Empresa) -> Result<Config, Erro> {
         sisplan: norm(&texto_de(&r, "sistema")) == sisplan::TIPO,
         pasta_txt: ou("pasta_txt", "IMPORTAÇÃO"),
         colunas,
+        regras_sistema: caixas_bancos::ler_regras(&r),
+        nomes_por_historico: lista_textos(r.get("nomes_por_historico")),
         agrupado: norm(&ou("agrupado", "D I V E R S O S")),
         rodape: norm(&ou("rodape", "SALDO INICIAL")),
         plano,
@@ -949,6 +965,9 @@ pub fn importar(
     }
     if e_pagamentos_scom(celulas) {
         return importar_pagamentos_scom(arquivo, celulas, banco);
+    }
+    if caixas_bancos::e_relatorio(celulas) {
+        return caixas_bancos::importar(cfg, arquivo, celulas, banco);
     }
     let mut col: HashMap<String, usize> = HashMap::new();
     for (c, cel) in celulas[0].iter().enumerate() {
@@ -1514,6 +1533,8 @@ pub struct LinhaOfx {
     pub data: NaiveDate,
     pub valor: f64,
     pub memo: String,
+    /// o NAME do OFX, quando não é o próprio texto
+    pub nome: String,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -1582,9 +1603,9 @@ pub fn ler_ofx(arquivo: &str, bytes: &[u8]) -> Result<Ofx, Erro> {
             return erro(format!("OFX NÃO IMPORTADO: lançamento {n} sem data."));
         };
         let valor = arred(val(&tag(b, "TRNAMT").replace(',', ".")));
-        let mut memo = norm(&tag(b, "MEMO"));
+        let (mut memo, mut nome) = (norm(&tag(b, "MEMO")), norm(&tag(b, "NAME")));
         if memo.is_empty() {
-            memo = norm(&tag(b, "NAME"));
+            memo = std::mem::take(&mut nome);
         }
         let mut fitid = tag(b, "FITID");
         if fitid.is_empty() {
@@ -1599,6 +1620,7 @@ pub fn ler_ofx(arquivo: &str, bytes: &[u8]) -> Result<Ofx, Erro> {
             data,
             valor,
             memo,
+            nome,
         });
     }
     Ok(Ofx {
@@ -1649,12 +1671,23 @@ pub fn pasta_do_mes(cfg: &Config, comp: &str) -> String {
     caminho::juntar(&cfg.pasta, &[a, &format!("{m}-{a}")])
 }
 
+/// A subpasta do mês; com `{aaaa}` ou `{mm}` no cadastro, o caminho a partir da pasta da empresa
+/// (`EXTRATOS/{aaaa}/{mm}-{aaaa}`), para quem separa primeiro por assunto e depois por mês.
+pub fn subpasta(pasta_empresa: &str, comp: &str, sub: &str) -> String {
+    let (m, a) = (&comp[..2], &comp[3..]);
+    if sub.contains("{aaaa}") || sub.contains("{mm}") {
+        let sub = sub.replace("{aaaa}", a).replace("{mm}", m);
+        return caminho::juntar(pasta_empresa, &[&sub]);
+    }
+    caminho::juntar(pasta_empresa, &[a, &format!("{m}-{a}"), sub])
+}
+
 pub fn pasta_extratos(cfg: &Config, comp: &str) -> String {
-    caminho::juntar(&pasta_do_mes(cfg, comp), &[&cfg.extratos])
+    subpasta(&cfg.pasta, comp, &cfg.extratos)
 }
 
 pub fn pasta_txt(cfg: &Config, comp: &str) -> String {
-    caminho::juntar(&pasta_do_mes(cfg, comp), &[&cfg.pasta_txt])
+    subpasta(&cfg.pasta, comp, &cfg.pasta_txt)
 }
 
 fn arquivos_da_pasta(pasta: &str) -> Vec<String> {
@@ -1688,7 +1721,7 @@ pub struct Achados {
 /// A pasta onde fica o Lançamentos BANCOS do mês: a de extratos do mês ou, com `sistema_no_ano`, a do ano.
 pub fn pasta_sistema(cfg: &Config, comp: &str) -> String {
     if cfg.sistema_no_ano.is_empty() && !cfg.pasta_sistema.is_empty() {
-        caminho::juntar(&pasta_do_mes(cfg, comp), &[&cfg.pasta_sistema])
+        subpasta(&cfg.pasta, comp, &cfg.pasta_sistema)
     } else if cfg.sistema_no_ano.is_empty() {
         pasta_extratos(cfg, comp)
     } else {
@@ -2313,6 +2346,9 @@ pub fn processar(
             if s.tipo == sisplan::TIPO || s.tipo == vendas::TIPO {
                 sisplan::ajustar(&mut l, banco);
             }
+            if s.tipo == caixas_bancos::TIPO {
+                caixas_bancos::ajustar(&mut l);
+            }
             if s.tipo == vendas::TIPO && s.contra == JA_LANCADO {
                 l.situacao = JA_LANCADO.into();
             }
@@ -2473,7 +2509,12 @@ pub fn processar(
             continue;
         }
         let id = format!("O:{}", o.fitid);
-        let mut l = lanc_do_ofx(cfg, &regras, banco, o.data, o.valor, &o.memo, id);
+        let memo = if banco.ofx_nome && !o.memo.contains(&o.nome) {
+            format!("{} {}", o.memo, o.nome)
+        } else {
+            o.memo.clone()
+        };
+        let mut l = lanc_do_ofx(cfg, &regras, banco, o.data, o.valor, &memo, id);
         l.origem = Origem::Ofx(j);
         l.nao_lancar = nao_lancar.contains(&l.id);
         conc_ofx[j] = Some(ConcOfx::Gerado(lancs.len()));

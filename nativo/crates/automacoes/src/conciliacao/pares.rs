@@ -465,10 +465,9 @@ pub fn nome_txt(empresa: &str, banco: &str, d: NaiveDate) -> String {
     )
 }
 
-/// A pasta do TXT: `{pasta da empresa}\AAAA\MM-AAAA\IMPORTAÇÃO` (a da Importação de Extrato).
+/// A pasta do TXT: `{pasta da empresa}\AAAA\MM-AAAA\IMPORTAÇÃO` ou a do cadastro (a da Importação de Extrato).
 pub fn pasta_txt(pasta_empresa: &str, d: NaiveDate, sub: &str) -> String {
-    let (a, m) = (d.format("%Y").to_string(), d.format("%m").to_string());
-    crate::caminho::juntar(pasta_empresa, &[&a, &format!("{m}-{a}"), sub])
+    crate::importacao_extrato::subpasta(pasta_empresa, &d.format("%m/%Y").to_string(), sub)
 }
 
 /// Acrescenta as linhas no TXT (cria se não existir; linha que já está no arquivo não entra de novo). Grava como
