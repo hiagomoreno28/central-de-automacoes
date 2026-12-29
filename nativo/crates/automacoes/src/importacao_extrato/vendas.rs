@@ -1,18 +1,18 @@
 //! Planilha de vendas da operadora do cartão (Cielo "Detalhado de vendas" e Stone "Report"), pedido do escritório em
 //! 29/12/2026: faz o papel do relatório do sistema nas contas de cartão (`"vendas": "cielo"` ou `"stone"` no banco).
 //!
-//! Cada venda entra pelo valor bruto, na data da venda. A taxa (bruto - líquido), somada por dia, só entra com
-//! `"vendas_taxa": true`: quando o banco já lança a taxa no recebimento, repetir aqui dobraria a despesa. No banco que
+//! Cada venda entra pelo valor bruto, na data da venda. A taxa (bruto - líquido), uma linha por venda, só entra
+//! com `"vendas_taxa": true`: quando o banco já lança a taxa no recebimento, repetir aqui dobraria a despesa. No banco que
 //! ora lança a taxa, ora recebe o líquido, `"vendas_banco"` diz onde o dinheiro cai: a taxa que já está no relatório
 //! dele fica como JA LANCADO.
 
 use super::{
-    achar_arquivos, arred, data_br, dinheiro, erro, importar_arquivo, norm, txt, val, Banco,
+    achar_arquivos, arred, cents, data_br, dinheiro, erro, importar_arquivo, norm, txt, val, Banco,
     Config, Erro, Importado, LinhaSistema, JA_LANCADO,
 };
 use crate::conciliacao::Celula;
 use chrono::{Datelike, Duration, NaiveDate};
-use std::collections::{BTreeMap, HashMap};
+use std::collections::HashMap;
 
 /// `LinhaSistema::tipo` das linhas que vêm daqui.
 pub const TIPO: &str = "VENDAS";
@@ -256,7 +256,7 @@ pub fn importar(arquivo: &str, celulas: &[Vec<Celula>], banco: &Banco) -> Result
     }
     let mut avisos = Vec::new();
     let mut linhas = Vec::new();
-    let mut taxas: BTreeMap<NaiveDate, f64> = BTreeMap::new();
+    let mut taxa = 0.0;
     let mut ids: HashMap<String, usize> = HashMap::new();
     let linha = |data, interno, v: f64, historico: &str, obs| LinhaSistema {
         banco: banco.banco.clone(),
@@ -295,27 +295,26 @@ pub fn importar(arquivo: &str, celulas: &[Vec<Celula>], banco: &Banco) -> Result
         let n = ids.entry(base.clone()).or_default();
         *n += 1;
         let id = if *n == 1 { base } else { format!("{base}#{n}") };
+        let t = arred(v.bruto - v.liquido);
+        taxa += t;
         linhas.push(linha(
             v.data,
-            id,
+            id.clone(),
             v.bruto,
             VENDA,
             format!("CARTAO {} {}", op.nome(), v.texto),
         ));
-        *taxas.entry(v.data).or_default() += v.bruto - v.liquido;
-    }
-    let taxa = arred(taxas.values().sum());
-    if banco.vendas_taxa {
-        for (d, t) in taxas.iter().filter(|(_, t)| arred(**t) != 0.0) {
+        if banco.vendas_taxa && t != 0.0 {
             linhas.push(linha(
-                *d,
-                format!("TAXA#{}", d.format("%Y%m%d")),
-                -arred(*t),
+                v.data,
+                format!("TAXA#{id}"),
+                -t,
                 TAXA,
-                format!("TAXA CARTAO {}", op.nome()),
+                format!("TAXA CARTAO {} {}", op.nome(), v.texto),
             ));
         }
-    } else if taxa != 0.0 {
+    }
+    if !banco.vendas_taxa && arred(taxa) != 0.0 {
         avisos.push(format!(
             "Taxa da {} na planilha: {}. Não entra no TXT daqui, porque o banco já a lança no recebimento.",
             op.nome(),
@@ -353,18 +352,34 @@ pub fn no_mes(arquivo: &str, banco: &Banco, mes: u32, ano: i32) -> Result<usize,
 /// O recebimento cai no banco até estes dias depois da venda (feriado prolongado).
 const DIAS: i64 = 5;
 
-/// Marca como JA LANCADO as taxas do dia que o banco do recebimento já lançou. `do_banco`: (data, valor) das taxas da
-/// operadora no relatório dele; cada uma pode ser de um dia de vendas ou de vários seguidos (fim de semana).
-/// `ate`: último dia que os relatórios do banco cobrem.
+/// Vendas olhadas de uma vez para achar as de uma taxa do banco (a busca dobra a cada venda).
+const MAX_VENDAS: usize = 18;
+
+/// As vendas (posição e centavos) cuja taxa soma `alvo`, com até 2 centavos do arredondamento de cada uma. As primeiras
+/// da lista têm preferência.
+fn que_somam(taxas: &[(usize, i64)], alvo: i64) -> Option<Vec<usize>> {
+    if alvo.abs() <= 2 {
+        return Some(Vec::new());
+    }
+    let (&(n, v), resto) = taxas.split_first()?;
+    if v <= alvo + 2 {
+        if let Some(mut g) = que_somam(resto, alvo - v) {
+            g.push(n);
+            return Some(g);
+        }
+    }
+    que_somam(resto, alvo)
+}
+
+/// Marca como JA LANCADO as taxas de venda que o banco do recebimento já lançou. `do_banco`: (data, valor) das taxas da
+/// operadora no relatório dele. Cada uma soma algumas vendas dos dias anteriores, não todas: no mesmo recebimento, uma
+/// venda pode entrar líquida e outra pelo bruto com a taxa à parte. `ate`: último dia que os relatórios do banco cobrem.
 pub(super) fn marcar_ja_no_banco(
     i: &mut Importado,
     nome_banco: &str,
     do_banco: &[(NaiveDate, f64)],
     ate: Option<NaiveDate>,
 ) {
-    let taxas: Vec<usize> = (0..i.linhas.len())
-        .filter(|&n| i.linhas[n].historico == TAXA)
-        .collect();
     let (Some(primeira), Some(ultima)) = (
         i.linhas.iter().filter_map(|l| l.data).min(),
         i.linhas.iter().filter_map(|l| l.data).max(),
@@ -372,23 +387,23 @@ pub(super) fn marcar_ja_no_banco(
         return;
     };
     for &(dia, valor) in do_banco {
-        let livres: Vec<usize> = taxas
-            .iter()
-            .copied()
-            .filter(|&n| {
-                i.linhas[n].contra.is_empty()
-                    && i.linhas[n]
-                        .data
-                        .is_some_and(|d| d <= dia && dia - d <= Duration::days(DIAS))
-            })
-            .collect();
-        // os dias mais perto do recebimento primeiro; centavos de arredondamento por venda
-        let achado = (0..livres.len()).rev().find_map(|fim| {
-            (0..=fim).rev().find_map(|ini| {
-                let grupo = &livres[ini..=fim];
-                let soma: f64 = grupo.iter().map(|&n| i.linhas[n].debito).sum();
-                ((soma - valor).abs() < 0.055).then(|| grupo.to_vec())
-            })
+        // as vendas mais perto do recebimento primeiro, e só depois os dias de antes
+        let achado = (1..=DIAS).find_map(|n| {
+            let mut livres: Vec<(usize, i64)> = i
+                .linhas
+                .iter()
+                .enumerate()
+                .filter(|(_, l)| {
+                    l.historico == TAXA
+                        && l.contra.is_empty()
+                        && l.data
+                            .is_some_and(|d| d < dia && dia - d <= Duration::days(n))
+                })
+                .map(|(k, l)| (k, cents(l.debito)))
+                .collect();
+            livres.reverse();
+            livres.truncate(MAX_VENDAS);
+            que_somam(&livres, cents(valor))
         });
         match achado {
             Some(g) => {
@@ -396,8 +411,8 @@ pub(super) fn marcar_ja_no_banco(
                     i.linhas[n].contra = JA_LANCADO.into();
                 }
             }
-            // no começo do mês o recebimento é de venda do mês anterior, e depois do fim, do seguinte
-            None if dia - primeira > Duration::days(DIAS) && dia <= ultima => {
+            // no começo do mês o recebimento pode ser de venda do mês anterior, e depois do fim, do seguinte
+            None if dia > primeira && dia - Duration::days(1) <= ultima => {
                 i.avisos.push(format!(
                     "Taxa de {} no {nome_banco} em {} não bate com as vendas dos dias anteriores: confira se não ficou dobrada.",
                     dinheiro(valor),

@@ -2679,14 +2679,14 @@ fn vendas_da_operadora_no_lugar_do_relatorio_do_sistema() {
         r.lancs[0].texto,
         "RCTO CARTAO CIELO CREDITO PARCELADO LOJA 5X VISA VENDA NACIONAL"
     );
-    // com a taxa: uma linha por dia, a débito da despesa
+    // com a taxa: uma linha por venda, a débito da despesa
     b.vendas_taxa = true;
     let i = importar("c.xlsx", &vendas_da_cielo("R$\u{a0}500,00"), &b).unwrap();
-    assert_eq!((i.linhas.len(), i.debitos), (4, 14.0));
+    assert_eq!((i.linhas.len(), i.debitos), (6, 14.0));
     let r = processar(&c, &b, &i, None, &HashSet::new(), "07/2026");
     assert_eq!(
-        (r.lancs[3].conta.as_str(), r.lancs[3].debito),
-        ("345", 14.0)
+        (r.lancs[1].conta.as_str(), r.lancs[1].debito),
+        ("345", 10.0)
     );
     // só o estabelecimento do banco; o total que não fecha é recusado
     b.vendas_codigo = "333".into();
@@ -2759,6 +2759,8 @@ fn taxa_que_o_banco_ja_lancou_nao_entra_de_novo() {
         v("10/07/2026 10:00", "2", "94,00"),
         v("11/07/2026 10:00", "3", "93,00"),
         v("20/07/2026 10:00", "4", "92,00"),
+        v("20/07/2026 11:00", "5", "91,00"),
+        v("20/07/2026 12:00", "6", "90,00"),
     ];
     let linhas: Vec<&[&str]> = std::iter::once(cab)
         .chain(vendas.iter().map(|l| l.as_slice()))
@@ -2766,7 +2768,13 @@ fn taxa_que_o_banco_ja_lancou_nao_entra_de_novo() {
     let mut i = importar("s.xlsx", &linhas_de(&linhas), &b).unwrap();
     let dia = |d| NaiveDate::from_ymd_opt(2026, 7, d).unwrap();
     // 13/07: sexta e sábado juntos; 15/07: taxa que não é de venda nenhuma; 01/07: venda de junho
-    let no_banco = [(dia(1), 7.0), (dia(13), 13.0), (dia(15), 50.0)];
+    // 21/07: só duas das três vendas do dia, com um centavo do arredondamento
+    let no_banco = [
+        (dia(1), 7.0),
+        (dia(13), 13.0),
+        (dia(15), 50.0),
+        (dia(21), 18.01),
+    ];
     marcar_ja_no_banco(&mut i, "BANCO", &no_banco, Some(dia(31)));
     assert_eq!(i.avisos.len(), 1, "{:?}", i.avisos);
     let r = processar(&c, &b, &i, None, &HashSet::new(), "07/2026");
@@ -2778,7 +2786,14 @@ fn taxa_que_o_banco_ja_lancou_nao_entra_de_novo() {
         .collect();
     assert_eq!(
         taxas,
-        [(5.0, OK), (6.0, JA_LANCADO), (7.0, JA_LANCADO), (8.0, OK)]
+        [
+            (5.0, OK),
+            (6.0, JA_LANCADO),
+            (7.0, JA_LANCADO),
+            (8.0, JA_LANCADO),
+            (9.0, OK),
+            (10.0, JA_LANCADO)
+        ]
     );
     // sem o mês seguinte, avisa que as últimas vendas podem estar nele
     marcar_ja_no_banco(&mut i, "BANCO", &[], Some(dia(20)));
