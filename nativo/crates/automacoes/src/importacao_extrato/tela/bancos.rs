@@ -449,6 +449,8 @@ fn detalhe(b: &Banco) -> String {
     };
     let data = if b.desconto {
         "desconto de duplicatas"
+    } else if b.vendas.is_some() {
+        "planilha de vendas"
     } else if b.compensacao {
         "data de compensação"
     } else if b.dt_lanc {
@@ -545,6 +547,10 @@ mod testes {
             filial: String::new(),
             stone: false,
             sem_extrato: false,
+            vendas: None,
+            vendas_taxa: false,
+            vendas_codigo: String::new(),
+            vendas_banco: String::new(),
             contas: Vec::new(),
             proprio: None,
             desconto: false,

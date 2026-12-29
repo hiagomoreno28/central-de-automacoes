@@ -1,6 +1,6 @@
 # v5.36: contas por banco na Importação de Extrato, com os fornecedores em comum
 
-**Data:** 28/12/2026 · **PR:** este
+**Data:** 28/12/2026 · **PR:** [18](https://github.com/hiagomoreno28/central-de-automacoes/pull/18)
 
 ## O que mudou
 - **Cada banco com o seu cadastro de contas** (pedido do escritório): com `"contas_por_banco": true` no `importacao_extrato.json` da empresa, a conta e a regra do extrato gravadas na tela ficam em `contas_extrato/{id do banco}.json` e valem só para aquele banco. Antes, um IGNORAR marcado em um banco tirava lançamentos de outro.

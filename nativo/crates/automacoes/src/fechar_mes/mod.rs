@@ -443,10 +443,17 @@ fn importacao(alvo: &Alvo, comp: &str) -> Saida {
             let Some(sistema) = &achou.sistema else {
                 achados.push(achado(
                     Nivel::Falta,
-                    format!(
-                        "{nome}: Lançamentos BANCOS não encontrado em {}",
-                        ie::pasta_sistema(&cfg, comp)
-                    ),
+                    if banco.vendas.is_some() {
+                        format!(
+                            "{nome}: planilha de vendas da operadora não encontrada em {}",
+                            ie::pasta_extratos(&cfg, comp)
+                        )
+                    } else {
+                        format!(
+                            "{nome}: Lançamentos BANCOS não encontrado em {}",
+                            ie::pasta_sistema(&cfg, comp)
+                        )
+                    },
                 ));
                 continue;
             };

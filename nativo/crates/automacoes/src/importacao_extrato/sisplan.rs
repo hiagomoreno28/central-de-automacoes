@@ -327,6 +327,7 @@ fn ler_relatorio(arquivo: &str, paginas: &[Vec<Pedaco>]) -> Result<Importado, Er
         banco,
         avisos: Vec::new(),
         so_pagamentos: false,
+        vendas: false,
     })
 }
 
@@ -476,6 +477,7 @@ fn ler_registros(arquivo: &str, regs: &[Vec<String>], col: [usize; 11]) -> Resul
         banco,
         avisos: Vec::new(),
         so_pagamentos: false,
+        vendas: false,
     })
 }
 

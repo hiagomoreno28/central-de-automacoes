@@ -336,6 +336,11 @@ impl ImportacaoExtrato {
         let ofx = self.escolhido_ofx.clone().or(achados.ofx);
         match &sistema {
             None if so_extrato(&banco) => {}
+            None if banco.vendas.is_some() => self.escrever(&format!(
+                "Planilha de vendas da operadora do {} não encontrada em {} (use Escolher...).",
+                banco.banco,
+                pasta_extratos(&cfg, &comp)
+            )),
             None => self.escrever(&format!(
                 "Relatório do sistema (Lançamentos BANCOS ou contas pagas) do {} não encontrado em {} (use Escolher...; sem ele, o TXT sai só com o OFX).",
                 banco.banco,
@@ -343,7 +348,15 @@ impl ImportacaoExtrato {
             )),
             Some(p) => match importar_arquivo(&cfg, p, Some(&banco)) {
                 Ok(i) => {
-                    if i.so_pagamentos {
+                    if i.vendas {
+                        self.escrever(&format!(
+                            "{}: {} lançamentos, vendas {}, taxa {}.",
+                            caminho::nome(p),
+                            i.linhas.len(),
+                            dinheiro(i.creditos),
+                            dinheiro(i.debitos)
+                        ));
+                    } else if i.so_pagamentos {
                         self.escrever(&format!(
                             "{}: {} pagamentos, total {}.",
                             caminho::nome(p),
@@ -760,19 +773,32 @@ impl ImportacaoExtrato {
         };
         let mut trocou = false;
         let s = self.imp.as_ref().map(|i| caminho::nome(&i.arquivo));
+        let vendas = self.banco_atual().is_some_and(|b| b.vendas.is_some());
         linha_arquivo(
             ui,
-            "Lançamentos BANCOS",
+            if vendas {
+                "Vendas da operadora"
+            } else {
+                "Lançamentos BANCOS"
+            },
             150.0,
             s.as_deref(),
             "encontrado",
-            "não encontrado (o TXT sai só com o OFX)",
+            if vendas {
+                "não encontrada"
+            } else {
+                "não encontrado (o TXT sai só com o OFX)"
+            },
             Tom::Atencao,
             |ui| {
                 if ui.add(Botao::new("Escolher...")).clicked() {
                     if let Some(p) = escolher(
                         &pasta,
-                        "Relatório do sistema (Lançamentos BANCOS, contas pagas, ou PDF ou CSV do Sisplan)",
+                        if vendas {
+                            "Planilha de vendas da operadora (Cielo ou Stone)"
+                        } else {
+                            "Relatório do sistema (Lançamentos BANCOS, contas pagas, ou PDF ou CSV do Sisplan)"
+                        },
                         &["xls", "xlsx", "csv", "pdf"],
                     ) {
                         self.escolhido_sistema = Some(p);
