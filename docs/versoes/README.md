@@ -4,7 +4,8 @@ Cada pasta `vX.Y/` tem um `NOTAS.md` com o que mudou naquela versão, os PRs que
 
 | Versão | Data | PRs | Resumo |
 |---|---|---|---|
-| [v5.37](v5.37/NOTAS.md) | 29/12/2026 | este | Importação de Extrato: cartões Cielo e Stone pela planilha de vendas da operadora |
+| [v5.38](v5.38/NOTAS.md) | 29/12/2026 | este | Importação de Extrato pelo relatório "Extrato de Caixas / Bancos", com a conta pelo texto do histórico |
+| [v5.37](v5.37/NOTAS.md) | 29/12/2026 | [19](https://github.com/hiagomoreno28/central-de-automacoes/pull/19) | Importação de Extrato: cartões Cielo e Stone pela planilha de vendas da operadora |
 | [v5.36](v5.36/NOTAS.md) | 28/12/2026 | [18](https://github.com/hiagomoreno28/central-de-automacoes/pull/18) | Importação de Extrato: cada banco com o seu cadastro de contas, com os fornecedores em comum |
 | [v5.35](v5.35/NOTAS.md) | 28/12/2026 | [17](https://github.com/hiagomoreno28/central-de-automacoes/pull/17) | Importação de Extrato: data da coluna DtLanc do CSV do Sisplan, por banco |
 | [v5.34](v5.34/NOTAS.md) | 28/12/2026 | [16](https://github.com/hiagomoreno28/central-de-automacoes/pull/16) | Cópia de segurança dos dados: automática, segunda pasta e restaurar |

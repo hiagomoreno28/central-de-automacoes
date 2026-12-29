@@ -81,6 +81,8 @@ fn cfg() -> Config {
         sisplan: false,
         pasta_txt: "IMPORTAÇÃO".into(),
         colunas,
+        regras_sistema: Vec::new(),
+        nomes_por_historico: Vec::new(),
         agrupado: "D I V E R S O S".into(),
         rodape: "SALDO INICIAL".into(),
         plano: Some(
@@ -115,6 +117,7 @@ fn banco(compensacao: bool) -> Banco {
         nome_txt: "ITAU".into(),
         compensacao,
         dt_lanc: false,
+        ofx_nome: false,
         filial: String::new(),
         stone: false,
         sem_extrato: false,
@@ -2798,4 +2801,223 @@ fn taxa_que_o_banco_ja_lancou_nao_entra_de_novo() {
     // sem o mês seguinte, avisa que as últimas vendas podem estar nele
     marcar_ja_no_banco(&mut i, "BANCO", &[], Some(dia(20)));
     assert!(i.avisos[1].contains("mês seguinte"));
+}
+
+const NOVA_PAGINA: &[&[&str]] = &[
+    &["", "", "Extrato da Conta"],
+    &[
+        "DATA",
+        "LANÇAMENTO",
+        "TÍTULO",
+        "RAZÃO SOCIAL",
+        "HISTÓRICO",
+        "ORIGEM",
+        "CRÉDITO",
+        "DÉBITO",
+        "SALDO",
+    ],
+];
+
+/// O Extrato de Caixas / Bancos em duas páginas, com o saldo final e o total dados.
+fn caixas_bancos_exemplo(saldo: &str, total: &str) -> Vec<Vec<Celula>> {
+    let mut v: Vec<&[&str]> = vec![
+        &["", "", "", "EXTRATO DE CAIXAS / BANCOS"],
+        &["Período de 01/09/2026 a 30/09/2026"],
+        &["", "7 - BANCO ITAÚ"],
+        &["SALDO INICIAL", "CRÉDITOS", "DÉBITOS", "SALDO FINAL"],
+        &["1.000,00", "3.500,00", "1.300,00", "3.200,00"],
+    ];
+    v.extend(&NOVA_PAGINA[1..]);
+    v.extend::<[&[&str]; 3]>([
+        &[
+            "01/09/2026",
+            "10/1",
+            "5/1",
+            "TECMOBIL MOVEIS E …",
+            "CT-e 5/1, Motorista: …",
+            "Conhecimento de Frete",
+            "3.000,00",
+            "",
+            "4.000,00",
+        ],
+        &[
+            "02/09/2026",
+            "11",
+            "",
+            "GABARDINE LTDA …",
+            "TRANSF outro banco ",
+            "Transferência entre Contas",
+            "500,00",
+            "",
+            "4.500,00",
+        ],
+        &[
+            "02/09/2026",
+            "12",
+            "",
+            "GABARDINE LTDA …",
+            "pag salario",
+            "Lancamento Manual",
+            "",
+            "1.000,00",
+            "3.500,00",
+        ],
+    ]);
+    v.extend(NOVA_PAGINA);
+    let fim: [&[&str]; 3] = [
+        &[
+            "03/09/2026",
+            "13",
+            "",
+            "GABARDINE LTDA …",
+            "acerto",
+            "Lancamento Manual",
+            "",
+            "300,00",
+            saldo,
+        ],
+        &[
+            "4 movimentos",
+            "",
+            "",
+            "",
+            "TOTAL DO PERÍODO",
+            "",
+            "3.500,00",
+            "1.300,00",
+            total,
+        ],
+        &["Emitido em 01/10/2026", "", "Página 2"],
+    ];
+    v.extend(fim);
+    linhas_de(&v)
+}
+
+#[test]
+fn le_o_extrato_de_caixas_e_bancos() {
+    let mut c = cfg();
+    c.plano = None;
+    c.nomes_por_historico = vec!["GABARDINE LTDA".into()];
+    c.regras_sistema = caixas_bancos::ler_regras(&json!({"regras_sistema": [
+        {"nome": "Gabardine Ltda", "texto": "transf", "tipo": "entrada", "chave": "TRANSFERENCIA"},
+        {"texto": ["SALARIO"], "chave": "SALARIOS"},
+        {"nome": "TECMOBIL", "texto": "ACERTO", "chave": "OUTRO"},
+    ]}));
+    c.contas = vec![
+        regra("TECMOBIL MOVEIS E ESTOFADOS LTDA", "", "100"),
+        regra("SALARIOS", "", "187"),
+        regra("GABARDINE LTDA", "", "999"),
+    ];
+    let mut b = banco(false);
+    b.sistema = "7 - BANCO ITAÚ".into();
+    b.contas = vec![regra("TRANSFERENCIA", "", JA_LANCADO)];
+    let i = importar(
+        &c,
+        "x.xlsx",
+        &caixas_bancos_exemplo("3.200,00", "3.200,00"),
+        Some(&b),
+    )
+    .unwrap();
+    assert_eq!(
+        (i.linhas.len(), i.saldo_inicial, i.saldo_final),
+        (4, 1000.0, 3200.0)
+    );
+    assert_eq!((i.creditos, i.debitos, i.repetidos), (3500.0, 1300.0, 0));
+    let r = processar(&c, &b, &i, None, &HashSet::new(), "09/2026");
+    let obtido: Vec<(&str, &str)> = r
+        .lancs
+        .iter()
+        .map(|l| (l.conta.as_str(), l.situacao.as_str()))
+        .collect();
+    // o "acerto" da própria empresa não pega a conta gravada só com o nome dela
+    assert_eq!(
+        obtido,
+        [
+            ("100", OK),
+            (JA_LANCADO, JA_LANCADO),
+            ("187", OK),
+            ("", FALTA_CONTA)
+        ]
+    );
+    assert_eq!(
+        r.lancs[0].texto,
+        "VLR REF TECMOBIL MOVEIS E ESTOFADOS LTDA CTE 5/1"
+    );
+    assert_eq!(
+        (
+            r.lancs[3].historico.as_str(),
+            r.lancs[3].chave_nome.as_str()
+        ),
+        ("ACERTO", "GABARDINE LTDA")
+    );
+    // dois nomes com o mesmo começo e contas diferentes: fica pendente
+    c.contas
+        .push(regra("TECMOBIL MOVEIS E COLCHOES", "", "101"));
+    let exemplo = caixas_bancos_exemplo("3.200,00", "3.200,00");
+    let dois = importar(&c, "x.xlsx", &exemplo, Some(&b)).unwrap();
+    assert_eq!(dois.linhas[0].historico, "TECMOBIL MOVEIS E");
+    // a conta escolhida na tela para esse par passa a valer
+    c.contas.push(regra("ACERTO", "GABARDINE LTDA", "55"));
+    let r = processar(&c, &b, &i, None, &HashSet::new(), "09/2026");
+    assert_eq!(r.lancs[3].conta, "55");
+}
+
+#[test]
+fn extrato_de_caixas_e_bancos_recusa_o_que_nao_fecha() {
+    let c = cfg();
+    let falha =
+        |cel: &[Vec<Celula>], b: Option<&Banco>| importar(&c, "x.xlsx", cel, b).unwrap_err().0;
+    let certo = caixas_bancos_exemplo("3.200,00", "3.200,00");
+    assert!(importar(&c, "x.xlsx", &certo, None).is_ok());
+    assert!(falha(&caixas_bancos_exemplo("3.201,00", "3.201,00"), None).contains("saldo não fecha"));
+    assert!(falha(&caixas_bancos_exemplo("3.200,00", "3.201,00"), None).contains("TOTAL DO PER"));
+    assert!(falha(&certo[..certo.len() - 2], None).contains("cortado"));
+    let mut b = banco(false);
+    b.sistema = "6 - SICOOB".into();
+    assert!(falha(&certo, Some(&b)).contains("7 - BANCO ITAU"));
+    let mut dois = certo.clone();
+    dois.insert(12, vec![t("6 - SICOOB")]);
+    assert!(falha(&dois, None).contains("mais de um banco"));
+}
+
+#[test]
+fn pasta_por_assunto_e_depois_por_mes() {
+    let s = |sub: &str| subpasta("/e", "09/2026", sub).replace('\\', "/");
+    assert_eq!(s("EXTRATOS"), "/e/2026/09-2026/EXTRATOS");
+    assert_eq!(s("EXTRATOS/{aaaa}/{mm}-{aaaa}"), "/e/EXTRATOS/2026/09-2026");
+}
+
+#[test]
+fn ofx_com_o_nome_fora_do_memo() {
+    let texto = "<ACCTID>0500000253<STMTTRN><DTPOSTED>20260910<TRNAMT>-50.00<FITID>1<NAME>FAV.: TECMOBIL<MEMO>PIX EMITIDO</STMTTRN>";
+    let o = ler_ofx("x.ofx", texto.as_bytes()).unwrap();
+    assert_eq!(
+        (o.linhas[0].memo.as_str(), o.linhas[0].nome.as_str()),
+        ("PIX EMITIDO", "FAV.: TECMOBIL")
+    );
+    let mut c = cfg();
+    c.ofx.push(RegraOfx {
+        textos: vec!["TECMOBIL".into()],
+        chave: "TIT DESC PG MAIOR".into(),
+        com_memo: true,
+        entrada: None,
+    });
+    let gerado = |b: &Banco| {
+        let r = processar(
+            &c,
+            b,
+            &Importado::default(),
+            Some(&o),
+            &HashSet::new(),
+            "09/2026",
+        );
+        (r.lancs[0].conta.clone(), r.lancs[0].obs.clone())
+    };
+    let mut b = banco(false);
+    assert_eq!(gerado(&b), ("4701".into(), "PIX EMITIDO".into()));
+    b.ofx_nome = true;
+    assert_eq!(
+        gerado(&b),
+        ("1712".into(), "PIX EMITIDO FAV.: TECMOBIL".into())
+    );
 }

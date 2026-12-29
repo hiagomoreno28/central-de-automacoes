@@ -196,6 +196,7 @@ pub fn ler(arquivo: &str, celulas: &[Vec<Celula>]) -> Result<Stone, Erro> {
             data: d,
             valor: lancado,
             memo: memo.clone(),
+            nome: String::new(),
         });
     }
     for (d, t) in tarifas {
@@ -204,6 +205,7 @@ pub fn ler(arquivo: &str, celulas: &[Vec<Celula>]) -> Result<Stone, Erro> {
             data: d,
             valor: -arred(t),
             memo: TARIFA.into(),
+            nome: String::new(),
         });
     }
     linhas.sort_by_key(|l| l.data);
