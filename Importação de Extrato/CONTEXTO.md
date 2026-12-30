@@ -34,6 +34,7 @@ No passo 1, os bancos e fundos ficam numa lista na vertical, com busca, "Falta r
 
 ## Contas cadastradas (v5.11)
 Cápsula ao lado dos passos: as contas que valem para o banco escolhido (histórico + nome → conta) com busca, conta nova e Apagar; Gravar confere a conta no plano e grava tudo; apagar faz o lançamento voltar ao passo 2.
+- v5.40: abas Todas, Crédito e Débito, as mais novas primeiro e filtro de data (hoje ou 7 dias). Cada conta gravada pela tela leva `cadastrada` e `lado`; as antigas ficam no fim, "sem data".
 
 ## Testes
 `cargo test -p automacoes --lib importacao_extrato` (dentro de `nativo/`).

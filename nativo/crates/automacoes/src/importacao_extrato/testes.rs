@@ -15,6 +15,7 @@ fn cfg() -> Config {
         nome: norm(n),
         conta: c.into(),
         prefixo: String::new(),
+        ..Default::default()
     };
     let colunas = [
         ("banco", "BANCO/CAIXA"),
@@ -674,20 +675,29 @@ fn txt_gravado_em_ansi_sem_quebra_no_fim() {
     std::fs::remove_dir_all(dir).ok();
 }
 
+/// As contas gravadas sem a data do cadastro, que muda a cada vez (e tem de estar lá).
+fn sem_data(contas: &Value) -> Value {
+    let mut v = contas.clone();
+    for c in v.as_array_mut().unwrap() {
+        assert!(c.as_object_mut().unwrap().remove("cadastrada").is_some());
+    }
+    v
+}
+
 #[test]
 fn grava_a_conta_no_cadastro() {
     let dir = std::env::temp_dir().join(format!("impext_cad_{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let arq = dir.join("importacao_extrato.json");
     std::fs::write(&arq, "{\n \"codigo_sistema\": \"3\",\n \"contas\": [\n  {\n   \"historico\": \"B\",\n   \"nome\": \"\",\n   \"conta\": \"1\"\n  }\n ]\n}\n").unwrap();
-    gravar_conta(&arq, "a hist", "Nome", "123").unwrap();
-    gravar_conta(&arq, "B", "", "9").unwrap();
+    gravar_conta(&arq, "a hist", "Nome", "123", None).unwrap();
+    gravar_conta(&arq, "B", "", "9", None).unwrap();
     let v: Value = serde_json::from_str(&std::fs::read_to_string(&arq).unwrap()).unwrap();
     assert_eq!(
-        v["contas"],
+        sem_data(&v["contas"]),
         json!([{"historico": "A HIST", "nome": "NOME", "conta": "123"}, {"historico": "B", "nome": "", "conta": "9"}])
     );
-    gravar_conta(&arq, "B", "", "").unwrap();
+    gravar_conta(&arq, "B", "", "", None).unwrap();
     let v: Value = serde_json::from_str(&std::fs::read_to_string(&arq).unwrap()).unwrap();
     assert_eq!(v["contas"].as_array().unwrap().len(), 1);
     // tela "Contas cadastradas": lista o arquivo da empresa, muda e apaga
@@ -698,7 +708,7 @@ fn grava_a_conta_no_cadastro() {
             .collect::<Vec<_>>(),
         [("A HIST", "NOME", "123")]
     );
-    gravar_conta(&arq, "A HIST", "NOME", "456").unwrap();
+    gravar_conta(&arq, "A HIST", "NOME", "456", None).unwrap();
     assert_eq!(contas_da_empresa(&arq).unwrap()[0].conta, "456");
     assert!(contas_da_empresa(&dir.join("nao_existe.json"))
         .unwrap()
@@ -748,6 +758,7 @@ fn so_com_o_ofx_tudo_vem_do_extrato() {
         nome: String::new(),
         conta: "4698".into(),
         prefixo: String::new(),
+        ..Default::default()
     });
     let o = ofx(&[
         (3, -38.5, "TARIFA PACOTE", "a"),
@@ -798,10 +809,10 @@ fn grava_a_contrapartida_do_extrato() {
         ])
     );
     assert_eq!(
-        v["contas"],
+        sem_data(&v["contas"]),
         json!([
-            {"historico": "ESTORNO DE TARIFA", "nome": "", "conta": "4701"},
-            {"historico": "TARIFA PACOTE", "nome": "", "conta": "4699"}
+            {"historico": "ESTORNO DE TARIFA", "nome": "", "conta": "4701", "lado": "credito"},
+            {"historico": "TARIFA PACOTE", "nome": "", "conta": "4699", "lado": "debito"}
         ])
     );
     assert!(gravar_regra_ofx(&arq, "", true, "", "1").is_err());
@@ -1117,6 +1128,7 @@ fn le_o_relatorio_de_contas_pagas() {
         nome: String::new(),
         conta: "5000".into(),
         prefixo: String::new(),
+        ..Default::default()
     }];
     let mut b = banco(false);
     b.contabil = "13".into();
@@ -1405,6 +1417,7 @@ fn stone_sem_sistema_vira_lancamentos_do_extrato() {
             nome: String::new(),
             conta: conta.into(),
             prefixo: String::new(),
+            ..Default::default()
         });
     }
     let mut b = banco(false);
@@ -1538,6 +1551,7 @@ fn le_o_relatorio_de_pagamentos_do_scom() {
         nome: String::new(),
         conta: "5000".into(),
         prefixo: String::new(),
+        ..Default::default()
     }];
     let mut b = banco(false);
     b.contabil = "4675".into();
@@ -1809,6 +1823,7 @@ fn cfg_sisplan() -> Config {
         nome: n.into(),
         conta: c.into(),
         prefixo: String::new(),
+        ..Default::default()
     };
     c.plano = None;
     c.contas = vec![
@@ -1951,6 +1966,7 @@ fn regra(historico: &str, nome: &str, conta: &str) -> Regra {
         nome: nome.into(),
         conta: conta.into(),
         prefixo: String::new(),
+        ..Default::default()
     }
 }
 
@@ -2264,6 +2280,7 @@ fn conta_so_do_banco_vale_antes_da_conta_da_empresa() {
         nome: "*".into(),
         conta: "9999".into(),
         prefixo: String::new(),
+        ..Default::default()
     }];
     c.bancos = vec![b.clone()];
     let conta = |b: &Banco| {
@@ -2304,6 +2321,7 @@ fn situacao_de_cada_banco() {
             nome: l.chave_nome.clone(),
             conta: "5001".into(),
             prefixo: String::new(),
+            ..Default::default()
         });
     }
     assert_eq!(ver(&todas, &b, &l), Situacao::Pronto);
@@ -2467,8 +2485,8 @@ fn contas_separadas_mudam_so_no_banco_escolhido() {
 
     // no segundo: muda uma conta, apaga outra e cria uma regra do extrato
     let arq = c.arquivo_para_gravar(&c.bancos[1]).unwrap();
-    gravar_conta(arq, "TARIFA", "*", IGNORAR).unwrap();
-    gravar_conta(arq, "APLICACAO", "", "").unwrap();
+    gravar_conta(arq, "TARIFA", "*", IGNORAR, None).unwrap();
+    gravar_conta(arq, "APLICACAO", "", "", None).unwrap();
     gravar_regra_ofx(arq, "SEGURO", false, "", "700").unwrap();
     let c = ler_modelo(&cad);
     assert_eq!(conta_do_extrato(&c, 1, -30.0, "TARIFA PACOTE"), IGNORAR);
@@ -2497,7 +2515,7 @@ fn sem_a_opcao_os_bancos_continuam_com_as_contas_da_empresa() {
     assert!(c.bancos.iter().all(|b| b.proprio.is_none()));
     let arq = c.arquivo_para_gravar(&c.bancos[1]).unwrap();
     assert_eq!(arq, c.arquivo_empresa);
-    gravar_conta(arq, "TARIFA", "*", "390").unwrap();
+    gravar_conta(arq, "TARIFA", "*", "390", None).unwrap();
     let c = ler_modelo(&cad);
     assert_eq!(conta_do_extrato(&c, 0, -30.0, "TARIFA"), "390");
     std::fs::remove_dir_all(raiz).ok();
@@ -2523,7 +2541,7 @@ fn conta_de_fornecedor_vale_para_todos_os_bancos() {
     };
     let gravar = |b: usize, h: &str, n: &str, conta: &str, marcado: Option<bool>| {
         let c = ler_modelo(&cad);
-        c.gravar(&c.bancos[b], h, n, conta, marcado).unwrap()
+        c.gravar(&c.bancos[b], h, n, conta, marcado, None).unwrap()
     };
     const F: &str = "FORNECEDOR MODELO LTDA";
     // o nome do fornecedor continua valendo antes da classe, mesmo com a classe no arquivo do banco
@@ -3262,4 +3280,44 @@ fn profrotas_data_trocada_a_mao_entra_no_primeiro_dia_do_ciclo() {
     let i = juntar(vec![p], &[], &banco_profrotas()).unwrap();
     assert_eq!(i.linhas[0].data, NaiveDate::from_ymd_opt(2026, 9, 22));
     assert_eq!(i.linhas[1].data, NaiveDate::from_ymd_opt(2026, 9, 27));
+}
+
+#[test]
+fn contas_cadastradas_por_lado_e_das_mais_novas() {
+    let dir = std::env::temp_dir().join(format!("impext_lado_{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let arq = dir.join("importacao_extrato.json");
+    let d = json!({"contas": [
+        {"historico": "A ANTIGA", "nome": "", "conta": "1"},
+        {"historico": "B ANTIGA", "nome": "", "conta": "2"},
+        {"historico": "C", "nome": "", "conta": "3", "lado": "debito", "cadastrada": "2026-01-02T10:00:00"},
+    ]});
+    nucleo::json::gravar(&arq, &d).unwrap();
+    gravar_conta(&arq, "Z", "", "9", Some(true)).unwrap();
+    let ordem = || {
+        let mut v = contas_da_empresa(&arq).unwrap();
+        mais_novas_primeiro(&mut v);
+        v
+    };
+    let nomes = |v: &[Regra]| v.iter().map(|r| r.historico.clone()).collect::<Vec<_>>();
+    // a nova na frente e as sem data no fim, por nome
+    assert_eq!(nomes(&ordem()), ["Z", "C", "A ANTIGA", "B ANTIGA"]);
+    assert_eq!(lados(&ordem()[0], &[], &[]), (true, false));
+    assert_eq!(lados(&ordem()[1], &[], &[]), (false, true));
+    assert_eq!(lados(&ordem()[2], &[], &[]), (false, false));
+    // corrigir a conta mantém o lado e sobe a linha
+    std::thread::sleep(std::time::Duration::from_millis(1100));
+    gravar_conta(&arq, "C", "", "33", None).unwrap();
+    let v = ordem();
+    assert_eq!(nomes(&v)[..2], ["C", "Z"]);
+    assert_eq!((v[0].conta.as_str(), v[0].lado), ("33", Some(false)));
+    // a antiga ganha o lado pela regra do extrato
+    let ofx = [RegraOfx {
+        textos: vec!["A".into()],
+        chave: "A ANTIGA".into(),
+        com_memo: true,
+        entrada: Some(false),
+    }];
+    assert_eq!(lados(&v[2], &ofx, &[]), (false, true));
+    std::fs::remove_dir_all(dir).ok();
 }

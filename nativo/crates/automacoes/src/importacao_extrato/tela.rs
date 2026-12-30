@@ -56,6 +56,34 @@ enum ItemConc {
     Sistema(usize),
 }
 
+/// Filtro do lado na tela "Contas cadastradas".
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Lado {
+    Todas,
+    Credito,
+    Debito,
+}
+
+/// Filtro da data de cadastro na tela "Contas cadastradas".
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Desde {
+    Sempre,
+    Semana,
+    Hoje,
+}
+
+/// "hoje 13:57", "ontem 09:10" ou "02/12/2026"; "sem data" nas de antes da v5.40.
+fn quando(r: &Regra, hoje: chrono::NaiveDate) -> String {
+    let Some(q) = cadastrada_em(r) else {
+        return "sem data".into();
+    };
+    match (hoje - q.date()).num_days() {
+        0 => q.format("hoje %H:%M").to_string(),
+        1 => q.format("ontem %H:%M").to_string(),
+        _ => q.format("%d/%m/%Y").to_string(),
+    }
+}
+
 /// Regra escolhida para editar a conta: histórico, nome e a conta de hoje.
 #[derive(Clone, PartialEq)]
 struct Editando {
@@ -177,6 +205,8 @@ pub struct ImportacaoExtrato {
     /// e o passo para onde o Voltar leva
     cad: Vec<Regra>,
     cad_busca: String,
+    cad_lado: Lado,
+    cad_desde: Desde,
     cad_para: HashMap<String, String>,
     cad_apagar: HashSet<String>,
     cad_volta: Passo,
@@ -232,6 +262,8 @@ impl ImportacaoExtrato {
             ignorar: HashSet::new(),
             fornecedor: HashMap::new(),
             cad: Vec::new(),
+            cad_lado: Lado::Todas,
+            cad_desde: Desde::Sempre,
             cad_busca: String::new(),
             cad_para: HashMap::new(),
             cad_apagar: HashSet::new(),
@@ -514,7 +546,11 @@ impl ImportacaoExtrato {
         }
         let conta = norm(&self.digitada);
         let marcado = self.digitada_fornecedor;
-        match cfg.gravar(&banco, &ed.historico, &ed.nome, &conta, marcado) {
+        let lado = self
+            .marcada
+            .and_then(|k| self.res.as_ref()?.lancs.get(k))
+            .map(|l| l.credito > 0.0);
+        match cfg.gravar(&banco, &ed.historico, &ed.nome, &conta, marcado, lado) {
             Ok(comum) => {
                 let quem = if ed.nome.is_empty() {
                     ed.historico.clone()
@@ -1259,6 +1295,7 @@ impl ImportacaoExtrato {
                         &x.ed.nome,
                         &conta,
                         self.fornecedor.get(&k).copied(),
+                        Some(x.entrada),
                     )
                     .map(|comum| onde_gravou(&banco, comum)),
                 ),
@@ -1302,7 +1339,10 @@ impl ImportacaoExtrato {
             return;
         };
         match cfg.contas_cadastradas(&banco) {
-            Ok(v) => self.cad = v,
+            Ok(mut v) => {
+                mais_novas_primeiro(&mut v);
+                self.cad = v;
+            }
             Err(e) => {
                 self.cad.clear();
                 self.aviso = Some(format!("Não consegui ler o cadastro:\n{e}"));
@@ -1374,20 +1414,23 @@ impl ImportacaoExtrato {
             return;
         }
         let mut gravar = false;
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 12.0;
-            rotulo(ui, "Buscar");
-            campo(ui, &mut self.cad_busca, 320.0, false);
-            nota(ui, &format!("{} conta(s) no cadastro", self.cad.len()));
-        });
-        ui.add_space(6.0);
-        let vale = self.onde_vale();
-        nota(ui, &format!("Digite a conta certa em \"Nova conta\" (ou marque Apagar) e clique em Gravar. {vale} IGNORAR tira do TXT; apagar faz o lançamento voltar para o passo 2 sem conta."));
-        ui.add_space(8.0);
+        let hoje = chrono::Local::now().date_naive();
+        let dias = |r: &Regra| cadastrada_em(r).map(|q| (hoje - q.date()).num_days());
+        let ofx = match (&self.cfg, self.banco_atual()) {
+            (Some(c), Some(b)) => c.regras_ofx(&b).to_vec(),
+            _ => Vec::new(),
+        };
+        let lancs = self.res.as_ref().map_or(&[][..], |r| &r.lancs);
         let busca = norm(&self.cad_busca);
-        let linhas: Vec<Regra> = self
+        // a data e a busca valem para as contagens das abas; o lado escolhe a aba
+        let achadas: Vec<(Regra, (bool, bool))> = self
             .cad
             .iter()
+            .filter(|r| match self.cad_desde {
+                Desde::Sempre => true,
+                Desde::Semana => dias(r).is_some_and(|d| d < 7),
+                Desde::Hoje => dias(r).is_some_and(|d| d < 1),
+            })
             .filter(|r| {
                 busca.is_empty()
                     || norm(&format!(
@@ -1399,10 +1442,66 @@ impl ImportacaoExtrato {
                     ))
                     .contains(&busca)
             })
-            .cloned()
+            .map(|r| (r.clone(), lados(r, &ofx, lancs)))
+            .collect();
+        let n_cred = achadas.iter().filter(|(_, l)| l.0).count();
+        let n_deb = achadas.iter().filter(|(_, l)| l.1).count();
+        let sem_lado = achadas.iter().filter(|(_, l)| !l.0 && !l.1).count();
+        let mudancas = self.cad_mudancas();
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 12.0;
+            ui.set_min_height(36.0);
+            abas(
+                ui,
+                &[
+                    (Lado::Todas, format!("Todas ({})", achadas.len())),
+                    (Lado::Credito, format!("Crédito · entradas ({n_cred})")),
+                    (Lado::Debito, format!("Débito · saídas ({n_deb})")),
+                ],
+                &mut self.cad_lado,
+            );
+            rotulo(ui, "Buscar");
+            campo(ui, &mut self.cad_busca, 260.0, false);
+        });
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 12.0;
+            ui.set_min_height(36.0);
+            rotulo(ui, "Cadastradas");
+            abas(
+                ui,
+                &[
+                    (Desde::Sempre, "Em qualquer data".to_string()),
+                    (Desde::Semana, "Nos últimos 7 dias".to_string()),
+                    (Desde::Hoje, "Só hoje".to_string()),
+                ],
+                &mut self.cad_desde,
+            );
+            if mudancas > 0 {
+                selo_tom(ui, &format!("{mudancas} por gravar"), Tom::Atencao);
+            }
+        });
+        ui.add_space(6.0);
+        let vale = self.onde_vale();
+        nota(ui, &format!("As últimas cadastradas aparecem primeiro. Digite a conta certa em \"Nova conta\" (ou marque Apagar) e clique em Gravar. {vale} IGNORAR tira do TXT; apagar faz o lançamento voltar para o passo 2 sem conta."));
+        if self.cad_lado != Lado::Todas && sem_lado > 0 {
+            nota(
+                ui,
+                &format!("{sem_lado} conta(s) antiga(s) sem lado conhecido aparecem só em Todas."),
+            );
+        }
+        ui.add_space(8.0);
+        let linhas: Vec<(Regra, (bool, bool))> = achadas
+            .into_iter()
+            .filter(|(_, l)| match self.cad_lado {
+                Lado::Todas => true,
+                Lado::Credito => l.0,
+                Lado::Debito => l.1,
+            })
             .collect();
         const ALTO: f32 = 40.0;
-        let (w_atual, w_nova, w_sit, w_apagar) = (110.0, 150.0, 190.0, 70.0);
+        let (w_quando, w_lado, w_atual, w_nova, w_sit, w_apagar) =
+            (92.0, 100.0, 84.0, 110.0, 160.0, 56.0);
         let plano = self.cfg.as_ref().and_then(|c| c.plano.clone());
         let banco = self.banco_atual();
         Frame::NONE
@@ -1413,10 +1512,12 @@ impl ImportacaoExtrato {
             .show(ui, |ui| {
                 ui.set_min_width(ui.available_width());
                 ui.spacing_mut().item_spacing.x = 12.0;
-                let w_de = (ui.available_width() - (w_atual + w_nova + w_sit + w_apagar) - 4.0 * 12.0)
-                    .max(260.0);
+                let w_de = (ui.available_width() - (w_quando + w_lado + w_atual + w_nova + w_sit + w_apagar) - 6.0 * 12.0)
+                    .max(220.0);
                 let colunas = [
+                    ("Cadastrada", w_quando),
                     ("De", w_de),
+                    ("Lado", w_lado),
                     ("Conta atual", w_atual),
                     ("Nova conta", w_nova),
                     ("", w_sit),
@@ -1442,7 +1543,7 @@ impl ImportacaoExtrato {
                 ui.add_space(4.0);
                 if linhas.is_empty() {
                     ui.add_space(8.0);
-                    nota(ui, "Nenhuma conta com esse texto.");
+                    nota(ui, "Nenhuma conta com esses filtros.");
                     ui.add_space(8.0);
                     return;
                 }
@@ -1451,13 +1552,21 @@ impl ImportacaoExtrato {
                     .max_height(altura)
                     .auto_shrink([false, false])
                     .show(ui, |ui| {
-                        for r in &linhas {
+                        for (r, (cred, deb)) in &linhas {
                             let k = chave_regra(r);
                             let topo = ui.cursor().min.y;
                             let extrato = self.textos_do_extrato(&r.historico);
                             ui.horizontal(|ui| {
                                 ui.set_min_height(ALTO);
                                 let esq = Layout::left_to_right(Align::Center);
+                                ui.allocate_ui_with_layout(vec2(w_quando, ALTO), esq, |ui| {
+                                    ui.set_min_width(w_quando);
+                                    ui.label(
+                                        RichText::new(quando(r, hoje))
+                                            .font(fonte("legenda"))
+                                            .color(tema().apagado),
+                                    );
+                                });
                                 ui.allocate_ui_with_layout(vec2(w_de, ALTO), esq, |ui| {
                                     ui.set_min_width(w_de);
                                     let mut quem = if r.nome.is_empty() {
@@ -1473,6 +1582,18 @@ impl ImportacaoExtrato {
                                             RichText::new(quem).font(fonte("corpo_m")).color(tema().tinta),
                                         )
                                         .truncate(),
+                                    );
+                                });
+                                ui.allocate_ui_with_layout(vec2(w_lado, ALTO), esq, |ui| {
+                                    ui.set_min_width(w_lado);
+                                    let t = match (cred, deb) {
+                                        (true, true) => "Crédito e débito",
+                                        (true, false) => "Crédito",
+                                        (false, true) => "Débito",
+                                        (false, false) => "",
+                                    };
+                                    ui.label(
+                                        RichText::new(t).font(fonte("legenda")).color(tema().apagado),
                                     );
                                 });
                                 ui.allocate_ui_with_layout(vec2(w_atual, ALTO), esq, |ui| {
@@ -1572,7 +1693,7 @@ impl ImportacaoExtrato {
                 c
             };
             let onde = |comum| onde_gravou(&banco, comum);
-            match cfg.gravar(&banco, &r.historico, &r.nome, &conta, None) {
+            match cfg.gravar(&banco, &r.historico, &r.nome, &conta, None, None) {
                 Ok(comum) if conta.is_empty() => {
                     feitas.push(format!("  {quem}: {} apagada{}", r.conta, onde(comum)))
                 }

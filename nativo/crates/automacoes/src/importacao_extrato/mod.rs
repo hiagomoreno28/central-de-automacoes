@@ -335,12 +335,34 @@ pub struct Proprio {
 }
 
 /// histórico + nome -> conta (aba Contas da planilha).
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Regra {
     pub historico: String,
     pub nome: String,
     pub conta: String,
     pub prefixo: String,
+    /// lado em que a conta foi cadastrada: crédito (entrada, `Some(true)`) ou débito (saída, `Some(false)`);
+    /// `None` nas gravadas antes da v5.40
+    pub lado: Option<bool>,
+    /// quando a conta foi gravada pela tela (`AAAA-MM-DDTHH:MM:SS`); vazio nas gravadas antes da v5.40
+    pub cadastrada: String,
+}
+
+impl Regra {
+    /// A regra como fica no cadastro (só os campos preenchidos).
+    fn para_json(&self) -> Value {
+        let mut v = json!({"historico": self.historico, "nome": self.nome, "conta": self.conta});
+        if !self.prefixo.is_empty() {
+            v["prefixo"] = json!(self.prefixo);
+        }
+        if let Some(credito) = self.lado {
+            v["lado"] = json!(if credito { "credito" } else { "debito" });
+        }
+        if !self.cadastrada.is_empty() {
+            v["cadastrada"] = json!(self.cadastrada);
+        }
+        v
+    }
 }
 
 /// Lançamento que só o OFX tem: pelo texto do OFX, o histórico com que ele entra (e que acha a conta nas regras).
@@ -449,7 +471,8 @@ impl Config {
     }
 
     /// Grava (ou apaga, com conta vazia) a conta de histórico + nome no lugar certo: a de fornecedor, no arquivo da
-    /// empresa; as outras, no do banco. Devolve se ela vale para todos os bancos.
+    /// empresa; as outras, no do banco. `lado` = crédito (entrada) ou débito (saída) do lançamento que pediu a conta;
+    /// `None` mantém o que estava. Devolve se ela vale para todos os bancos.
     pub fn gravar(
         &self,
         banco: &Banco,
@@ -457,25 +480,35 @@ impl Config {
         nome: &str,
         conta: &str,
         marcado: Option<bool>,
+        lado: Option<bool>,
     ) -> Result<bool, Erro> {
         let arq = self.arquivo_para_gravar(banco)?;
         let Some(p) = &banco.proprio else {
-            gravar_conta(arq, historico, nome, conta)?;
+            gravar_conta(arq, historico, nome, conta, lado)?;
             return Ok(!banco.desconto);
         };
+        // a conta pode mudar de arquivo (do banco para o da empresa): o lado vai junto
+        let (h, n) = (norm(historico), norm(nome));
+        let lado = lado.or_else(|| {
+            let r = banco
+                .contas
+                .iter()
+                .find(|r| r.historico == h && r.nome == n);
+            r.and_then(|r| r.lado)
+        });
         let comum = if norm(conta).is_empty() {
             p.comuns.contains(&(norm(historico), norm(nome)))
         } else {
             self.de_fornecedor(banco, nome, conta, marcado) == Some(true)
         };
         if !comum {
-            gravar_conta(arq, historico, nome, conta)?;
+            gravar_conta(arq, historico, nome, conta, lado)?;
             return Ok(false);
         }
         self.guardar_fornecedor(conta)?;
-        gravar_conta(&self.arquivo_empresa, historico, nome, conta)?;
+        gravar_conta(&self.arquivo_empresa, historico, nome, conta, lado)?;
         // a do banco valeria antes da de todos
-        gravar_conta(arq, historico, nome, "")?;
+        gravar_conta(arq, historico, nome, "", None)?;
         Ok(true)
     }
 
@@ -558,6 +591,12 @@ fn ler_contas(v: &Value) -> Vec<Regra> {
             nome: norm(&texto_de(c, "nome")),
             conta: norm(&texto_de(c, "conta")),
             prefixo: norm(&texto_de(c, "prefixo")),
+            lado: match norm(&texto_de(c, "lado")).as_str() {
+                "CREDITO" => Some(true),
+                "DEBITO" => Some(false),
+                _ => None,
+            },
+            cadastrada: norm(&texto_de(c, "cadastrada")),
         })
         .filter(|c| !c.historico.is_empty())
         .collect()
@@ -643,13 +682,7 @@ fn separar_por_banco(
                     .copied()
                     .filter(|r| proprias.achar(&r.historico, &r.nome).is_none()),
             )
-            .map(|r| {
-                let mut v = json!({"historico": r.historico, "nome": r.nome, "conta": r.conta});
-                if !r.prefixo.is_empty() {
-                    v["prefixo"] = json!(r.prefixo);
-                }
-                v
-            })
+            .map(Regra::para_json)
             .collect();
         let inicial = json!({"contas": iniciais, "ofx": ofx_de(&da_empresa)});
         let arquivo = pasta.join(format!("{nome}.json"));
@@ -811,8 +844,14 @@ pub fn empresa_do_cadastro(base: &Path, pedida: &str) -> Result<Config, String> 
 }
 
 /// Grava (ou apaga, com conta vazia) a conta de histórico + nome no arquivo do cadastro (o da empresa, o do banco ou o
-/// do desconto: [`Config::gravar`] escolhe).
-pub fn gravar_conta(arq: &Path, historico: &str, nome: &str, conta: &str) -> Result<(), Erro> {
+/// do desconto: [`Config::gravar`] escolhe), com a data de agora e o `lado` (`None` mantém o que estava).
+pub fn gravar_conta(
+    arq: &Path,
+    historico: &str,
+    nome: &str,
+    conta: &str,
+    lado: Option<bool>,
+) -> Result<(), Erro> {
     let mut d = cadastro::ler(arq, json!({})).map_err(|e| Erro(e.to_string()))?;
     if !d.is_object() {
         return erro(format!("{}: deve ser um objeto {{ ... }}", arq.display()));
@@ -827,9 +866,24 @@ pub fn gravar_conta(arq: &Path, historico: &str, nome: &str, conta: &str) -> Res
         *lista = json!([]);
     }
     let a = lista.as_array_mut().unwrap();
-    a.retain(|r| !(norm(&texto_de(r, "historico")) == h && norm(&texto_de(r, "nome")) == n));
+    let igual = |r: &Value| norm(&texto_de(r, "historico")) == h && norm(&texto_de(r, "nome")) == n;
+    let antes = a.iter().find(|r| igual(r));
+    let antes = antes.and_then(|r| r.get("lado").cloned());
+    a.retain(|r| !igual(r));
     if !c.is_empty() {
-        a.push(json!({"historico": h, "nome": n, "conta": c}));
+        let mut nova = Regra {
+            historico: h,
+            nome: n,
+            conta: c,
+            lado,
+            cadastrada: chrono::Local::now().format(QUANDO).to_string(),
+            ..Default::default()
+        }
+        .para_json();
+        if let (None, Some(l)) = (lado, antes) {
+            nova["lado"] = l;
+        }
+        a.push(nova);
         a.sort_by(|x, y| {
             (texto_de(x, "historico"), texto_de(x, "nome"))
                 .cmp(&(texto_de(y, "historico"), texto_de(y, "nome")))
@@ -844,6 +898,34 @@ pub fn gravar_conta(arq: &Path, historico: &str, nome: &str, conta: &str) -> Res
 pub fn contas_da_empresa(arq: &Path) -> Result<Vec<Regra>, Erro> {
     let d = cadastro::ler(arq, json!({})).map_err(|e| Erro(e.to_string()))?;
     Ok(em_ordem(ler_contas(&d)))
+}
+
+/// Como a data do cadastro da conta fica gravada.
+const QUANDO: &str = "%Y-%m-%dT%H:%M:%S";
+
+/// A data e a hora em que a conta foi gravada (`None` nas de antes da v5.40).
+pub fn cadastrada_em(r: &Regra) -> Option<chrono::NaiveDateTime> {
+    chrono::NaiveDateTime::parse_from_str(&r.cadastrada, QUANDO).ok()
+}
+
+/// Da mais nova para a mais antiga; as sem data ficam no fim, na ordem em que estavam (histórico e nome).
+pub fn mais_novas_primeiro(v: &mut [Regra]) {
+    v.sort_by_key(|r| std::cmp::Reverse(cadastrada_em(r)));
+}
+
+/// A conta aparece em (crédito, débito)? Pelo lado gravado com ela, pela regra do extrato que leva ao histórico
+/// (só entradas ou só saídas) e pelos lançamentos do mês aberto que usam essa conta. As duas falsas = ainda não se sabe.
+pub fn lados(r: &Regra, ofx: &[RegraOfx], lancs: &[Lanc]) -> (bool, bool) {
+    let chave = format!("{}|{}", r.historico, r.nome);
+    let do_extrato = ofx.iter().filter(|o| o.chave == r.historico);
+    let dos_lancs = lancs.iter().filter(|l| l.regra == chave);
+    r.lado
+        .into_iter()
+        .chain(do_extrato.filter_map(|o| o.entrada))
+        .chain(dos_lancs.map(|l| l.credito > 0.0))
+        .fold((false, false), |(c, d), credito| {
+            (c || credito, d || !credito)
+        })
 }
 
 fn em_ordem(mut v: Vec<Regra>) -> Vec<Regra> {
@@ -912,7 +994,7 @@ pub fn gravar_regra_ofx(
     a.retain(|r| texto_de(r, "id") != id);
     a.push(json!({"id": id, "texto": [t], "tipo": tipo, "chave": h}));
     nucleo::json::gravar(arq, &d).map_err(|e| Erro(format!("{}: {e}", arq.display())))?;
-    gravar_conta(arq, &h, "", &c)?;
+    gravar_conta(arq, &h, "", &c, Some(entrada))?;
     Ok(h)
 }
 
