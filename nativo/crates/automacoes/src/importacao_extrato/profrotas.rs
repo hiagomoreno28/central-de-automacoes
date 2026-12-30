@@ -128,8 +128,10 @@ pub(super) fn ler(nome: &str, celulas: &[Vec<Celula>]) -> Result<Option<Planilha
         let cel = |k: &str| l.get(col[k]).cloned().unwrap_or(Celula::Vazia);
         let texto = |k: &str| norm(&txt(&cel(k)));
         let transacao = vendas::data(&cel(TRANSACAO)).ok_or_else(|| ruim("sem a data"))?;
-        let data =
-            vendas::data(&cel(ABASTECIMENTO)).ok_or_else(|| ruim("sem a data do abastecimento"))?;
+        let data = vendas::data(&cel(ABASTECIMENTO))
+            .ok_or_else(|| ruim("sem a data do abastecimento"))?
+            // a data do abastecimento às vezes é trocada à mão para cair no mês do ciclo: vale a mais antiga
+            .min(transacao);
         let total = vendas::valor(&cel(TOTAL))
             .filter(|v| *v != 0.0)
             .ok_or_else(|| ruim("sem o valor total"))?;

@@ -3231,3 +3231,35 @@ fn profrotas_recusa_o_que_nao_entende() {
     assert_eq!(p.ciclo.inicio, NaiveDate::from_ymd_opt(2027, 1, 1).unwrap());
     assert!(ler("Frota.xlsx", &c).is_err());
 }
+
+#[test]
+fn profrotas_data_trocada_a_mao_entra_no_primeiro_dia_do_ciclo() {
+    use super::profrotas::{juntar, ler};
+    let mut c = planilha_profrotas(&[
+        [
+            "22-31 AGO",
+            "26/08/2026",
+            "Posto",
+            "10,00",
+            "1",
+            "Não",
+            VOLTOU,
+            "-",
+        ],
+        [
+            "22-30 SET",
+            "27/09/2026",
+            "Posto",
+            "20,00",
+            "2",
+            "Não",
+            "-",
+            "-",
+        ],
+    ]);
+    c[1][2] = Celula::Data(NaiveDate::from_ymd_opt(2026, 9, 26).unwrap());
+    let p = ler("x.xlsx", &c).unwrap().unwrap();
+    let i = juntar(vec![p], &[], &banco_profrotas()).unwrap();
+    assert_eq!(i.linhas[0].data, NaiveDate::from_ymd_opt(2026, 9, 22));
+    assert_eq!(i.linhas[1].data, NaiveDate::from_ymd_opt(2026, 9, 27));
+}
