@@ -444,6 +444,32 @@ pub fn marcacoes(base: &Path, comp: &str) -> Map<String, Value> {
     }
 }
 
+/// As marcações para gravar em cima: como [`marcacoes`], mas arquivo que existe e não dá para ler é erro, porque
+/// gravar por cima apagaria as marcações de todas as empresas no mês.
+fn marcacoes_para_gravar(base: &Path, comp: &str) -> io::Result<Map<String, Value>> {
+    let arq = arquivo_mes(base, comp);
+    let erro = |e: String| {
+        io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!(
+                "O arquivo do mês está danificado, e gravar agora apagaria as marcações dele:\n{}: {e}\n\n\
+                 Volte uma cópia boa desse arquivo ou mude o nome dele para começar o mês de novo.",
+                arq.display()
+            ),
+        )
+    };
+    match json::ler(&arq) {
+        Ok(Value::Object(mut m)) => match m.remove("tarefas") {
+            Some(Value::Object(t)) => Ok(t),
+            None => Ok(Map::new()),
+            Some(_) => Err(erro("\"tarefas\" não é uma lista de marcações".into())),
+        },
+        Ok(_) => Err(erro("não é um arquivo do mês".into())),
+        Err(json::Erro::Arquivo(e)) if e.kind() == io::ErrorKind::NotFound => Ok(Map::new()),
+        Err(e) => Err(erro(e.to_string())),
+    }
+}
+
 /// Tudo o que a tela precisa para montar as tarefas de uma competência.
 pub struct Fontes<'a> {
     pub empresas: &'a [Empresa],
@@ -941,7 +967,7 @@ pub fn registrar_resultado(
     quando: NaiveDateTime,
 ) -> io::Result<()> {
     let arq = arquivo_mes(base, comp);
-    let mut tarefas = marcacoes(base, comp);
+    let mut tarefas = marcacoes_para_gravar(base, comp)?;
     let chave = chave(empresa, aut_id);
     let mut m = match tarefas.remove(&chave) {
         Some(Value::Object(m)) => m,
@@ -976,7 +1002,7 @@ fn alterar(
     mudar: impl FnOnce(&mut Map<String, Value>) -> Option<Situacao>,
 ) -> io::Result<()> {
     let arq = arquivo_mes(base, comp);
-    let mut tarefas = marcacoes(base, comp);
+    let mut tarefas = marcacoes_para_gravar(base, comp)?;
     let quando = quando.format("%Y-%m-%d %H:%M").to_string();
     let mut m = tarefas
         .remove(chave)
@@ -1015,7 +1041,7 @@ pub fn restaurar(
     antes: Option<Value>,
     depois: Option<&Value>,
 ) -> io::Result<bool> {
-    let mut tarefas = marcacoes(base, comp);
+    let mut tarefas = marcacoes_para_gravar(base, comp)?;
     if tarefas.get(chave) != depois {
         return Ok(false);
     }
@@ -1659,6 +1685,34 @@ mod testes {
         // antes não havia nada gravado: a tarefa sai do arquivo
         assert!(restaurar(&base, comp, k, None, Some(&c)).unwrap());
         assert_eq!(guardada(&base, comp, k), None);
+        std::fs::remove_dir_all(&base).unwrap();
+    }
+
+    /// Arquivo do mês cortado no meio: nenhuma gravação passa por cima dele.
+    #[test]
+    fn mes_danificado_nao_e_regravado() {
+        let base = std::env::temp_dir().join(format!("fech_danificado_{}", std::process::id()));
+        let comp = "11/2026";
+        let arq = arquivo_mes(&base, comp);
+        std::fs::create_dir_all(arq.parent().unwrap()).unwrap();
+        let quando = NaiveDate::from_ymd_opt(2026, 11, 30)
+            .unwrap()
+            .and_hms_opt(10, 0, 0)
+            .unwrap();
+        let registra = |e: &str| {
+            registrar_resultado(&base, comp, e, "revisao_balancete", 0, 0, "b.pdf", quando)
+        };
+        registra("Tecmobil").unwrap();
+        registra("Gabardine").unwrap();
+        assert_eq!(marcacoes(&base, comp).len(), 2);
+        let inteiro = std::fs::read_to_string(&arq).unwrap();
+        for ruim in [&inteiro[..inteiro.len() - 4], "", "[]", "{\"tarefas\": []}"] {
+            std::fs::write(&arq, ruim).unwrap();
+            assert!(registra("Perrone Móveis").is_err(), "{ruim}");
+            assert!(alterar(&base, comp, "x|y", quando, |_| None).is_err());
+            assert!(restaurar(&base, comp, "x|y", None, None).is_err());
+            assert_eq!(std::fs::read_to_string(&arq).unwrap(), ruim);
+        }
         std::fs::remove_dir_all(&base).unwrap();
     }
 }

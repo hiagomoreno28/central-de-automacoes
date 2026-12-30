@@ -354,9 +354,10 @@ pub fn ler_gravados(arq: &Path) -> Value {
         .unwrap_or_else(|| json!({}))
 }
 
-/// Grava os pares de um período no `conciliacao_pares.json` (os outros períodos ficam).
+/// Grava os pares de um período no `conciliacao_pares.json` (os outros períodos ficam). Arquivo ilegível: erro.
 pub fn gravar(arq: &Path, chave: &str, p: &Pareamento) -> Result<(), String> {
-    let mut tudo = ler_gravados(arq);
+    // ilegível é erro: gravar por cima apagaria os pares dos outros períodos e empresas
+    let mut tudo = crate::comum::historico_para_gravar(arq)?;
     let obj: &mut Map<String, Value> = tudo.as_object_mut().expect("objeto");
     obj.insert(chave.to_string(), p.para_gravar());
     let texto = serde_json::to_string_pretty(&tudo).map_err(|e| e.to_string())?;

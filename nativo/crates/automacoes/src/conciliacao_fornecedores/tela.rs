@@ -60,7 +60,6 @@ pub struct ConciliacaoFornecedores {
     escolhido: Option<String>,
     arquivo: Option<String>,
     res: Option<Resultado>,
-    hist: Value,
     aba: Aba,
     com_info: bool,
     marcada: Option<usize>,
@@ -82,11 +81,7 @@ impl ConciliacaoFornecedores {
     /// `base` = pasta da automação (onde fica o histórico); `pedida` = empresa aberta pela Central.
     pub fn new(base: &Path, pedida: Option<&str>) -> Self {
         let arq_hist = base.join(HISTORICO);
-        let mut aviso = None;
-        let hist = crate::comum::carregar_historico(&arq_hist).unwrap_or_else(|e| {
-            aviso = Some(e);
-            json!({})
-        });
+        let aviso = crate::comum::carregar_historico(&arq_hist).err();
         let hoje = chrono::Local::now().date_naive();
         let mut t = Self {
             arq_hist,
@@ -97,7 +92,6 @@ impl ConciliacaoFornecedores {
             escolhido: None,
             arquivo: None,
             res: None,
-            hist,
             aba: Aba::Apontamentos,
             com_info: true,
             marcada: None,
@@ -181,14 +175,9 @@ impl ConciliacaoFornecedores {
                 self.escrever(&resumo(&res));
                 let agora = chrono::Local::now().format("%d/%m/%Y %H:%M").to_string();
                 let reg = registro_historico(&res, &arq, &agora);
-                if let Some(h) = self.hist.as_object_mut() {
-                    let e = h.entry(cfg.empresa.clone()).or_insert_with(|| json!({}));
-                    if !e.is_object() {
-                        *e = json!({});
-                    }
-                    e.as_object_mut().unwrap().insert(comp.clone(), reg);
-                }
-                if let Err(e) = gravar_historico(&self.arq_hist, &self.hist) {
+                if let Err(e) =
+                    crate::comum::guardar_registro(&self.arq_hist, &cfg.empresa, &comp, reg)
+                {
                     self.escrever(&format!("ERRO ao gravar o histórico: {e}"));
                 }
                 self.res = Some(res);

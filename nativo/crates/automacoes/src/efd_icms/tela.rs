@@ -12,7 +12,7 @@ use crate::comum::simulacao::{Historico, Resultado, Simulacao};
 use crate::comum::tela::{
     campo, campo_rotulado, entrada, escolha_empresa, modal, sub_empresas, SegundoPlano,
 };
-use crate::comum::{carregar_historico, moeda};
+use crate::comum::{carregar_historico, com_historico, moeda};
 use crate::Automacao;
 use eframe::egui::{self, Key, Ui};
 use serde_json::{json, Value};
@@ -210,20 +210,17 @@ impl EfdIcms {
 
     fn gravar(&mut self, c: &Confirmar) {
         let agora = chrono::Local::now().format("%d/%m/%Y %H:%M").to_string();
-        match gravar(
-            &c.emp,
-            &c.comp,
-            &c.r,
-            &mut self.hist,
-            &self.arq_hist,
-            &agora,
-        ) {
+        let arq = &self.arq_hist;
+        let gravou = com_historico(arq, &mut self.hist, |h| {
+            gravar(&c.emp, &c.comp, &c.r, h, arq, &agora).map_err(|e| e.0)
+        });
+        match gravou {
             Ok(saida) => {
                 self.mostrar_historico();
                 self.escrever(&format!("\nTXT GERADO: {saida}"));
                 self.sim.gerou(&saida);
             }
-            Err(e) => self.aviso = Some(e.0),
+            Err(e) => self.aviso = Some(e),
         }
     }
 

@@ -124,9 +124,11 @@ impl RevisaoFiscal {
                 let texto = texto_lido(&r);
                 let agora = chrono::Local::now().format("%d/%m/%Y %H:%M").to_string();
                 let nome = self.nome_hist();
-                if let Err(e) =
-                    gravar_historico(&mut self.hist, &self.arq_hist, &nome, &comp, &r, &agora)
-                {
+                let arq = &self.arq_hist;
+                let gravou = crate::comum::com_historico(arq, &mut self.hist, |h| {
+                    gravar_historico(h, arq, &nome, &comp, &r, &agora).map_err(|e| e.0)
+                });
+                if let Err(e) = gravou {
                     self.escrever(&format!("ERRO: {e}"));
                 }
                 self.escrever(&format!("\n== {comp} ({agora})\n{texto}"));

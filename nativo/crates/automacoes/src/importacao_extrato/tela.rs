@@ -581,7 +581,7 @@ impl ImportacaoExtrato {
         let (Some(cfg), Some(banco)) = (self.cfg.as_ref(), self.banco_atual()) else {
             return;
         };
-        let gravou = crate::comum::carregar_historico(&self.arq_hist).and_then(|mut h| {
+        let gravou = crate::comum::historico_para_gravar(&self.arq_hist).and_then(|mut h| {
             mudar(&mut h, &cfg.empresa, self.comp.trim(), &banco.id);
             let r = gravar_historico(&self.arq_hist, &h).map_err(|e| e.to_string());
             self.hist = h;

@@ -1232,10 +1232,6 @@ pub fn registro_historico(leitura: &Leitura, res: &Resultado, agora: &str) -> Va
     Value::Object(m)
 }
 
-pub fn gravar_historico(arq: &Path, hist: &Value) -> Result<(), String> {
-    nucleo::json::gravar(arq, hist).map_err(|e| format!("{}: {e}", arq.display()))
-}
-
 /// O caminho do histórico na pasta da automação.
 pub fn arq_historico(base: &Path) -> PathBuf {
     base.join(HISTORICO)

@@ -8,7 +8,7 @@ use super::{
 };
 use crate::comum::simulacao::{colunas_do_txt, Historico, Resultado, Simulacao};
 use crate::comum::tela::{campo, campo_rotulado, entrada, escolha_empresa, modal, sub_empresas};
-use crate::comum::{carregar_historico, moeda};
+use crate::comum::{carregar_historico, com_historico, moeda};
 use crate::{caminho, Automacao};
 use eframe::egui::{self, Key, Ui};
 use serde_json::{json, Value};
@@ -169,15 +169,11 @@ impl Rj {
         };
         let comp = self.comp.trim().to_string();
         let agora = chrono::Local::now().format("%d/%m/%Y %H:%M").to_string();
-        match gravar(
-            &emp,
-            &comp,
-            r,
-            &self.empresas,
-            &mut self.hist,
-            &self.arq_hist,
-            &agora,
-        ) {
+        let (arq, empresas) = (&self.arq_hist, &self.empresas);
+        let gravou = com_historico(arq, &mut self.hist, |h| {
+            gravar(&emp, &comp, r, empresas, h, arq, &agora).map_err(|e| e.0)
+        });
+        match gravou {
             Ok(saida) => {
                 self.mostrar_historico();
                 self.escrever(&format!(
@@ -185,7 +181,7 @@ impl Rj {
                 ));
                 self.sim.gerou(&saida);
             }
-            Err(e) => self.aviso = Some(e.0),
+            Err(e) => self.aviso = Some(e),
         }
     }
 

@@ -154,21 +154,9 @@ impl ConciliacaoCartoes {
                 self.escrever(&resumo(res));
                 let agora = chrono::Local::now().format("%d/%m/%Y %H:%M").to_string();
                 let reg = registro_historico(&l, res, &agora);
-                let mut hist = match crate::comum::carregar_historico(&self.arq_hist) {
-                    Ok(h) => h,
-                    Err(e) => {
-                        self.escrever(&format!("ERRO ao ler o histórico: {e}"));
-                        json!({})
-                    }
-                };
-                if let Some(h) = hist.as_object_mut() {
-                    let e = h.entry(l.empresa.clone()).or_insert_with(|| json!({}));
-                    if !e.is_object() {
-                        *e = json!({});
-                    }
-                    e.as_object_mut().unwrap().insert(l.comp.clone(), reg);
-                }
-                if let Err(e) = gravar_historico(&self.arq_hist, &hist) {
+                if let Err(e) =
+                    crate::comum::guardar_registro(&self.arq_hist, &l.empresa, &l.comp, reg)
+                {
                     self.escrever(&format!("ERRO ao gravar o histórico: {e}"));
                 }
             }

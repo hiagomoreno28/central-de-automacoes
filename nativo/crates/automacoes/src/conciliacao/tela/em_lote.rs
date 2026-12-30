@@ -109,13 +109,16 @@ impl Conciliacao {
         // só grava quando há saldo: um mês sem extrato nenhum não apaga o que já estava guardado
         if !self.empresa.is_empty() && bancos.iter().any(|b| b.saldo_extrato.is_some()) {
             let arq = self.base.join(HISTORICO);
-            let mut hist = crate::comum::carregar_historico(&arq).unwrap_or_default();
             let agora = chrono::Local::now().format("%d/%m/%Y %H:%M").to_string();
-            match gravar_historico(&mut hist, &arq, &self.empresa, &comp, &bancos, &agora) {
+            let gravou = crate::comum::historico_para_gravar(&arq).and_then(|mut h| {
+                gravar_historico(&mut h, &arq, &self.empresa, &comp, &bancos, &agora)
+                    .map_err(|e| e.0)
+            });
+            match gravou {
                 Ok(()) => notas.push(format!(
                     "Saldos do extrato guardados para a aba Bancos da Revisão do Balancete de {comp}."
                 )),
-                Err(e) => self.avisar("Histórico", e.0),
+                Err(e) => self.avisar("Histórico", e),
             }
         }
         self.lote.resumo = resumo_lote(&bancos);
