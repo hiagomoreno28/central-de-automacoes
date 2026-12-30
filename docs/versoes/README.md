@@ -4,7 +4,8 @@ Cada pasta `vX.Y/` tem um `NOTAS.md` com o que mudou naquela versão, os PRs que
 
 | Versão | Data | PRs | Resumo |
 |---|---|---|---|
-| [v5.40](v5.40/NOTAS.md) | 30/12/2026 | este | Importação de Extrato: contas cadastradas separadas em crédito e débito, com as mais novas primeiro |
+| [v5.41](v5.41/NOTAS.md) | 30/12/2026 | este | Históricos e marcações do Mês não se perdem com duas abas abertas ou arquivo danificado |
+| [v5.40](v5.40/NOTAS.md) | 30/12/2026 | [22](https://github.com/hiagomoreno28/central-de-automacoes/pull/22) | Importação de Extrato: contas cadastradas separadas em crédito e débito, com as mais novas primeiro |
 | [v5.39](v5.39/NOTAS.md) | 30/12/2026 | [21](https://github.com/hiagomoreno28/central-de-automacoes/pull/21) | Importação de Extrato: planilhas do ProFrotas, só com o que foi cobrado |
 | [v5.38](v5.38/NOTAS.md) | 29/12/2026 | [20](https://github.com/hiagomoreno28/central-de-automacoes/pull/20) | Importação de Extrato pelo relatório "Extrato de Caixas / Bancos", com a conta pelo texto do histórico |
 | [v5.37](v5.37/NOTAS.md) | 29/12/2026 | [19](https://github.com/hiagomoreno28/central-de-automacoes/pull/19) | Importação de Extrato: cartões Cielo e Stone pela planilha de vendas da operadora |

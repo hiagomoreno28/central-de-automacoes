@@ -127,7 +127,48 @@ pub fn carregar_historico(arq: &Path) -> Result<Value, String> {
         return Ok(json!({}));
     }
     let texto = std::fs::read_to_string(arq).map_err(|e| format!("{}: {e}", arq.display()))?;
-    serde_json::from_str(&texto).map_err(|e| format!("{}: JSON inválido: {e}", arq.display()))
+    serde_json::from_str(texto.trim_start_matches('\u{feff}'))
+        .map_err(|e| format!("{}: JSON inválido: {e}", arq.display()))
+}
+
+/// O histórico para gravar em cima: lido de novo do arquivo, porque outra aba (outra empresa) grava no mesmo e a
+/// cópia da tela apagaria o que ela gravou. Arquivo ilegível é erro: gravar por cima perderia o que há nele.
+pub fn historico_para_gravar(arq: &Path) -> Result<Value, String> {
+    let erro = |e: String| {
+        format!(
+            "O histórico está danificado, e gravar agora apagaria o que há nele:\n{e}\n\n\
+             Volte uma cópia boa desse arquivo ou mude o nome dele para começar um histórico novo."
+        )
+    };
+    match carregar_historico(arq) {
+        Ok(h) if h.is_object() => Ok(h),
+        Ok(_) => Err(erro(format!("{}: não é um histórico", arq.display()))),
+        Err(e) => Err(erro(e)),
+    }
+}
+
+/// Roda `gravar` sobre o histórico recém-lido ([`historico_para_gravar`]) e, se deu certo, atualiza a cópia da
+/// tela. Com o arquivo ilegível, `gravar` nem começa (nenhum TXT sai sem o registro dele).
+pub fn com_historico<T>(
+    arq: &Path,
+    tela: &mut Value,
+    gravar: impl FnOnce(&mut Value) -> Result<T, String>,
+) -> Result<T, String> {
+    let mut hist = historico_para_gravar(arq)?;
+    let r = gravar(&mut hist)?;
+    *tela = hist;
+    Ok(r)
+}
+
+/// Guarda o registro de uma empresa e competência (`{empresa: {"MM/AAAA": {...}}}`) sem mexer nos outros.
+pub fn guardar_registro(arq: &Path, empresa: &str, comp: &str, reg: Value) -> Result<(), String> {
+    let mut hist = historico_para_gravar(arq)?;
+    let e = &mut hist[empresa];
+    if !e.is_object() {
+        *e = json!({});
+    }
+    e[comp] = reg;
+    nucleo::json::gravar(arq, &hist).map_err(|e| format!("{}: {e}", arq.display()))
 }
 
 /// As empresas do cadastro com a automação ligada, no formato que ela usa (o adaptador do `nucleo::cadastro`).

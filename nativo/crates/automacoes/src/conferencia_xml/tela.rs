@@ -43,7 +43,6 @@ pub struct ConferenciaXml {
     lendo: Option<SegundoPlano<Lido>>,
     /// ler no primeiro quadro (a leitura precisa do `egui::Context`)
     pendente: bool,
-    hist: Value,
     aba: Aba,
     marcada: Option<usize>,
     filtro: String,
@@ -71,11 +70,7 @@ impl ConferenciaXml {
     /// `base` = pasta da automação (onde fica o histórico); `pedida` = empresa aberta pela Central.
     pub fn new(base: &Path, pedida: Option<&str>) -> Self {
         let arq_hist = base.join(HISTORICO);
-        let mut aviso = None;
-        let hist = crate::comum::carregar_historico(&arq_hist).unwrap_or_else(|e| {
-            aviso = Some(e);
-            json!({})
-        });
+        let aviso = crate::comum::carregar_historico(&arq_hist).err();
         let hoje = chrono::Local::now().date_naive();
         let mut t = Self {
             arq_hist,
@@ -88,7 +83,6 @@ impl ConferenciaXml {
             lido: None,
             lendo: None,
             pendente: true,
-            hist,
             aba: Aba::Apontamentos,
             marcada: None,
             filtro: String::new(),
@@ -213,14 +207,9 @@ impl ConferenciaXml {
                 self.escrever(&resumo(res));
                 let agora = chrono::Local::now().format("%d/%m/%Y %H:%M").to_string();
                 let reg = registro_historico(&lido, res, &agora);
-                if let Some(h) = self.hist.as_object_mut() {
-                    let e = h.entry(lido.empresa.clone()).or_insert_with(|| json!({}));
-                    if !e.is_object() {
-                        *e = json!({});
-                    }
-                    e.as_object_mut().unwrap().insert(lido.comp.clone(), reg);
-                }
-                if let Err(e) = gravar_historico(&self.arq_hist, &self.hist) {
+                if let Err(e) =
+                    crate::comum::guardar_registro(&self.arq_hist, &lido.empresa, &lido.comp, reg)
+                {
                     self.escrever(&format!("ERRO ao gravar o histórico: {e}"));
                 }
             }

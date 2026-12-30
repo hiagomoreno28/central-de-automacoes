@@ -1499,7 +1499,3 @@ pub fn registro_historico(res: &Resultado, razao: &str, agora: &str) -> Value {
     m.insert("em".into(), json!(agora));
     Value::Object(m)
 }
-
-pub fn gravar_historico(arq: &Path, hist: &Value) -> Result<(), String> {
-    nucleo::json::gravar(arq, hist).map_err(|e| format!("{}: {e}", arq.display()))
-}

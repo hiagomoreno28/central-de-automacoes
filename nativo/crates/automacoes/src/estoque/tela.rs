@@ -239,7 +239,11 @@ impl Estoque {
         };
         let comp = self.comp.trim().to_string();
         let agora = chrono::Local::now().format("%d/%m/%Y %H:%M").to_string();
-        match gravar(&emp, &comp, r, &mut self.hist, &self.arq_hist, &agora) {
+        let arq = &self.arq_hist;
+        let gravou = crate::comum::com_historico(arq, &mut self.hist, |h| {
+            gravar(&emp, &comp, r, h, arq, &agora).map_err(|e| e.to_string())
+        });
+        match gravou {
             Ok(saida) => {
                 self.historico = linhas_historico(&emp, &self.hist);
                 self.escrever(&format!(
