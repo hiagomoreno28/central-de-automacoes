@@ -125,6 +125,8 @@ fn banco(compensacao: bool) -> Banco {
         vendas_taxa: false,
         vendas_codigo: String::new(),
         vendas_banco: String::new(),
+        profrotas: false,
+        pasta_planilhas: String::new(),
         contas: Vec::new(),
         proprio: None,
         desconto: false,
@@ -3020,4 +3022,244 @@ fn ofx_com_o_nome_fora_do_memo() {
         gerado(&b),
         ("1712".into(), "PIX EMITIDO FAV.: TECMOBIL".into())
     );
+}
+
+// ---------------------------------------------------------------- ProFrotas
+
+/// Período, abastecimento, posto, total, id, postergado, observação e lavagem.
+fn planilha_profrotas(linhas: &[[&str; 8]]) -> Vec<Vec<Celula>> {
+    let cab: &[&str] = &[
+        "Período",
+        "Data Transação",
+        "Data Abastecimento",
+        "Nome do Posto ",
+        "Placa",
+        "Arla 32 - Granel - Quantidade",
+        "Vlr Unitário do Serviço (R$)",
+        "Vlr Total do Serviço (R$)",
+        "Lavagem - Quantidade",
+        "Vlr Unitário do Serviço (R$)",
+        "Vlr Total do Serviço (R$)",
+        "Vlr Total da Transação (R$)",
+        "ID da transação",
+        "Postergado",
+        "Observações",
+    ];
+    let mut v = linhas_de(&[cab]);
+    for [per, data, posto, total, id, post, obs, lavagem] in linhas {
+        let l: &[&str] = &[
+            per, data, data, posto, "AAA0A00", "10,0000", "3,000", "30,00", "1", "-", lavagem,
+            total, id, post, obs,
+        ];
+        v.extend(linhas_de(&[l]));
+    }
+    // o modelo do ProFrotas deixa linhas vazias no fim
+    v.push(vec![Celula::Vazia; 15]);
+    v
+}
+
+fn banco_profrotas() -> Banco {
+    let mut b = banco(false);
+    b.id = "profrotas".into();
+    b.banco = "PROFROTAS".into();
+    b.nome_txt = "PROFROTAS".into();
+    b.sistema = "PROFROTAS".into();
+    b.profrotas = true;
+    b.sem_extrato = true;
+    b
+}
+
+const VOLTOU: &str = "Abastecimento original do período 22-31 AGO. ";
+
+#[test]
+fn profrotas_so_o_que_foi_cobrado_e_com_a_data_no_mes() {
+    use super::profrotas::{juntar, ler};
+    let ler = |c: &[Vec<Celula>]| ler("x.xlsx", c).unwrap().unwrap();
+    let ago = ler(&planilha_profrotas(&[
+        [
+            "22-31 AGO",
+            "31/08/2026",
+            "Posto Um Ltda",
+            "100,10",
+            "1",
+            "Sim",
+            " ",
+            "-",
+        ],
+        [
+            "22-31 AGO",
+            "28/08/2026",
+            "Posto Dois Ltda",
+            "50,00",
+            "2",
+            "Sim",
+            " ",
+            "-",
+        ],
+        [
+            "22-31 AGO",
+            "27/08/2026",
+            "Posto Dois Ltda",
+            "70,00",
+            "3",
+            "Não",
+            "-",
+            "-",
+        ],
+    ]));
+    let s1 = ler(&planilha_profrotas(&[
+        [
+            "22-31 AGO",
+            "31/08/2026",
+            "Posto Um Ltda",
+            "100,10",
+            "1",
+            "Não",
+            VOLTOU,
+            "-",
+        ],
+        [
+            "01-07 SET",
+            "07/09/2026",
+            "Posto Três Ltda",
+            "1.200,00",
+            "4",
+            "Sim",
+            " ",
+            "-",
+        ],
+    ]));
+    let s2 = ler(&planilha_profrotas(&[
+        [
+            "01-07 SET",
+            "07/09/2026",
+            "Posto Três Ltda",
+            "1.200,00",
+            "4",
+            "Não",
+            "Abastecimento original do período 01-07 SET. ",
+            "-",
+        ],
+        [
+            "08-14 SET",
+            "10/09/2026",
+            "Posto Um Ltda",
+            "300,00",
+            "5",
+            "Não",
+            "-",
+            "25,00",
+        ],
+        [
+            "08-14 SET",
+            "14/09/2026",
+            "Posto Um Ltda",
+            "80,00",
+            "6",
+            "Sim",
+            " ",
+            "-",
+        ],
+    ]));
+    assert_eq!(s1.ciclo.nome, "01-07 SET");
+    let b = banco_profrotas();
+    let i = juntar(vec![s2.clone(), s1.clone(), s2], &[ago], &b).unwrap();
+    assert_eq!((i.linhas.len(), i.debitos), (3, 1600.1));
+    // o boleto de cada ciclo; a planilha em dobro conta uma vez
+    assert!(i.avisos[0].starts_with("Ciclo 01-07 SET: 1 abastecimento(s), boleto de 100,10"));
+    assert!(i.avisos[1].starts_with("Ciclo 08-14 SET: 2 abastecimento(s), boleto de 1.500,00 (2"));
+    let tem = |t: &str| i.avisos.iter().filter(|a| a.contains(t)).count();
+    assert_eq!(tem("Falta a planilha do ciclo"), 2);
+    // o de agosto que não voltou, e o do último ciclo que fica para o próximo
+    assert_eq!((tem("ainda não voltou"), tem("próxima cobrança")), (1, 1));
+    assert_eq!(tem("POSTO DOIS LTDA de 28/08/2026"), 1);
+
+    let mut c = cfg_sisplan();
+    c.empresa = "Tecmobil".into();
+    c.contas = vec![regra("COMBUSTIVEL PROFROTAS", "*", "345")];
+    let r = processar(&c, &b, &i, None, &HashSet::new(), "09/2026");
+    // com lavagem junto, a conta fica para a pessoa dizer
+    assert_eq!(r.contagem().2, 1);
+    let t = montar_txt(&c, &b, &r);
+    assert_eq!(t.len(), 1);
+    assert!(t[0].nome.ends_with(" - PROFROTAS - 202609.txt"));
+    // o de agosto entra no primeiro dia do ciclo; o de setembro, na data dele
+    assert!(t[0].linhas[0]
+        .starts_with("01/09/2026;345;;11;;100,10;PGTO POSTO UM LTDA - PROFROTAS TECMOBIL;"));
+    assert!(t[0].linhas[1].starts_with("07/09/2026;345;;11;;1200,00;PGTO POSTO TRES LTDA"));
+}
+
+#[test]
+fn profrotas_recusa_o_que_nao_entende() {
+    use super::profrotas::ler;
+    let linha = [
+        "01-07 SET",
+        "02/09/2026",
+        "Posto",
+        "10,00",
+        "1",
+        "Não",
+        "-",
+        "-",
+    ];
+    let com = |i: usize, t: &'static str| {
+        let mut l = linha;
+        l[i] = t;
+        ler("x.xlsx", &planilha_profrotas(&[l]))
+    };
+    assert!(com(0, "01-07 SET").unwrap().is_some());
+    for (i, t) in [(0, "setembro"), (1, "-"), (3, "-"), (4, "-"), (5, "Talvez")] {
+        assert!(com(i, t).is_err(), "{i} {t}");
+    }
+    assert_eq!(
+        ler("x.xlsx", &linhas_de(&[&["Data", "Valor"]])).unwrap(),
+        None
+    );
+    // só com o que voltou, o ciclo é o do nome do arquivo; dezembro cobrado em janeiro é do ano novo
+    let volta = [
+        "22-31 DEZ",
+        "30/12/2026",
+        "Posto",
+        "10,00",
+        "1",
+        "Não",
+        VOLTOU,
+        "-",
+    ];
+    let c = planilha_profrotas(&[volta]);
+    let p = ler("Frota - 01-07 JAN.xlsx", &c).unwrap().unwrap();
+    assert_eq!(p.ciclo.inicio, NaiveDate::from_ymd_opt(2027, 1, 1).unwrap());
+    assert!(ler("Frota.xlsx", &c).is_err());
+}
+
+#[test]
+fn profrotas_data_trocada_a_mao_entra_no_primeiro_dia_do_ciclo() {
+    use super::profrotas::{juntar, ler};
+    let mut c = planilha_profrotas(&[
+        [
+            "22-31 AGO",
+            "26/08/2026",
+            "Posto",
+            "10,00",
+            "1",
+            "Não",
+            VOLTOU,
+            "-",
+        ],
+        [
+            "22-30 SET",
+            "27/09/2026",
+            "Posto",
+            "20,00",
+            "2",
+            "Não",
+            "-",
+            "-",
+        ],
+    ]);
+    c[1][2] = Celula::Data(NaiveDate::from_ymd_opt(2026, 9, 26).unwrap());
+    let p = ler("x.xlsx", &c).unwrap().unwrap();
+    let i = juntar(vec![p], &[], &banco_profrotas()).unwrap();
+    assert_eq!(i.linhas[0].data, NaiveDate::from_ymd_opt(2026, 9, 22));
+    assert_eq!(i.linhas[1].data, NaiveDate::from_ymd_opt(2026, 9, 27));
 }

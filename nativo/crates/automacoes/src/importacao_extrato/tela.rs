@@ -341,6 +341,10 @@ impl ImportacaoExtrato {
                 banco.banco,
                 pasta_extratos(&cfg, &comp)
             )),
+            None if banco.profrotas => self.escrever(&format!(
+                "Planilhas do ProFrotas não encontradas em {} (use Escolher...).",
+                pasta_planilhas(&cfg, &banco, &comp)
+            )),
             None => self.escrever(&format!(
                 "Relatório do sistema (Lançamentos BANCOS ou contas pagas) do {} não encontrado em {} (use Escolher...; sem ele, o TXT sai só com o OFX).",
                 banco.banco,
@@ -766,41 +770,42 @@ impl ImportacaoExtrato {
 
     fn arquivos(&mut self, ui: &mut Ui) {
         let Some(cfg) = self.cfg.clone() else { return };
-        let pasta = if self.comp_ok() {
-            pasta_extratos(&cfg, self.comp.trim())
-        } else {
-            String::new()
+        let banco = self.banco_atual();
+        let pasta = match &banco {
+            Some(b) if self.comp_ok() => pasta_planilhas(&cfg, b, self.comp.trim()),
+            _ => String::new(),
         };
         let mut trocou = false;
         let s = self.imp.as_ref().map(|i| caminho::nome(&i.arquivo));
-        let vendas = self.banco_atual().is_some_and(|b| b.vendas.is_some());
+        // rótulo da linha, o que dizer quando falta e o título da janela de escolher
+        let (rotulo, falta, titulo) = match &banco {
+            Some(b) if b.profrotas => (
+                "Planilhas do ProFrotas",
+                "não encontradas",
+                "Uma das planilhas do ProFrotas do mês (as outras da mesma pasta entram junto)",
+            ),
+            Some(b) if b.vendas.is_some() => (
+                "Vendas da operadora",
+                "não encontrada",
+                "Planilha de vendas da operadora (Cielo ou Stone)",
+            ),
+            _ => (
+                "Lançamentos BANCOS",
+                "não encontrado (o TXT sai só com o OFX)",
+                "Relatório do sistema (Lançamentos BANCOS, contas pagas, ou PDF ou CSV do Sisplan)",
+            ),
+        };
         linha_arquivo(
             ui,
-            if vendas {
-                "Vendas da operadora"
-            } else {
-                "Lançamentos BANCOS"
-            },
+            rotulo,
             150.0,
             s.as_deref(),
             "encontrado",
-            if vendas {
-                "não encontrada"
-            } else {
-                "não encontrado (o TXT sai só com o OFX)"
-            },
+            falta,
             Tom::Atencao,
             |ui| {
                 if ui.add(Botao::new("Escolher...")).clicked() {
-                    if let Some(p) = escolher(
-                        &pasta,
-                        if vendas {
-                            "Planilha de vendas da operadora (Cielo ou Stone)"
-                        } else {
-                            "Relatório do sistema (Lançamentos BANCOS, contas pagas, ou PDF ou CSV do Sisplan)"
-                        },
-                        &["xls", "xlsx", "csv", "pdf"],
-                    ) {
+                    if let Some(p) = escolher(&pasta, titulo, &["xls", "xlsx", "csv", "pdf"]) {
                         self.escolhido_sistema = Some(p);
                         trocou = true;
                     }

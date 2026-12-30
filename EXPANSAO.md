@@ -246,6 +246,11 @@ Nasce em Rust, em `nativo/crates/automacoes/src/<id>/`. Copiar a estrutura de um
 - **OFX com a pessoa no NAME** (Sicoob): `"ofx_nome": true` no banco; sem isso o lançamento gerado só diz "PIX EMITIDO".
 - **Transferência entre dois bancos da empresa:** a conta fica em `contas` de um banco e `JA LANCADO` no outro.
 
+### O que o ProFrotas ensinou (30/12/2026)
+- **Conta a pagar também é "banco":** cobrança de fornecedor com planilha própria entra na Importação de Extrato como mais um item do `bancos.json`, com `contabil` = a conta a pagar. O boleto que baixa essa conta continua saindo pelo banco que pagou.
+- **Vários arquivos por mês:** a tela guarda um caminho só; o leitor acha os outros do mesmo mês na mesma pasta. Arquivo com cara de ser do relatório e que não abre é erro, não aviso, senão o mês sai incompleto.
+- **Linha que aparece em dois ciclos** (postergada e depois cobrada): decidir pela coluna de situação, não pela data, e contar pelo ID. A regra se confirma com o boleto: a soma do que foi cobrado em cada ciclo tem de ser o valor pago.
+
 ### O que a Stone ensinou (14/12/2026)
 - **Banco sem relatório do sistema, com extrato que não é OFX:** um leitor que devolve o mesmo `Ofx` (`importacao_extrato::stone`) e `ler_extrato_arquivo` escolhe pela extensão; o resto (passo 2, conciliação, TXT, Fechar o mês) não muda. Banco marcado no `bancos.json` (`"extrato": "stone"`, sem `sistema`) não procura o relatório do sistema: com `arquivo_sistema` `"*"` ele pegaria a planilha de outro banco.
 - **Extrato de instituição de pagamento com tarifa por transação:** lançar o crédito cheio e a tarifa à parte, somada por dia, para a receita bater com a venda; conferir o saldo linha a linha pelo "Saldo antes/depois" do próprio arquivo.

@@ -448,6 +448,11 @@ fn importacao(alvo: &Alvo, comp: &str) -> Saida {
                             "{nome}: planilha de vendas da operadora não encontrada em {}",
                             ie::pasta_extratos(&cfg, comp)
                         )
+                    } else if banco.profrotas {
+                        format!(
+                            "{nome}: planilhas do ProFrotas não encontradas em {}",
+                            ie::pasta_planilhas(&cfg, banco, comp)
+                        )
                     } else {
                         format!(
                             "{nome}: Lançamentos BANCOS não encontrado em {}",
@@ -466,6 +471,12 @@ fn importacao(alvo: &Alvo, comp: &str) -> Saida {
             };
             imp
         };
+        if banco.profrotas {
+            // o ciclo que falta deixa o mês incompleto
+            for a in imp.avisos.iter().filter(|a| a.starts_with("Falta ")) {
+                achados.push(achado(Nivel::Falta, format!("{nome}: {a}")));
+            }
+        }
         if imp.repetidos > 0 {
             achados.push(achado(
                 Nivel::Aviso,

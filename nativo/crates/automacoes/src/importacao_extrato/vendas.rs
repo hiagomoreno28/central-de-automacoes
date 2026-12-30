@@ -125,7 +125,7 @@ fn cabecalho(op: Operadora, celulas: &[Vec<Celula>]) -> Option<(usize, HashMap<S
 }
 
 /// Número da célula ou "R$ 1.462,400000".
-fn valor(c: &Celula) -> Option<f64> {
+pub(super) fn valor(c: &Celula) -> Option<f64> {
     match c {
         Celula::Int(i) => Some(*i as f64),
         Celula::Num(f) => Some(arred(*f)),
@@ -138,7 +138,7 @@ fn valor(c: &Celula) -> Option<f64> {
 }
 
 /// "31/07/2026 12:00" ou célula de data.
-fn data(c: &Celula) -> Option<NaiveDate> {
+pub(super) fn data(c: &Celula) -> Option<NaiveDate> {
     match c {
         Celula::Data(d) => Some(*d),
         outra => {
