@@ -7,6 +7,7 @@
 //! cadastro (`cadastro/geral/importacao_extrato.json` e o arquivo da empresa); os bancos no `bancos.json`.
 
 pub mod caixas_bancos;
+mod profrotas;
 pub mod sisplan;
 pub mod stone;
 pub mod tela;
@@ -305,6 +306,10 @@ pub struct Banco {
     pub vendas_codigo: String,
     /// `id` do banco onde o dinheiro das vendas cai (`"vendas_banco"`): a taxa que já está nele não entra de novo
     pub vendas_banco: String,
+    /// a base são as planilhas do ProFrotas do mês (`"planilhas": "profrotas"`), não o relatório do sistema
+    pub profrotas: bool,
+    /// pasta das planilhas (`"pasta_planilhas"`, com `{aaaa}` e `{mm}`); vazio = a de extratos do mês
+    pub pasta_planilhas: String,
     /// contas só deste banco (`"contas"` no `bancos.json`), antes das da empresa: o mesmo histórico e nome com
     /// contrapartida diferente em cada banco
     pub contas: Vec<Regra>,
@@ -696,11 +701,15 @@ pub fn config(cad: &Cadastro, emp: &Empresa) -> Result<Config, Erro> {
             ofx_nome: b.get("ofx_nome") == Some(&Value::Bool(true)),
             filial: filial_do_estabelecimento(&emp.dados, &texto_de(b, "estabelecimento")),
             stone: norm(&texto_de(b, "extrato")) == "STONE",
-            sem_extrato: desconto || norm(&texto_de(b, "extrato")) == "NENHUM",
+            sem_extrato: desconto
+                || norm(&texto_de(b, "extrato")) == "NENHUM"
+                || norm(&texto_de(b, "planilhas")) == profrotas::TIPO,
             vendas: vendas::Operadora::do_cadastro(&texto_de(b, "vendas")),
             vendas_taxa: b.get("vendas_taxa") == Some(&Value::Bool(true)),
             vendas_codigo: texto_de(b, "vendas_codigo"),
             vendas_banco: texto_de(b, "vendas_banco"),
+            profrotas: norm(&texto_de(b, "planilhas")) == profrotas::TIPO,
+            pasta_planilhas: texto_de(b, "pasta_planilhas"),
             contas: ler_contas(b),
             proprio: None,
             desconto,
@@ -1516,6 +1525,9 @@ pub fn importar_arquivo(
     if matches!(extensao(arquivo).as_str(), "pdf" | "csv") {
         return sisplan::importar(arquivo, banco);
     }
+    if let Some(b) = banco.filter(|b| b.profrotas) {
+        return profrotas::importar_da_pasta(cfg, arquivo, b);
+    }
     let celulas = crate::conciliacao::ler_planilha(arquivo).map_err(|e| Erro(e.0))?;
     if let Some(b) = banco.filter(|b| b.vendas.is_some()) {
         let mut i = vendas::importar(arquivo, &celulas, b)?;
@@ -1686,6 +1698,15 @@ pub fn pasta_extratos(cfg: &Config, comp: &str) -> String {
     subpasta(&cfg.pasta, comp, &cfg.extratos)
 }
 
+/// Onde ficam as planilhas do ProFrotas do mês.
+pub fn pasta_planilhas(cfg: &Config, banco: &Banco, comp: &str) -> String {
+    if banco.pasta_planilhas.is_empty() {
+        pasta_extratos(cfg, comp)
+    } else {
+        subpasta(&cfg.pasta, comp, &banco.pasta_planilhas)
+    }
+}
+
 pub fn pasta_txt(cfg: &Config, comp: &str) -> String {
     subpasta(&cfg.pasta, comp, &cfg.pasta_txt)
 }
@@ -1844,6 +1865,10 @@ pub fn achar_arquivos(cfg: &Config, banco: &Banco, comp: &str) -> Achados {
     let mut r = Achados::default();
     if let Some(op) = banco.vendas {
         achar_vendas(banco, op, &pasta, comp, &mut r);
+        return r;
+    }
+    if banco.profrotas {
+        profrotas::achar(cfg, banco, comp, &mut r);
         return r;
     }
     let psis = pasta_sistema(cfg, comp);
@@ -2348,6 +2373,9 @@ pub fn processar(
             }
             if s.tipo == caixas_bancos::TIPO {
                 caixas_bancos::ajustar(&mut l);
+            }
+            if s.tipo == profrotas::TIPO {
+                profrotas::ajustar(&mut l, &cfg.empresa);
             }
             if s.tipo == vendas::TIPO && s.contra == JA_LANCADO {
                 l.situacao = JA_LANCADO.into();

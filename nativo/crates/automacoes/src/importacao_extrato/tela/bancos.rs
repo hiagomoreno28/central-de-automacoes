@@ -451,6 +451,8 @@ fn detalhe(b: &Banco) -> String {
         "desconto de duplicatas"
     } else if b.vendas.is_some() {
         "planilha de vendas"
+    } else if b.profrotas {
+        "planilhas do ProFrotas"
     } else if b.compensacao {
         "data de compensação"
     } else if b.dt_lanc {
@@ -552,6 +554,8 @@ mod testes {
             vendas_taxa: false,
             vendas_codigo: String::new(),
             vendas_banco: String::new(),
+            profrotas: false,
+            pasta_planilhas: String::new(),
             contas: Vec::new(),
             proprio: None,
             desconto: false,
